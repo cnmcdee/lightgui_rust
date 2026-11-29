@@ -1,0 +1,509 @@
+//! `lightgui-designer` — the LightGUI visual designer on gtk-rs 0.18.
+//!
+//! Port of `src/main.cpp` + `ui/designer.ui` (lightgui eb0b5fc). The
+//! main window loads from the Glade file (embedded verbatim) via
+//! `GtkBuilder`; the palette, Object Inspector and code windows are
+//! separate top-level windows, parked in a cascade instead of over the
+//! canvas. The palette is the combined 583-entry palette (36 LightGUI
+//! buttons from the `.ui` + 547 XFrame buttons built in code from
+//! `data/palette.json`). Canvas widgets are real GTK widgets on a
+//! `GtkFixed`; click to select, drag to move, Delete removes. The
+//! inspector edits the selected widget's properties (per-type tables
+//! in `lightgui-core`) and events; File → Generate emits C++/GTK via
+//! `lightgui-gen`; File → Open/Save use `.fdj` projects via
+//! `lightgui-core`.
+//!
+//! The six top-level windows of the combined IDE (`./ide` in the C
+//! repo) are: this designer's four (main, palette, inspector, code)
+//! plus the XFrame palette and XFrame layout windows, which live in
+//! the sibling `xframe-palette` / `xframe-layout` crates and talk to
+//! this designer through the shared selection file.
+//!
+//! Scope notes (owned by sibling crates, not stubbed here): the GDB
+//! debugger (`lightgui-debug`), the codeview widget / themes /
+//! preferences / CMake build (`lightgui-support`), bulk parameter
+//! operations and the StockChart compare series. Their menu entries
+//! report that on the statusbar instead of pretending to work.
+//!
+//! Test hooks (same names as the C++ designer):
+//! * `LIGHTGUI_SELFTEST=1` — see `selftest::selftest_step`.
+//! * `LIGHTGUI_PALETTE_SELFTEST=<logpath>` — see
+//!   `selftest::palette_test_step` (583/583).
+//! * `LIGHTGUI_PALETTE_DUMP=<path>` — palette position dump.
+//! * `LIGHTGUI_SELECTION=<path>` — XFrame selection file (default
+//!   `/tmp/lightgui-selection.txt`).
+//! * `LIGHTGUI_ICONS=<dir>` — XFrame `.ico` directory.
+
+mod bulk;
+mod canvas;
+mod codeview;
+mod inspector;
+mod palette_ui;
+mod selftest;
+mod state;
+
+use canvas::{add_widget, load_into_canvas};
+use codeview::{monitor_geometry, open_code_view, refresh_code_view, toggle_code_view};
+use gtk::prelude::*;
+use inspector::refresh_props;
+use lightgui_core::model::{Project, KTYPES};
+use lightgui_core::{load_project_file, save_project_file};
+use palette_ui::{palette_attach_icons, palette_build_xframe_sections};
+use state::{App, Shared};
+use std::cell::RefCell;
+use std::rc::Rc;
+
+/// The Glade file, embedded verbatim from `ui/designer.ui`.
+const DESIGNER_UI: &str = include_str!("../ui/designer.ui");
+
+/// Park the palette window left of the design window (right if there
+/// is no room on the left) and the inspector right of the design
+/// window (left if there is no room on the right). Mirrors the C++
+/// `main()` parking code.
+fn park_palette_inspector(app: &Shared) {
+    while gtk::events_pending() {
+        gtk::main_iteration();
+    }
+    let (mx, my, mw, _mh) = {
+        let a = app.borrow();
+        let (x, y) = a.main_window.position();
+        let (w, h) = a.main_window.size();
+        (x, y, w, h)
+    };
+    let (mgx, _mgy, mgw, _mgh) = monitor_geometry();
+    {
+        let a = app.borrow();
+        let (pw, _) = a.palette_window.size();
+        let mut px = if mx >= pw + 12 {
+            mx - pw - 12
+        } else {
+            mx + mw + 12
+        };
+        if px + pw > mgx + mgw {
+            px = mgx + mgw - pw - 4;
+        }
+        if px < 0 {
+            px = 0;
+        }
+        a.palette_window.move_(px, my);
+    }
+    {
+        let a = app.borrow();
+        let (iw, _) = a.inspector_window.size();
+        let mut ix = mx + mw + 12;
+        if a.palette_window.is_visible() {
+            let (ppx, _) = a.palette_window.position();
+            let (ppw, _) = a.palette_window.size();
+            if ppx + ppw > mx + mw {
+                ix = ppx + ppw + 12;
+            }
+        }
+        if ix + iw > mgx + mgw {
+            ix = mx - iw - 12;
+        }
+        if ix < 0 {
+            ix = 0;
+        }
+        a.inspector_window.move_(ix, my);
+    }
+}
+
+fn unowned_note(app: &Shared, what: &str) {
+    let msg = format!("{what} — not wired in this build (see the owning crate)");
+    app.borrow().status(&msg);
+}
+
+fn main() {
+    gtk::init().expect("lightgui-designer: failed to initialise GTK");
+
+    // Selection outline for placed widgets.
+    let css = gtk::CssProvider::new();
+    let _ = css
+        .load_from_data(b".sel { border: 2px solid #3584e4; background: rgba(53,132,228,0.10); }");
+    if let Some(screen) = gdk::Screen::default() {
+        gtk::StyleContext::add_provider_for_screen(
+            &screen,
+            &css,
+            gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
+        );
+    }
+
+    let builder = gtk::Builder::from_string(DESIGNER_UI);
+    let main_window: gtk::Window = builder
+        .object("main_window")
+        .expect("designer.ui is missing main_window");
+    let canvas: gtk::Fixed = builder
+        .object("canvas")
+        .expect("designer.ui is missing canvas");
+    let statusbar: gtk::Statusbar = builder
+        .object("statusbar")
+        .expect("designer.ui is missing statusbar");
+    let props_grid: gtk::Grid = builder
+        .object("props_grid")
+        .expect("designer.ui is missing props_grid");
+    let props_box: gtk::Box = builder
+        .object("props_box")
+        .expect("designer.ui is missing props_box");
+    let selected_label: gtk::Label = builder
+        .object("selected_label")
+        .expect("designer.ui is missing selected_label");
+    let palette_window: gtk::Window = builder
+        .object("palette_window")
+        .expect("designer.ui is missing palette_window");
+    let inspector_window: gtk::Window = builder
+        .object("inspector_window")
+        .expect("designer.ui is missing inspector_window");
+    let palette_scroll: gtk::ScrolledWindow = builder
+        .object("palette_scroll")
+        .expect("designer.ui is missing palette_scroll");
+    let palette_box: gtk::Grid = builder
+        .object("palette_box")
+        .expect("designer.ui is missing palette_box");
+    let status_ctx = statusbar.context_id("main");
+
+    let canvas_css = gtk::CssProvider::new();
+    // The canvas viewport carries the window-background CSS (see
+    // bulk::set_project_background, mirroring C++ g_canvas_css).
+    if let Some(viewport) = canvas.parent() {
+        viewport
+            .style_context()
+            .add_provider(&canvas_css, gtk::STYLE_PROVIDER_PRIORITY_USER);
+    }
+    let gen_dir =
+        std::env::temp_dir().join(format!("lightgui-designer-gen-{}", std::process::id()));
+    let app: Shared = Rc::new(RefCell::new(App {
+        project: Project::default(),
+        items: Vec::new(),
+        next_id: 1,
+        selected: None,
+        counters: Default::default(),
+        cascade: 0,
+        syncing_props: false,
+        main_window: main_window.clone(),
+        canvas: canvas.clone(),
+        statusbar: statusbar.clone(),
+        status_ctx,
+        props_grid: props_grid.clone(),
+        selected_label: selected_label.clone(),
+        palette_window: palette_window.clone(),
+        inspector_window: inspector_window.clone(),
+        palette_scroll: palette_scroll.clone(),
+        palette_menu_item: None,
+        inspector_menu_item: None,
+        code_window: None,
+        code_view: None,
+        palette_fd_buttons: Vec::new(),
+        xframe_buttons: Vec::new(),
+        xframe_entries: Vec::new(),
+        palette_icons_attached: 0,
+        xframe_icons_attached: 0,
+        selftest_rc: 1,
+        palette_selftest_rc: 1,
+        drag: None,
+        canvas_css,
+        gen_dir,
+    }));
+
+    // Palette buttons -> add_widget(type).
+    for t in KTYPES {
+        if let Some(b) = builder.object::<gtk::Button>(t.palette_id) {
+            let app2 = app.clone();
+            let key = t.key;
+            b.connect_clicked(move |_| {
+                add_widget(&app2, key);
+            });
+            app.borrow_mut().palette_fd_buttons.push(b);
+        }
+    }
+    palette_attach_icons(&app, &builder);
+    // Combined palette: the XFrame entries in their sections, appended
+    // below the 36 LightGUI buttons.
+    palette_build_xframe_sections(&app, &palette_box);
+
+    // Clicking empty canvas deselects: the GtkFixed has no window of
+    // its own, so empty-area presses land on its parent viewport.
+    if let Some(viewport) = canvas.parent() {
+        viewport.add_events(gdk::EventMask::BUTTON_PRESS_MASK);
+        let app2 = app.clone();
+        viewport.connect_button_press_event(move |_, _| {
+            crate::canvas::select_item(&app2, None);
+            glib::Propagation::Proceed
+        });
+    }
+
+    // ---- Menus ----
+    if let Some(mi) = builder.object::<gtk::MenuItem>("mi_quit") {
+        mi.connect_activate(|_| gtk::main_quit());
+    }
+    if let Some(mi) = builder.object::<gtk::MenuItem>("mi_generate") {
+        let app2 = app.clone();
+        mi.connect_activate(move |_| on_generate(&app2));
+    }
+    if let Some(mi) = builder.object::<gtk::MenuItem>("mi_new") {
+        let app2 = app.clone();
+        mi.connect_activate(move |_| {
+            crate::canvas::clear_canvas(&app2);
+            {
+                let mut a = app2.borrow_mut();
+                a.project = Project::default();
+                a.canvas
+                    .set_size_request(a.project.win_width, a.project.win_height);
+            }
+            refresh_props(&app2);
+            app2.borrow().status("New project");
+        });
+    }
+    if let Some(mi) = builder.object::<gtk::MenuItem>("mi_open") {
+        let app2 = app.clone();
+        mi.connect_activate(move |_| on_open(&app2));
+    }
+    if let Some(mi) = builder.object::<gtk::MenuItem>("mi_save") {
+        let app2 = app.clone();
+        mi.connect_activate(move |_| on_save(&app2));
+    }
+    if let Some(mi) = builder.object::<gtk::MenuItem>("mi_preferences") {
+        let app2 = app.clone();
+        mi.connect_activate(move |_| unowned_note(&app2, "Preferences live in lightgui-support"));
+    }
+    for id in ["mi_cmake_build", "mi_cmake_open", "mi_cmake_settings"] {
+        if let Some(mi) = builder.object::<gtk::MenuItem>(id) {
+            let app2 = app.clone();
+            mi.connect_activate(move |_| {
+                unowned_note(&app2, "CMake build lives in lightgui-support")
+            });
+        }
+    }
+    if let Some(mi) = builder.object::<gtk::MenuItem>("mi_view_code") {
+        let app2 = app.clone();
+        mi.connect_activate(move |_| toggle_code_view(&app2));
+    }
+    if let Some(mi) = builder.object::<gtk::MenuItem>("mi_view_theme") {
+        let app2 = app.clone();
+        mi.connect_activate(move |_| unowned_note(&app2, "Theme picker lives in lightgui-support"));
+    }
+    if let Some(mi) = builder.object::<gtk::CheckMenuItem>("mi_view_palette") {
+        app.borrow_mut().palette_menu_item = Some(mi.clone());
+        let app2 = app.clone();
+        mi.connect_toggled(move |item| {
+            let a = app2.borrow();
+            if item.is_active() {
+                a.palette_window.show_all();
+                a.palette_window.present();
+            } else {
+                a.palette_window.hide();
+            }
+        });
+    }
+    if let Some(mi) = builder.object::<gtk::CheckMenuItem>("mi_view_inspector") {
+        app.borrow_mut().inspector_menu_item = Some(mi.clone());
+        let app2 = app.clone();
+        mi.connect_toggled(move |item| {
+            let a = app2.borrow();
+            if item.is_active() {
+                a.inspector_window.show_all();
+                a.inspector_window.present();
+            } else {
+                a.inspector_window.hide();
+            }
+        });
+    }
+    {
+        let app2 = app.clone();
+        palette_window.connect_delete_event(move |w, _| {
+            if let Some(item) = app2.borrow().palette_menu_item.clone() {
+                item.set_active(false);
+            }
+            w.hide();
+            glib::Propagation::Stop
+        });
+    }
+    {
+        let app2 = app.clone();
+        inspector_window.connect_delete_event(move |w, _| {
+            if let Some(item) = app2.borrow().inspector_menu_item.clone() {
+                item.set_active(false);
+            }
+            w.hide();
+            glib::Propagation::Stop
+        });
+    }
+    if let Some(mi) = builder.object::<gtk::MenuItem>("mi_debug_open") {
+        let app2 = app.clone();
+        mi.connect_activate(move |_| unowned_note(&app2, "Debugger lives in lightgui-debug"));
+    }
+    for id in ["mi_debug_settings", "mi_dbg_settings"] {
+        if let Some(mi) = builder.object::<gtk::MenuItem>(id) {
+            let app2 = app.clone();
+            mi.connect_activate(move |_| {
+                unowned_note(&app2, "Debugger settings live in lightgui-debug")
+            });
+        }
+    }
+    for id in ["mi_dbg_break_main", "mi_dbg_stop_entry", "mi_dbg_pretty"] {
+        if let Some(mi) = builder.object::<gtk::CheckMenuItem>(id) {
+            let app2 = app.clone();
+            mi.connect_activate(move |_| {
+                unowned_note(&app2, "Debugger toggles live in lightgui-debug")
+            });
+        }
+    }
+
+    main_window.connect_destroy(|_| gtk::main_quit());
+    {
+        let app2 = app.clone();
+        main_window.connect_key_press_event(move |_, ev| {
+            let kv = ev.keyval();
+            if kv == gdk::keys::constants::Delete || kv == gdk::keys::constants::BackSpace {
+                let sel = app2.borrow().selected;
+                if let Some(id) = sel {
+                    crate::canvas::delete_item(&app2, id);
+                    return glib::Propagation::Stop;
+                }
+            }
+            glib::Propagation::Proceed
+        });
+    }
+
+    refresh_props(&app);
+    // Bulk parameter + colour palette sections, packed into the
+    // inspector box below the property grid (mirrors C++ main()).
+    bulk::build_bulk_ui(&app, &props_box);
+    bulk::build_colour_ui(&app, &props_box);
+    app.borrow()
+        .status("Pick a widget from the palette to place it");
+    main_window.show_all();
+
+    // Palette window: its own top-level window, opened together with
+    // the designer. Tight Lazarus-style packing via USER-priority CSS.
+    palette_window.set_widget_name("palette_window");
+    let pal_css = gtk::CssProvider::new();
+    let _ = pal_css.load_from_data(
+        b"#palette_window button { min-height: 20px; padding: 1px 2px; }\
+         #palette_window button label { padding: 0px; font-size: 9pt; }\
+         #palette_window button image { padding: 0px; }\
+         #palette_window label { padding: 0px; }",
+    );
+    if let Some(screen) = gdk::Screen::default() {
+        gtk::StyleContext::add_provider_for_screen(
+            &screen,
+            &pal_css,
+            gtk::STYLE_PROVIDER_PRIORITY_USER,
+        );
+    }
+    palette_window.show_all();
+    inspector_window.show_all();
+    park_palette_inspector(&app);
+
+    // The code window is a separate top-level window that opens
+    // together with the designer (View -> Code View toggles it).
+    open_code_view(&app);
+
+    let selftest = std::env::var_os("LIGHTGUI_SELFTEST").is_some();
+    if selftest {
+        let app2 = app.clone();
+        glib::idle_add_local(move || {
+            selftest::selftest_step(&app2);
+            glib::ControlFlow::Break
+        });
+    }
+    let pal_dump = std::env::var_os("LIGHTGUI_PALETTE_DUMP").is_some();
+    let pal_selftest = std::env::var_os("LIGHTGUI_PALETTE_SELFTEST").is_some();
+    if pal_dump || pal_selftest {
+        let app2 = app.clone();
+        glib::idle_add_local(move || {
+            selftest::palette_test_step(&app2);
+            glib::ControlFlow::Break
+        });
+    }
+
+    gtk::main();
+    let code = if selftest {
+        app.borrow().selftest_rc
+    } else if pal_selftest {
+        app.borrow().palette_selftest_rc
+    } else {
+        0
+    };
+    std::process::exit(code);
+}
+
+fn current_project(app: &Shared) -> Project {
+    let a = app.borrow();
+    let mut p = a.project.clone();
+    p.widgets = a.model_widgets();
+    p
+}
+
+fn on_generate(app: &Shared) {
+    let parent = app.borrow().main_window.clone();
+    let dlg = gtk::FileChooserDialog::builder()
+        .title("Generate C++/GTK project")
+        .transient_for(&parent)
+        .action(gtk::FileChooserAction::SelectFolder)
+        .build();
+    dlg.add_button("Cancel", gtk::ResponseType::Cancel);
+    dlg.add_button("Generate", gtk::ResponseType::Accept);
+    if dlg.run() == gtk::ResponseType::Accept {
+        if let Some(dir) = dlg.filename() {
+            let project = current_project(app);
+            let res = lightgui_gen::generate_project(&project, &project.widgets, &dir);
+            if res.ok {
+                app.borrow().status(&format!(
+                    "Generated {} files in {}",
+                    res.files.len(),
+                    dir.display()
+                ));
+            } else {
+                app.borrow()
+                    .status(&format!("Generate failed: {}", res.error));
+            }
+            refresh_code_view(app);
+        }
+    }
+    dlg.close();
+}
+
+fn on_open(app: &Shared) {
+    let parent = app.borrow().main_window.clone();
+    let dlg = gtk::FileChooserDialog::builder()
+        .title("Open project")
+        .transient_for(&parent)
+        .action(gtk::FileChooserAction::Open)
+        .build();
+    dlg.add_button("Cancel", gtk::ResponseType::Cancel);
+    dlg.add_button("Open", gtk::ResponseType::Accept);
+    if dlg.run() == gtk::ResponseType::Accept {
+        if let Some(path) = dlg.filename() {
+            match load_project_file(&path) {
+                Ok(p) => {
+                    load_into_canvas(app, &p);
+                    app.borrow().status(&format!("Opened {}", path.display()));
+                }
+                Err(e) => app.borrow().status(&format!("Open failed: {e}")),
+            }
+        }
+    }
+    dlg.close();
+}
+
+fn on_save(app: &Shared) {
+    let parent = app.borrow().main_window.clone();
+    let dlg = gtk::FileChooserDialog::builder()
+        .title("Save project")
+        .transient_for(&parent)
+        .action(gtk::FileChooserAction::Save)
+        .build();
+    dlg.add_button("Cancel", gtk::ResponseType::Cancel);
+    dlg.add_button("Save", gtk::ResponseType::Accept);
+    dlg.set_current_name("project.fdj");
+    if dlg.run() == gtk::ResponseType::Accept {
+        if let Some(path) = dlg.filename() {
+            let project = current_project(app);
+            match save_project_file(&path, &project) {
+                Ok(()) => app.borrow().status(&format!("Saved {}", path.display())),
+                Err(e) => app.borrow().status(&format!("Save failed: {e}")),
+            }
+        }
+    }
+    dlg.close();
+}

@@ -1,0 +1,21 @@
+[package]
+name = "lightgui-designer"
+version = "0.1.0"
+edition = "2021"
+description = "LightGUI visual designer on gtk-rs 0.18 (GTK 3.24): GtkBuilder canvas, combined 583-entry palette, Object Inspector window, code window. Port of src/main.cpp + ui/designer.ui (lightgui eb0b5fc)."
+license = "MIT"
+
+[[bin]]
+name = "lightgui-designer"
+path = "src/main.rs"
+
+[dependencies]
+lightgui-core = { path = "../lightgui-core" }
+lightgui-gen = { path = "../lightgui-gen" }
+gtk = { workspace = true }
+gdk = { workspace = true }
+gdk-pixbuf = "0.18"
+glib = { workspace = true }
+pango = { workspace = true }
+cairo-rs = { workspace = true }
+serde_json = { workspace = true }
