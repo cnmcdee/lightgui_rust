@@ -436,6 +436,7 @@ dependencies = [
  "gtk",
  "lightgui-core",
  "lightgui-gen",
+ "lightgui-support",
  "pango",
  "serde_json",
 ]

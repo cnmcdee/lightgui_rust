@@ -41,6 +41,7 @@ mod inspector;
 mod palette_ui;
 mod selftest;
 mod state;
+mod theme_ui;
 
 use canvas::{add_widget, load_into_canvas};
 use codeview::{
@@ -290,7 +291,17 @@ fn main() {
     }
     if let Some(mi) = builder.object::<gtk::MenuItem>("mi_view_theme") {
         let app2 = app.clone();
-        mi.connect_activate(move |_| unowned_note(&app2, "Theme picker lives in lightgui-support"));
+        mi.connect_activate(move |_| {
+            // Clone the window out of the RefCell first: the picker is
+            // modal and its on_apply callback borrows the app, so no
+            // borrow of `app` may be held across the call.
+            let main_win = app2.borrow().main_window.clone();
+            let app3 = app2.clone();
+            lightgui_support::theme_picker_open(
+                Some(&main_win),
+                Some(Box::new(move |t| theme_ui::apply_theme(&app3, t))),
+            );
+        });
     }
     if let Some(mi) = builder.object::<gtk::CheckMenuItem>("mi_view_palette") {
         app.borrow_mut().palette_menu_item = Some(mi.clone());
@@ -375,6 +386,9 @@ fn main() {
         });
     }
 
+    // The canvas background follows the saved UI theme until the
+    // project sets its own window background.
+    theme_ui::apply_theme_to_canvas(&app, &lightgui_support::theme::theme_current());
     refresh_props(&app);
     // Bulk parameter + colour palette sections, packed into the
     // inspector box below the property grid (mirrors C++ main()).

@@ -1,5 +1,5 @@
 // LightGUI code-view color themes — port of src/theme.cpp / src/theme.h.
-// Four built-ins: Light, Dark, Monokai, Solarized Dark. Each theme
+// Five built-ins: Light, Dark, Monokai, Solarized Dark, Dracula. Each theme
 // colours keywords, types, strings, comments, numbers, preprocessor
 // lines, plus the view background/foreground and the
 // current-execution-line background.
@@ -72,6 +72,7 @@ impl CodeTheme {
             "Dark".to_string(),
             "Monokai".to_string(),
             "Solarized Dark".to_string(),
+            "Dracula".to_string(),
         ]
     }
 
@@ -112,6 +113,18 @@ impl CodeTheme {
                 number: "#d33682".to_string(),
                 preprocessor: "#cb4b16".to_string(),
                 current_line: "#073642".to_string(),
+            },
+            "Dracula" => CodeTheme {
+                name: "Dracula".to_string(),
+                background: "#282a36".to_string(),
+                foreground: "#f8f8f2".to_string(),
+                keyword: "#ff79c6".to_string(),
+                typ: "#8be9fd".to_string(),
+                string: "#f1fa8c".to_string(),
+                comment: "#6272a4".to_string(),
+                number: "#bd93f9".to_string(),
+                preprocessor: "#ffb86c".to_string(),
+                current_line: "#44475a".to_string(),
             },
             _ => CodeTheme::default(), // Light, incl. unknown names
         }
@@ -853,14 +866,22 @@ mod tests {
     #[test]
     fn builtins() {
         let names = CodeTheme::builtin_names();
-        assert_eq!(names, vec!["Light", "Dark", "Monokai", "Solarized Dark"]);
+        assert_eq!(
+            names,
+            vec!["Light", "Dark", "Monokai", "Solarized Dark", "Dracula"]
+        );
         let light = CodeTheme::builtin("Light");
         let dark = CodeTheme::builtin("Dark");
         let mono = CodeTheme::builtin("Monokai");
         let solar = CodeTheme::builtin("Solarized Dark");
+        let drac = CodeTheme::builtin("Dracula");
         assert!(light.keyword != dark.keyword);
         assert!(dark.keyword != mono.keyword);
         assert!(mono.keyword != solar.keyword);
+        assert!(solar.keyword != drac.keyword);
+        assert_eq!(drac.background, "#282a36");
+        assert_eq!(drac.keyword, "#ff79c6");
+        assert_eq!(drac.foreground, "#f8f8f2");
         assert!(light.background != dark.background);
         assert!(dark.background != mono.background);
         assert_eq!(CodeTheme::builtin("Nope").name, "Light");

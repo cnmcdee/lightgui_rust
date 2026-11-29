@@ -85,23 +85,32 @@ fn theme_suite() {
 
     // 1. Built-in themes.
     let names = CodeTheme::builtin_names();
-    ck.check(names.len() == 4, "builtins-count-4");
+    ck.check(names.len() == 5, "builtins-count-5");
     ck.check(
         names[0] == "Light"
             && names[1] == "Dark"
             && names[2] == "Monokai"
-            && names[3] == "Solarized Dark",
+            && names[3] == "Solarized Dark"
+            && names[4] == "Dracula",
         "builtins-names",
     );
     let light = CodeTheme::builtin("Light");
     let dark = CodeTheme::builtin("Dark");
     let mono = CodeTheme::builtin("Monokai");
     let solar = CodeTheme::builtin("Solarized Dark");
+    let drac = CodeTheme::builtin("Dracula");
     ck.check(
         light.keyword != dark.keyword
             && dark.keyword != mono.keyword
-            && mono.keyword != solar.keyword,
+            && mono.keyword != solar.keyword
+            && solar.keyword != drac.keyword,
         "builtins-distinct-keywords",
+    );
+    ck.check(
+        drac.background == "#282a36"
+            && drac.keyword == "#ff79c6"
+            && drac.foreground == "#f8f8f2",
+        "dracula-colours",
     );
     ck.check(
         light.background != dark.background && dark.background != mono.background,

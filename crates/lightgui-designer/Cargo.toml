@@ -12,6 +12,7 @@ path = "src/main.rs"
 [dependencies]
 lightgui-core = { path = "../lightgui-core" }
 lightgui-gen = { path = "../lightgui-gen" }
+lightgui-support = { path = "../lightgui-support" }
 gtk = { workspace = true }
 gdk = { workspace = true }
 gdk-pixbuf = "0.18"

@@ -20,6 +20,9 @@
 
 use crate::state::Shared;
 use gtk::prelude::*;
+use lightgui_support::theme::{
+    theme_apply_to_view, theme_current, theme_highlight_buffer,
+};
 
 /// Primary monitor geometry `(x, y, width, height)`, falling back to
 /// 1920x1080 when no monitor is reported.
@@ -31,6 +34,22 @@ pub fn monitor_geometry() -> (i32, i32, i32, i32) {
         }
     }
     (0, 0, 1920, 1080)
+}
+
+/// Apply the current UI theme to the code view (background/foreground
+/// CSS + syntax highlighting of the shown text). Called on every
+/// refresh (hence on open, which refreshes) and when the theme changes
+/// (see theme_ui::apply_theme).
+pub fn apply_code_theme(app: &Shared) {
+    let view = app.borrow().code_view.clone();
+    let Some(view) = view else {
+        return;
+    };
+    let theme = theme_current();
+    theme_apply_to_view(view.upcast_ref(), &theme);
+    if let Some(buf) = view.buffer() {
+        theme_highlight_buffer(&buf, &theme);
+    }
 }
 
 /// Regenerate the project into the scratch dir and show it in the code
@@ -110,6 +129,9 @@ pub fn refresh_code_view(app: &Shared) {
             );
         }
     }
+    // Re-apply the UI theme: the new text needs fresh highlighting and
+    // the view colours follow the saved theme.
+    apply_code_theme(app);
 }
 
 /// Save the code view's current contents back to the generated file
