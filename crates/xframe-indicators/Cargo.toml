@@ -1,0 +1,8 @@
+[package]
+name = "xframe-indicators"
+version = "0.1.0"
+edition = "2021"
+description = "Technical indicators: 250 modules as pure Vec<f64> -> Vec<f64> functions with NaN warm-up semantics. Port of src/indicators.h (lightgui eb0b5fc)."
+license = "MIT"
+
+[dependencies]
