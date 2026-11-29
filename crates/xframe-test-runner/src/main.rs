@@ -302,6 +302,47 @@ fn write_csv(path: &Path, rows: &[Row]) {
     }
 }
 
+/// Make sure the X server on `cfg.display` is alive before a widget
+/// runs. If the Xvfb we spawned died (its child exited) or the reused
+/// server stopped answering, start a fresh Xvfb and reconnect.
+/// Returns true when the server was (re)started and `x` replaced.
+fn ensure_x_server(cfg: &Cfg, xvfb: &mut Option<Child>, x: &mut X11) -> bool {
+    let child_dead = match xvfb.as_mut() {
+        Some(child) => matches!(child.try_wait(), Ok(Some(_))),
+        None => false,
+    };
+    if !child_dead && xvfb.is_some() && display_alive(&cfg.display) {
+        return false;
+    }
+    if xvfb.is_none() && display_alive(&cfg.display) {
+        return false;
+    }
+    eprintln!("runner: X server on {} died; restarting Xvfb", cfg.display);
+    if let Some(mut old) = xvfb.take() {
+        let _ = old.kill();
+        let _ = old.wait();
+    }
+    match start_xvfb(&cfg.display) {
+        Some(child) => {
+            *xvfb = Some(child);
+            match X11::connect() {
+                Ok(new_x) => {
+                    *x = new_x;
+                    true
+                }
+                Err(e) => {
+                    eprintln!("runner: cannot reconnect to {}: {}", cfg.display, e);
+                    false
+                }
+            }
+        }
+        None => {
+            eprintln!("runner: cannot restart Xvfb on {}", cfg.display);
+            false
+        }
+    }
+}
+
 fn run_one(
     cfg: &Cfg,
     x: &X11,
@@ -596,96 +637,104 @@ fn main() -> std::process::ExitCode {
             }
         }
     }
-    let run_result = (|| -> i32 {
-        let x = match X11::connect() {
-            Ok(x) => x,
-            Err(e) => {
-                eprintln!(
-                    "xframe-test-runner: cannot connect to {}: {}",
-                    cfg.display, e
-                );
-                return 1;
-            }
-        };
-        // Demo --list: the set of names the demo binary accepts.
-        let list_out = Command::new(&cfg.demo)
-            .arg("--list")
-            .env("DISPLAY", &cfg.display)
-            .output();
-        let demo_names: HashSet<String> = match list_out {
-            Ok(o) if o.status.success() => String::from_utf8_lossy(&o.stdout)
-                .lines()
-                .map(|s| s.to_string())
-                .collect(),
-            _ => {
-                eprintln!(
-                    "xframe-test-runner: demo binary {} failed --list",
-                    cfg.demo.display()
-                );
-                HashSet::new()
-            }
-        };
-        let mut names: Vec<&'static WidgetMeta> = registry::WIDGETS.iter().collect();
-        if let Some(only) = &cfg.only {
-            names.retain(|w| w.name == only.as_str());
-            if names.is_empty() {
-                eprintln!("xframe-test-runner: unknown widget '{}'", only);
-                return 2;
-            }
+    let mut x = match X11::connect() {
+        Ok(x) => x,
+        Err(e) => {
+            eprintln!(
+                "xframe-test-runner: cannot connect to {}: {}",
+                cfg.display, e
+            );
+            return std::process::ExitCode::from(1);
         }
-        if let Some(n) = cfg.limit {
-            names.truncate(n);
+    };
+    // Demo --list: the set of names the demo binary accepts.
+    let list_out = Command::new(&cfg.demo)
+        .arg("--list")
+        .env("DISPLAY", &cfg.display)
+        .output();
+    let demo_names: HashSet<String> = match list_out {
+        Ok(o) if o.status.success() => String::from_utf8_lossy(&o.stdout)
+            .lines()
+            .map(|s| s.to_string())
+            .collect(),
+        _ => {
+            eprintln!(
+                "xframe-test-runner: demo binary {} failed --list",
+                cfg.demo.display()
+            );
+            HashSet::new()
         }
-        println!("components: {}", registry::WIDGET_COUNT);
-        let tmp = std::env::temp_dir().join("xframe-runner-shots");
-        let _ = std::fs::create_dir_all(&tmp);
-        let mut rows: Vec<Row> = Vec::new();
-        let t0 = Instant::now();
-        let total = names.len();
-        for (idx, meta) in names.iter().enumerate() {
-            let row = run_one(&cfg, &x, meta, &tmp, &demo_names);
-            rows.push(row);
-            write_csv(&cfg.out, &rows);
-            if (idx + 1) % 25 == 0 || idx + 1 == total {
-                let npass = rows
-                    .iter()
-                    .filter(|r| r.build == "PASS" && r.draw == "PASS" && r.exit == "PASS")
-                    .count();
-                println!(
-                    "[{}/{}] {:.0}s elapsed; build+draw+exit PASS so far: {}",
-                    idx + 1,
-                    total,
-                    t0.elapsed().as_secs_f64(),
-                    npass
-                );
+    };
+    let mut names: Vec<&'static WidgetMeta> = registry::WIDGETS.iter().collect();
+    if let Some(only) = &cfg.only {
+        names.retain(|w| w.name == only.as_str());
+        if names.is_empty() {
+            eprintln!("xframe-test-runner: unknown widget '{}'", only);
+            return std::process::ExitCode::from(2);
+        }
+    }
+    if let Some(n) = cfg.limit {
+        names.truncate(n);
+    }
+    println!("components: {}", registry::WIDGET_COUNT);
+    let tmp = std::env::temp_dir().join("xframe-runner-shots");
+    let _ = std::fs::create_dir_all(&tmp);
+    let mut rows: Vec<Row> = Vec::new();
+    let t0 = Instant::now();
+    let total = names.len();
+    for (idx, meta) in names.iter().enumerate() {
+        // If our Xvfb was killed out from under us (or the reused
+        // server died), restart it before the widget runs.
+        ensure_x_server(&cfg, &mut xvfb, &mut x);
+        let mut row = run_one(&cfg, &x, meta, &tmp, &demo_names);
+        // If the server died mid-widget, the failure is environmental,
+        // not a widget failure: restart and retry the widget once.
+        if !display_alive(&cfg.display) {
+            eprintln!(
+                "runner: X server died during {}; restarting and retrying once",
+                meta.name
+            );
+            if ensure_x_server(&cfg, &mut xvfb, &mut x) {
+                row = run_one(&cfg, &x, meta, &tmp, &demo_names);
             }
         }
-        let el = t0.elapsed().as_secs_f64();
-        let count = |f: &dyn Fn(&Row) -> bool| rows.iter().filter(|r| f(r)).count();
-        let full = count(&|r| r.build == "PASS" && r.draw == "PASS" && r.exit == "PASS");
-        let hover_pass = count(&|r| r.hover == "PASS");
-        let click_pass = count(&|r| r.click == "PASS");
-        let key_pass = count(&|r| r.key == "PASS");
-        println!("DONE {} in {:.0}s", total, el);
-        println!(
-            "build+draw+exit PASS: {}/{}  hover PASS: {}  click PASS: {}  key PASS: {}",
-            full, total, hover_pass, click_pass, key_pass
-        );
-        let failing: Vec<&str> = rows
-            .iter()
-            .filter(|r| !(r.build == "PASS" && r.draw == "PASS" && r.exit == "PASS"))
-            .map(|r| r.name.as_str())
-            .collect();
-        if !failing.is_empty() {
-            println!("failing build/draw/exit: {}", failing.join(", "));
+        rows.push(row);
+        write_csv(&cfg.out, &rows);
+        if (idx + 1) % 25 == 0 || idx + 1 == total {
+            let npass = rows
+                .iter()
+                .filter(|r| r.build == "PASS" && r.draw == "PASS" && r.exit == "PASS")
+                .count();
+            println!(
+                "[{}/{}] {:.0}s elapsed; build+draw+exit PASS so far: {}",
+                idx + 1,
+                total,
+                t0.elapsed().as_secs_f64(),
+                npass
+            );
         }
-        println!("results: {}", cfg.out.display());
-        if full == total {
-            0
-        } else {
-            1
-        }
-    })();
+    }
+    let el = t0.elapsed().as_secs_f64();
+    let count = |f: &dyn Fn(&Row) -> bool| rows.iter().filter(|r| f(r)).count();
+    let full = count(&|r| r.build == "PASS" && r.draw == "PASS" && r.exit == "PASS");
+    let hover_pass = count(&|r| r.hover == "PASS");
+    let click_pass = count(&|r| r.click == "PASS");
+    let key_pass = count(&|r| r.key == "PASS");
+    println!("DONE {} in {:.0}s", total, el);
+    println!(
+        "build+draw+exit PASS: {}/{}  hover PASS: {}  click PASS: {}  key PASS: {}",
+        full, total, hover_pass, click_pass, key_pass
+    );
+    let failing: Vec<&str> = rows
+        .iter()
+        .filter(|r| !(r.build == "PASS" && r.draw == "PASS" && r.exit == "PASS"))
+        .map(|r| r.name.as_str())
+        .collect();
+    if !failing.is_empty() {
+        println!("failing build/draw/exit: {}", failing.join(", "));
+    }
+    println!("results: {}", cfg.out.display());
+    let run_result = if full == total { 0 } else { 1 };
     if let Some(mut c) = xvfb {
         let _ = c.kill();
         let _ = c.wait();
