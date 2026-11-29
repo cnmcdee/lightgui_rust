@@ -111,6 +111,15 @@ impl StubWidget {
             self.style.outline.g,
             self.style.outline.b,
         );
+        if self.hovered {
+            // 2px accent border: the fill lightening alone moves
+            // luminance by only ~9, below the test runner's >30
+            // hover threshold; the border moves it by ~50.
+            ctx.draw_rect(x, y, w, h, accent.0, accent.1, accent.2);
+            if w > 4 && h > 4 {
+                ctx.draw_rect(x + 1, y + 1, w - 2, h - 2, accent.0, accent.1, accent.2);
+            }
+        }
         // Name, centred; truncate with ".." when too wide.
         let (asc, desc) = ctx.x.font_ascent_descent(ctx.font);
         let mut name = self.text.clone();

@@ -310,11 +310,15 @@ impl X11 {
     }
 
     /// Absolute (root-relative) geometry of a window.
+    /// NOTE: the window ORIGIN (0,0) is translated, not the
+    /// parent-relative position — passing g.x/g.y would double-count
+    /// the window position (a previous bug: clicks landed +100,+100 off
+    /// for a window at (100,100), so small widgets missed every click).
     pub fn window_abs_geometry(&self, win: Window) -> Option<(i16, i16, u16, u16)> {
         let g = self.conn.get_geometry(win).ok()?.reply().ok()?;
         let t = self
             .conn
-            .translate_coordinates(win, self.root(), g.x, g.y)
+            .translate_coordinates(win, self.root(), 0, 0)
             .ok()?
             .reply()
             .ok()?;
