@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.hotconfig.LightGUIRust</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <name>LightGUI (Rust)</name>
+  <summary>Visual GUI designer for GTK 3, rewritten in Rust</summary>
+  <description>
+    <p>LightGUI in Rust is the entire LightGUI designer ported from C++/GTK3 to Rust: the same designer, the same 547 XFrame widgets, the same project format, rebuilt with gtk-rs 0.18 for the designer and x11rb for the raw-X11 widgets.</p>
+    <p>It opens the same six windows as the C++ version, uses the same 583-entry combined palette, and its code generator reproduces the C++ output byte-for-byte where it counts.</p>
+  </description>
+  <launchable type="desktop-id">com.hotconfig.LightGUIRust.desktop</launchable>
+  <url type="homepage">https://github.com/cnmcdee/lightgui_rust</url>
+  <url type="vcs-browser">https://github.com/cnmcdee/lightgui_rust</url>
+  <provides>
+    <id>com.hotconfig.LightGUIRust.desktop</id>
+  </provides>
+</component>
