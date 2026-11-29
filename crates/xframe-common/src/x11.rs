@@ -1,0 +1,576 @@
+//! Small x11rb helpers shared by the demo, palette, layout and test
+//! runner: connecting, windows, colours, core fonts, text, screenshots,
+//! window lookup by title, and WM_DELETE_WINDOW.
+
+use std::cell::RefCell;
+use std::collections::HashMap;
+use x11rb::connection::Connection;
+use x11rb::protocol::xproto::*;
+use x11rb::rust_connection::RustConnection;
+use x11rb::COPY_FROM_PARENT;
+
+pub type Conn = RustConnection;
+
+/// An RGB screenshot, decoded from a ZPixmap GetImage reply.
+#[derive(Debug, Clone)]
+pub struct Image {
+    pub width: u32,
+    pub height: u32,
+    /// Row-major RGB triples.
+    pub rgb: Vec<u8>,
+}
+
+impl Image {
+    pub fn pixel(&self, x: u32, y: u32) -> (u8, u8, u8) {
+        let i = ((y * self.width + x) * 3) as usize;
+        (self.rgb[i], self.rgb[i + 1], self.rgb[i + 2])
+    }
+    /// Luminance histogram (ITU-R 601-2, same weights as PIL's "L").
+    fn luminance(&self, x: u32, y: u32) -> u32 {
+        let (r, g, b) = self.pixel(x, y);
+        (r as u32 * 299 + g as u32 * 587 + b as u32 * 114) / 1000
+    }
+    /// Pixels whose luminance differs from the modal luminance by > 10.
+    /// Mirrors the Python runner's `nonbg_count`.
+    pub fn nonbg_count(&self) -> (usize, usize, f64) {
+        let mut hist = [0usize; 256];
+        let mut lum = Vec::with_capacity((self.width * self.height) as usize);
+        for y in 0..self.height {
+            for x in 0..self.width {
+                let l = self.luminance(x, y);
+                hist[l as usize] += 1;
+                lum.push(l);
+            }
+        }
+        let modal = hist
+            .iter()
+            .enumerate()
+            .max_by_key(|(_, c)| *c)
+            .map(|(v, _)| v)
+            .unwrap_or(0);
+        let total = lum.len();
+        let diff = lum
+            .iter()
+            .filter(|l| (**l as i32 - modal as i32).abs() > 10)
+            .count();
+        let modal_pct = if total > 0 {
+            100.0 * hist[modal] as f64 / total as f64
+        } else {
+            0.0
+        };
+        (diff, total, modal_pct)
+    }
+    /// Distinct RGB colours, capped at 1_000_000 like the Python runner.
+    pub fn distinct_count(&self) -> usize {
+        let mut set = std::collections::HashSet::new();
+        for y in 0..self.height {
+            for x in 0..self.width {
+                let (r, g, b) = self.pixel(x, y);
+                set.insert(((r as u32) << 16) | ((g as u32) << 8) | b as u32);
+                if set.len() >= 1_000_000 {
+                    return set.len();
+                }
+            }
+        }
+        set.len()
+    }
+    /// Pixels whose per-channel-absolute-difference luminance exceeds 30.
+    /// Mirrors the Python runner's `diff_count` (ImageChops.difference -> "L").
+    pub fn diff_count(&self, other: &Image) -> usize {
+        if self.width != other.width || self.height != other.height {
+            return usize::MAX;
+        }
+        let mut n = 0;
+        for y in 0..self.height {
+            for x in 0..self.width {
+                let (r1, g1, b1) = self.pixel(x, y);
+                let (r2, g2, b2) = other.pixel(x, y);
+                let d = ((r1 as i32 - r2 as i32).abs() * 299
+                    + (g1 as i32 - g2 as i32).abs() * 587
+                    + (b1 as i32 - b2 as i32).abs() * 114)
+                    / 1000;
+                if d > 30 {
+                    n += 1;
+                }
+            }
+        }
+        n
+    }
+    /// Pixels with any channel below 250 — the layout's CHECKDRAW metric.
+    pub fn count_nonwhite(&self) -> usize {
+        let mut n = 0;
+        for y in 0..self.height {
+            for x in 0..self.width {
+                let (r, g, b) = self.pixel(x, y);
+                if r < 250 || g < 250 || b < 250 {
+                    n += 1;
+                }
+            }
+        }
+        n
+    }
+}
+
+pub struct X11 {
+    pub conn: Conn,
+    pub screen_num: usize,
+    pub wm_delete: Atom,
+    pub wm_protocols: Atom,
+}
+
+impl X11 {
+    pub fn connect() -> Result<Self, Box<dyn std::error::Error>> {
+        let (conn, screen_num) = x11rb::connect(None)?;
+        let wm_delete = conn.intern_atom(false, b"WM_DELETE_WINDOW")?.reply()?.atom;
+        let wm_protocols = conn.intern_atom(false, b"WM_PROTOCOLS")?.reply()?.atom;
+        Ok(X11 {
+            conn,
+            screen_num,
+            wm_delete,
+            wm_protocols,
+        })
+    }
+
+    pub fn screen(&self) -> &Screen {
+        &self.conn.setup().roots[self.screen_num]
+    }
+
+    pub fn root(&self) -> Window {
+        self.screen().root
+    }
+
+    pub fn root_depth(&self) -> u8 {
+        self.screen().root_depth
+    }
+
+    /// True when the server sends image data least-significant-byte first
+    /// (x86 Xvfb). Decides the BGRX vs XRGB byte order for GetImage/PutImage.
+    pub fn image_lsb_first(&self) -> bool {
+        self.conn.setup().image_byte_order == ImageOrder::LSB_FIRST
+    }
+
+    pub fn alloc_color(&self, r: u8, g: u8, b: u8) -> Result<u32, Box<dyn std::error::Error>> {
+        let reply = self
+            .conn
+            .alloc_color(
+                self.screen().default_colormap,
+                (r as u16) * 257,
+                (g as u16) * 257,
+                (b as u16) * 257,
+            )?
+            .reply()?;
+        Ok(reply.pixel)
+    }
+
+    /// Open the first available core font from the candidate list.
+    pub fn open_font(&self, names: &[&str]) -> Result<Font, Box<dyn std::error::Error>> {
+        let mut last_err: Option<Box<dyn std::error::Error>> = None;
+        for name in names {
+            let fid = self.conn.generate_id()?;
+            match self.conn.open_font(fid, name.as_bytes()) {
+                Ok(cookie) => match cookie.check() {
+                    Ok(()) => return Ok(fid),
+                    Err(e) => last_err = Some(Box::new(e)),
+                },
+                Err(e) => last_err = Some(Box::new(e)),
+            }
+        }
+        Err(last_err.unwrap_or_else(|| "no font".into()))
+    }
+
+    pub fn font_ascent_descent(&self, font: Font) -> (i16, i16) {
+        match self.conn.query_font(font) {
+            Ok(c) => match c.reply() {
+                Ok(r) => (r.font_ascent, r.font_descent),
+                Err(_) => (11, 3),
+            },
+            Err(_) => (11, 3),
+        }
+    }
+
+    pub fn text_width(&self, font: Font, text: &str) -> i32 {
+        let chars: Vec<Char2b> = text
+            .bytes()
+            .map(|b| Char2b { byte1: 0, byte2: b })
+            .collect();
+        match self.conn.query_text_extents(font, &chars) {
+            Ok(c) => match c.reply() {
+                Ok(r) => r.overall_width,
+                Err(_) => (text.len() as i32) * 8,
+            },
+            Err(_) => (text.len() as i32) * 8,
+        }
+    }
+
+    /// Create a simple top-level window with a title, WM_DELETE_WINDOW
+    /// protocol and the given event mask. Returns `(window, gc)`.
+    pub fn create_window(
+        &self,
+        x: i16,
+        y: i16,
+        w: u16,
+        h: u16,
+        title: &str,
+        event_mask: EventMask,
+    ) -> Result<(Window, Gcontext), Box<dyn std::error::Error>> {
+        let win = self.conn.generate_id()?;
+        let screen = self.screen();
+        let aux = CreateWindowAux::new()
+            .event_mask(event_mask)
+            .background_pixel(screen.white_pixel);
+        self.conn.create_window(
+            0,
+            win,
+            screen.root,
+            x,
+            y,
+            w,
+            h,
+            0,
+            WindowClass::INPUT_OUTPUT,
+            COPY_FROM_PARENT,
+            &aux,
+        )?;
+        self.conn.change_property(
+            PropMode::REPLACE,
+            win,
+            AtomEnum::WM_NAME,
+            AtomEnum::STRING,
+            8,
+            title.len() as u32,
+            title.as_bytes(),
+        )?;
+        self.conn.change_property(
+            PropMode::REPLACE,
+            win,
+            self.wm_protocols,
+            AtomEnum::ATOM,
+            32,
+            1,
+            &self.wm_delete.to_ne_bytes(),
+        )?;
+        self.conn.map_window(win)?;
+        let gc = self.conn.generate_id()?;
+        self.conn.create_gc(gc, win, &CreateGCAux::new())?;
+        self.conn.flush()?;
+        Ok((win, gc))
+    }
+
+    pub fn set_window_title(
+        &self,
+        win: Window,
+        title: &str,
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        self.conn.change_property(
+            PropMode::REPLACE,
+            win,
+            AtomEnum::WM_NAME,
+            AtomEnum::STRING,
+            8,
+            title.len() as u32,
+            title.as_bytes(),
+        )?;
+        self.conn.flush()?;
+        Ok(())
+    }
+
+    pub fn window_title(&self, win: Window) -> Option<String> {
+        let reply = self
+            .conn
+            .get_property(false, win, AtomEnum::WM_NAME, AtomEnum::STRING, 0, 1024)
+            .ok()?
+            .reply()
+            .ok()?;
+        if reply.value.is_empty() {
+            return None;
+        }
+        Some(String::from_utf8_lossy(&reply.value).into_owned())
+    }
+
+    fn find_by_title_rec(&self, win: Window, title: &str, depth: u32) -> Option<Window> {
+        if depth > 8 {
+            return None;
+        }
+        if self.window_title(win).as_deref() == Some(title) {
+            return Some(win);
+        }
+        let reply = self.conn.query_tree(win).ok()?.reply().ok()?;
+        for child in reply.children {
+            if let Some(found) = self.find_by_title_rec(child, title, depth + 1) {
+                return Some(found);
+            }
+        }
+        None
+    }
+
+    /// Depth-first search from the root for a window with this WM_NAME.
+    pub fn find_window_by_title(&self, title: &str) -> Option<Window> {
+        let root = self.root();
+        self.find_by_title_rec(root, title, 0)
+    }
+
+    /// Absolute (root-relative) geometry of a window.
+    pub fn window_abs_geometry(&self, win: Window) -> Option<(i16, i16, u16, u16)> {
+        let g = self.conn.get_geometry(win).ok()?.reply().ok()?;
+        let t = self
+            .conn
+            .translate_coordinates(win, self.root(), g.x, g.y)
+            .ok()?
+            .reply()
+            .ok()?;
+        Some((t.dst_x, t.dst_y, g.width, g.height))
+    }
+
+    /// Port of test-driver/send_delete.c: send WM_DELETE_WINDOW.
+    pub fn send_wm_delete(&self, win: Window) -> Result<(), Box<dyn std::error::Error>> {
+        let event = ClientMessageEvent {
+            response_type: CLIENT_MESSAGE_EVENT,
+            format: 32,
+            sequence: 0,
+            window: win,
+            type_: self.wm_protocols,
+            data: ClientMessageData::from([self.wm_delete, x11rb::CURRENT_TIME, 0, 0, 0]),
+        };
+        self.conn
+            .send_event(false, win, EventMask::NO_EVENT, event)?;
+        self.conn.flush()?;
+        Ok(())
+    }
+
+    /// Screenshot of a drawable as RGB. Handles 24-bit depth (4 bytes/px).
+    pub fn get_image_rgb(
+        &self,
+        drawable: Drawable,
+        x: i16,
+        y: i16,
+        w: u16,
+        h: u16,
+    ) -> Result<Image, Box<dyn std::error::Error>> {
+        let reply = self
+            .conn
+            .get_image(ImageFormat::Z_PIXMAP, drawable, x, y, w, h, u32::MAX)?
+            .reply()?;
+        let lsb = self.image_lsb_first();
+        let mut rgb = Vec::with_capacity((w as usize) * (h as usize) * 3);
+        match reply.depth {
+            24 | 32 => {
+                for px in reply.data.as_chunks::<4>().0 {
+                    if lsb {
+                        rgb.push(px[2]);
+                        rgb.push(px[1]);
+                        rgb.push(px[0]);
+                    } else {
+                        rgb.push(px[1]);
+                        rgb.push(px[2]);
+                        rgb.push(px[3]);
+                    }
+                }
+            }
+            _ => {
+                return Err(format!("unsupported GetImage depth {}", reply.depth).into());
+            }
+        }
+        Ok(Image {
+            width: w as u32,
+            height: h as u32,
+            rgb,
+        })
+    }
+
+    /// Upload RGBA pixels as a ZPixmap image (icons). Depth 24/32 only.
+    #[allow(clippy::too_many_arguments)]
+    pub fn put_rgba(
+        &self,
+        drawable: Drawable,
+        gc: Gcontext,
+        dst_x: i16,
+        dst_y: i16,
+        rgba: &[u8],
+        w: u16,
+        h: u16,
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        let lsb = self.image_lsb_first();
+        let mut data = Vec::with_capacity((w as usize) * (h as usize) * 4);
+        for px in rgba.as_chunks::<4>().0 {
+            if lsb {
+                data.push(px[2]);
+                data.push(px[1]);
+                data.push(px[0]);
+                data.push(0);
+            } else {
+                data.push(0);
+                data.push(px[0]);
+                data.push(px[1]);
+                data.push(px[2]);
+            }
+        }
+        self.conn.put_image(
+            ImageFormat::Z_PIXMAP,
+            drawable,
+            gc,
+            w,
+            h,
+            dst_x,
+            dst_y,
+            0,
+            self.root_depth(),
+            &data,
+        )?;
+        Ok(())
+    }
+
+    /// Keysym for a keycode (first keysym of the mapping), like XLookupString.
+    pub fn keysym_for_keycode(&self, keycode: u8) -> u32 {
+        match self.conn.get_keyboard_mapping(keycode, 1) {
+            Ok(c) => match c.reply() {
+                Ok(r) => r.keysyms.first().copied().unwrap_or(0),
+                Err(_) => 0,
+            },
+            Err(_) => 0,
+        }
+    }
+}
+
+/// A drawing context bound to one window + GC + core font, with a
+/// colour cache. Widgets draw through this, never through raw x11rb.
+pub struct DrawCtx<'a> {
+    pub x: &'a X11,
+    pub drawable: Window,
+    pub gc: Gcontext,
+    pub font: Font,
+    colors: RefCell<HashMap<(u8, u8, u8), u32>>,
+}
+
+impl<'a> DrawCtx<'a> {
+    pub fn new(x: &'a X11, drawable: Window, gc: Gcontext, font: Font) -> Self {
+        DrawCtx {
+            x,
+            drawable,
+            gc,
+            font,
+            colors: RefCell::new(HashMap::new()),
+        }
+    }
+
+    pub fn color(&self, r: u8, g: u8, b: u8) -> u32 {
+        if let Some(&px) = self.colors.borrow().get(&(r, g, b)) {
+            return px;
+        }
+        let px = self.x.alloc_color(r, g, b).unwrap_or(0);
+        self.colors.borrow_mut().insert((r, g, b), px);
+        px
+    }
+
+    fn set_fg(&self, r: u8, g: u8, b: u8) {
+        let px = self.color(r, g, b);
+        let _ = self
+            .x
+            .conn
+            .change_gc(self.gc, &ChangeGCAux::new().foreground(px));
+    }
+
+    pub fn clear(&self, r: u8, g: u8, b: u8, w: u16, h: u16) {
+        self.fill_rect(0, 0, w, h, r, g, b);
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn fill_rect(&self, x: i16, y: i16, w: u16, h: u16, r: u8, g: u8, b: u8) {
+        if w == 0 || h == 0 {
+            return;
+        }
+        self.set_fg(r, g, b);
+        let _ = self.x.conn.poly_fill_rectangle(
+            self.drawable,
+            self.gc,
+            &[Rectangle {
+                x,
+                y,
+                width: w,
+                height: h,
+            }],
+        );
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn draw_rect(&self, x: i16, y: i16, w: u16, h: u16, r: u8, g: u8, b: u8) {
+        if w == 0 || h == 0 {
+            return;
+        }
+        self.set_fg(r, g, b);
+        let _ = self.x.conn.poly_rectangle(
+            self.drawable,
+            self.gc,
+            &[Rectangle {
+                x,
+                y,
+                width: w,
+                height: h,
+            }],
+        );
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn draw_line(&self, x1: i16, y1: i16, x2: i16, y2: i16, r: u8, g: u8, b: u8) {
+        self.set_fg(r, g, b);
+        let _ = self
+            .x
+            .conn
+            .poly_segment(self.drawable, self.gc, &[Segment { x1, y1, x2, y2 }]);
+    }
+
+    pub fn draw_point(&self, x: i16, y: i16, r: u8, g: u8, b: u8) {
+        self.set_fg(r, g, b);
+        let _ =
+            self.x
+                .conn
+                .poly_point(CoordMode::ORIGIN, self.drawable, self.gc, &[Point { x, y }]);
+    }
+
+    /// Draw many points in one request (canvas grid dots).
+    pub fn draw_points(&self, pts: &[(i16, i16)], r: u8, g: u8, b: u8) {
+        if pts.is_empty() {
+            return;
+        }
+        self.set_fg(r, g, b);
+        let points: Vec<Point> = pts.iter().map(|(x, y)| Point { x: *x, y: *y }).collect();
+        let _ = self
+            .x
+            .conn
+            .poly_point(CoordMode::ORIGIN, self.drawable, self.gc, &points);
+    }
+
+    pub fn text_width(&self, text: &str) -> i32 {
+        self.x.text_width(self.font, text)
+    }
+
+    /// Draw text with the GC font; the GC font must be set by the caller
+    /// (see `bind_font`).
+    pub fn draw_text(&self, x: i16, y: i16, text: &str, r: u8, g: u8, b: u8) {
+        if text.is_empty() {
+            return;
+        }
+        self.set_fg(r, g, b);
+        let _ = self
+            .x
+            .conn
+            .image_text8(self.drawable, self.gc, x, y, text.as_bytes());
+    }
+
+    /// Bind the core font into this GC (needed for `image_text8`).
+    pub fn bind_font(&self) {
+        let _ = self
+            .x
+            .conn
+            .change_gc(self.gc, &ChangeGCAux::new().font(self.font));
+    }
+
+    pub fn put_rgba(&self, dst_x: i16, dst_y: i16, rgba: &[u8], w: u16, h: u16) {
+        let _ = self
+            .x
+            .put_rgba(self.drawable, self.gc, dst_x, dst_y, rgba, w, h);
+    }
+
+    pub fn flush(&self) {
+        let _ = self.x.conn.flush();
+    }
+}

@@ -1,0 +1,14 @@
+[package]
+name = "xframe-palette"
+version = "0.1.0"
+edition = "2021"
+description = "LightGUI selector palette on x11rb: all 547 widgets grouped in 11 sections with 16x16 icons; click to select (shared selection file). Port of widgets/palette/main_palette.cpp (lightgui eb0b5fc)."
+license = "MIT"
+
+[[bin]]
+name = "xframe-palette"
+path = "src/main.rs"
+
+[dependencies]
+xframe-common = { path = "../xframe-common" }
+x11rb = "0.13"

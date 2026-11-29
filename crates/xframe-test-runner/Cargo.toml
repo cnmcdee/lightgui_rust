@@ -1,0 +1,14 @@
+[package]
+name = "xframe-test-runner"
+version = "0.1.0"
+edition = "2021"
+description = "Widget demo test runner: runs every registry widget through xframe-demo under Xvfb, exercises hover/click/key/exit, records pass/fail per widget as CSV. Port of widgets/test-driver/run_tests.py (lightgui eb0b5fc)."
+license = "MIT"
+
+[[bin]]
+name = "xframe-test-runner"
+path = "src/main.rs"
+
+[dependencies]
+xframe-common = { path = "../xframe-common" }
+x11rb = "0.13"

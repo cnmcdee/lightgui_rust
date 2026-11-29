@@ -1,0 +1,14 @@
+[package]
+name = "xframe-layout"
+version = "0.1.0"
+edition = "2021"
+description = "LightGUI layout/design window on x11rb: place/move/resize/delete widgets, resize handles, script mode. Port of widgets/layout/main_layout.cpp (lightgui eb0b5fc)."
+license = "MIT"
+
+[[bin]]
+name = "xframe-layout"
+path = "src/main.rs"
+
+[dependencies]
+xframe-common = { path = "../xframe-common" }
+x11rb = "0.13"

@@ -1,0 +1,14 @@
+[package]
+name = "xframe-demo"
+version = "0.1.0"
+edition = "2021"
+description = "One generic XFrame widget demo binary (replaces the 547 identical C++ demo mains): 800x600 window, default+dark styles, event loop, driven by the registry. Port of widgets/components/*/main_*.cpp (lightgui eb0b5fc)."
+license = "MIT"
+
+[[bin]]
+name = "xframe-demo"
+path = "src/main.rs"
+
+[dependencies]
+xframe-common = { path = "../xframe-common" }
+x11rb = "0.13"

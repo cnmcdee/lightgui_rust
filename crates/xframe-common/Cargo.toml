@@ -1,0 +1,13 @@
+[package]
+name = "xframe-common"
+version = "0.1.0"
+edition = "2021"
+description = "Shared X11/registry/stub-widget support for the LightGUI Rust port (xframe-demo, xframe-palette, xframe-layout, xframe-test-runner). Port of widgets/common/{registry,ico,ipc}.h and the widgets/core style manager (lightgui eb0b5fc)."
+license = "MIT"
+
+[dependencies]
+x11rb = "0.13"
+
+[build-dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
