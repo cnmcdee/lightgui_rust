@@ -992,6 +992,7 @@ fn seg7_on(digit: u8, seg: char) -> bool {
 }
 
 /// One 7-segment digit, C++ `InstLedDigits*::draw_digit`.
+#[allow(clippy::too_many_arguments)]
 fn draw_seg7_digit(
     target: &mut dyn DrawTarget,
     x: i32,
@@ -1128,6 +1129,7 @@ fn seg16_on(ch: char, seg: &str) -> bool {
 /// Straight segments are filled rects; the diagonals (`h`/`j`/`k`/`m`)
 /// are thick lines (the C++ draws them as polygons; `DrawTarget` has
 /// no polygon fill, and a line of width `t` is the same shape).
+#[allow(clippy::too_many_arguments)]
 fn draw_seg_char(
     target: &mut dyn DrawTarget,
     x: i32,
@@ -1201,6 +1203,7 @@ enum SegKind {
     Sixteen,
 }
 
+#[allow(clippy::too_many_arguments)]
 fn draw_segment_display(
     target: &mut dyn DrawTarget,
     style: &Style,
@@ -1308,6 +1311,7 @@ fn led_shown_digits(value: f64, digits: u32, dp: u32) -> String {
 /// Absolute insets (tick length, label radius, needle length) are
 /// scaled by `r / 230`, the face radius of the 720x480 C++ mains, so
 /// the relative layout survives the 200x90 registry geometry.
+#[allow(clippy::too_many_arguments)]
 fn draw_dial_gauge(
     target: &mut dyn DrawTarget,
     style: &Style,
@@ -1877,7 +1881,7 @@ fn draw_stack_light(target: &mut dyn DrawTarget, style: &Style, b: Rect, label: 
         let f = if *on { 1.0 } else { 0.10 };
         let col = (((*r as f64 * f) as u32) << 16)
             | (((*g as f64 * f) as u32) << 8)
-            | (((*bl as f64 * f) as u32));
+            | ((*bl as f64 * f) as u32);
         target.set_foreground(col);
         target.fill_rect(cx - tw2 / 2, y, tw2, th);
         target.set_foreground(OUTLINE);
@@ -1964,6 +1968,7 @@ const TANK_AMBER: u32 = 0xdc9600;
 const TANK_RED: u32 = 0xc81e1e;
 
 /// Alarm-band marker: a horizontal (or vertical) line plus its label.
+#[allow(clippy::too_many_arguments)]
 fn tank_mark_h(
     target: &mut dyn DrawTarget,
     style: &Style,
@@ -2712,6 +2717,7 @@ fn draw_needle_vu(
 /// has its own scale geometry; this draws the same composition —
 /// panel, face, scale arc with 0/25/50/75/100 ticks and labels, thin
 /// needle + hub — with the kind's own sweep and value.
+#[allow(clippy::too_many_arguments)]
 fn draw_needle_generic(
     target: &mut dyn DrawTarget,
     style: &Style,

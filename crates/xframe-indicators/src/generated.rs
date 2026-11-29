@@ -2,6 +2,10 @@
 // (lightgui eb0b5fc). DO NOT EDIT BY HAND — regenerate.
 // Hand-ported functions live in hand.rs (f_frama, f_stc,
 // f_cyber_cycle, f_pivots, hilbert).
+// Clippy: the transpiled code keeps the C++ idioms verbatim
+// (casts, explicit returns, parens), so those lints are allowed
+// for this module. Keep this allow when regenerating.
+#![allow(clippy::unnecessary_cast, clippy::needless_return, clippy::double_parens, clippy::needless_borrow, clippy::if_same_then_else, clippy::needless_range_loop, clippy::field_reassign_with_default)]
 
 use crate::helpers::*;
 use crate::{Bar, Lines, Series};
