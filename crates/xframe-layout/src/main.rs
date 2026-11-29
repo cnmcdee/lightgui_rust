@@ -40,7 +40,11 @@ use xframe_widgets::{create, Widget};
 const WIN_W: u16 = 1024;
 const WIN_H: u16 = 720;
 const K_STATUS_H: i32 = 22;
-const K_HANDLE_SIZE: i32 = 9;
+const K_HANDLE_SIZE: i32 = 16;
+/// Half-width of the grab target around a handle centre: handles are
+/// grabbed in a 32x32 square even though only 16x16 is drawn, so a
+/// shaky hand still catches them (the C++ side uses the same idea).
+const K_HANDLE_HIT: i32 = 16;
 
 const KEY_DELETE: u32 = 0xffff;
 const KEY_BACKSPACE: u32 = 0xff08;
@@ -271,13 +275,20 @@ impl State {
     }
 }
 
-fn handle_rect(p: &Placed, h: Handle) -> (i32, i32) {
+/// Centre of a handle: corners sit on the widget corners, edge
+/// handles on the edge midpoints.
+fn handle_center(p: &Placed, h: Handle) -> (i32, i32) {
     let hi = h as usize;
     let cx = p.x + p.w / 2;
     let cy = p.y + p.h / 2;
     let xs = [p.x, cx, p.x + p.w, p.x + p.w, p.x + p.w, cx, p.x, p.x];
     let ys = [p.y, p.y, p.y, cy, p.y + p.h, p.y + p.h, p.y + p.h, cy];
-    (xs[hi] - K_HANDLE_SIZE / 2, ys[hi] - K_HANDLE_SIZE / 2)
+    (xs[hi], ys[hi])
+}
+
+fn handle_rect(p: &Placed, h: Handle) -> (i32, i32) {
+    let (cx, cy) = handle_center(p, h);
+    (cx - K_HANDLE_SIZE / 2, cy - K_HANDLE_SIZE / 2)
 }
 
 fn handle_at(state: &State, mx: i32, my: i32) -> Option<Handle> {
@@ -296,11 +307,11 @@ fn handle_at(state: &State, mx: i32, my: i32) -> Option<Handle> {
             6 => Handle::Sw,
             _ => Handle::W,
         };
-        let (hx, hy) = handle_rect(p, h);
-        if mx >= hx - 2
-            && mx <= hx + K_HANDLE_SIZE + 2
-            && my >= hy - 2
-            && my <= hy + K_HANDLE_SIZE + 2
+        let (cx, cy) = handle_center(p, h);
+        if mx >= cx - K_HANDLE_HIT
+            && mx <= cx + K_HANDLE_HIT
+            && my >= cy - K_HANDLE_HIT
+            && my <= cy + K_HANDLE_HIT
         {
             return Some(h);
         }
@@ -880,6 +891,13 @@ fn poll_selection(
             state.sel_type = idx as i32;
             let title = format!("LightGUI Layout — place: {}", name);
             let _ = x.set_window_title(ctx.drawable, &title);
+            // Bring the layout window to the front: the palette tells
+            // the user to "click in the layout window to place it", so
+            // the window must be visible — otherwise it sits behind
+            // the designer and the click lands on the designer's
+            // canvas, placing nothing. EWMH activation (raise +
+            // _NET_ACTIVE_WINDOW + focus), mirroring the C++ fix.
+            let _ = x.activate_window(ctx.drawable);
             redraw(x, ctx, sel_gc, styles, state);
         }
     }

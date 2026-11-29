@@ -119,6 +119,12 @@
                       </object>
                     </child>
                     <child>
+                      <object class="GtkMenuItem" id="mi_view_code_open">
+                        <property name="label">Open File in Code Tab…</property>
+                        <property name="visible">True</property>
+                      </object>
+                    </child>
+                    <child>
                       <object class="GtkMenuItem" id="mi_view_theme">
                         <property name="label">Color Theme…</property>
                         <property name="visible">True</property>
@@ -204,6 +210,23 @@
                     <child>
                       <object class="GtkMenuItem" id="mi_debug_settings">
                         <property name="label">Debugger Settings…</property>
+                        <property name="visible">True</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkMenuItem" id="menu_help">
+                <property name="label">Help</property>
+                <property name="visible">True</property>
+                <child type="submenu">
+                  <object class="GtkMenu" id="help_menu">
+                    <property name="visible">True</property>
+                    <child>
+                      <object class="GtkMenuItem" id="mi_about">
+                        <property name="label">About LightGUI…</property>
                         <property name="visible">True</property>
                       </object>
                     </child>

@@ -56,14 +56,16 @@ pub struct App {
     pub palette_menu_item: Option<gtk::CheckMenuItem>,
     pub inspector_menu_item: Option<gtk::CheckMenuItem>,
     pub code_window: Option<gtk::Window>,
-    pub code_view: Option<gtk::TextView>,
-    /// The generated file the code window is showing (if any), the
-    /// mark where that file's contents begin in the displayed text
-    /// (the view shows a generated header first), and whether the
-    /// buffer has unsaved edits.
-    pub code_file: Option<std::path::PathBuf>,
-    pub code_content_mark: Option<gtk::TextMark>,
-    pub code_dirty: bool,
+    /// The tabbed code editor: one tab per open file (see
+    /// `codeview::CodeTab`). The old single-view fields
+    /// (`code_view` / `code_file` / `code_dirty`) were replaced by
+    /// this when the code window gained tabs.
+    pub code_notebook: Option<gtk::Notebook>,
+    pub code_tabs: Vec<crate::codeview::CodeTab>,
+    /// The menu bar, moved out of the main window into the code
+    /// window (see `codeview::open_code_view`): the main window is
+    /// just the canvas + statusbar now.
+    pub menubar: Option<gtk::MenuBar>,
     pub palette_fd_buttons: Vec<gtk::Button>,
     pub xframe_buttons: Vec<gtk::Button>,
     pub xframe_entries: Vec<XFrameEntry>,

@@ -42,10 +42,12 @@ mod palette_ui;
 mod selftest;
 mod state;
 mod theme_ui;
+mod version;
 
 use canvas::{add_widget, load_into_canvas};
 use codeview::{
-    monitor_geometry, open_code_view, refresh_code_view, save_code_view, toggle_code_view,
+    monitor_geometry, open_code_file_tab, open_code_view, refresh_code_view, save_code_view,
+    toggle_code_view,
 };
 use gtk::prelude::*;
 use inspector::refresh_props;
@@ -164,6 +166,18 @@ fn main() {
         .expect("designer.ui is missing palette_box");
     let status_ctx = statusbar.context_id("main");
 
+    // The menu bar moves out of the main designer window into the
+    // code window (see codeview::open_code_view): the main window is
+    // just the canvas + statusbar. The builder objects (and their
+    // signal wiring below) are unaffected — only the packing moves.
+    let menubar: gtk::MenuBar = builder
+        .object("menubar")
+        .expect("designer.ui is missing menubar");
+    let root_box: gtk::Box = builder
+        .object("root_box")
+        .expect("designer.ui is missing root_box");
+    root_box.remove(&menubar);
+
     let canvas_css = gtk::CssProvider::new();
     // The canvas viewport carries the window-background CSS (see
     // bulk::set_project_background, mirroring C++ g_canvas_css).
@@ -194,10 +208,9 @@ fn main() {
         palette_menu_item: None,
         inspector_menu_item: None,
         code_window: None,
-        code_view: None,
-        code_file: None,
-        code_content_mark: None,
-        code_dirty: false,
+        code_notebook: None,
+        code_tabs: Vec::new(),
+        menubar: Some(menubar),
         palette_fd_buttons: Vec::new(),
         xframe_buttons: Vec::new(),
         xframe_entries: Vec::new(),
@@ -289,6 +302,46 @@ fn main() {
             save_code_view(&app2);
         });
     }
+    if let Some(mi) = builder.object::<gtk::MenuItem>("mi_view_code_open") {
+        let app2 = app.clone();
+        mi.connect_activate(move |_| {
+            let parent = {
+                let a = app2.borrow();
+                a.code_window.clone().unwrap_or_else(|| a.main_window.clone())
+            };
+            let dlg = gtk::FileChooserDialog::builder()
+                .title("Open file in code tab")
+                .transient_for(&parent)
+                .action(gtk::FileChooserAction::Open)
+                .build();
+            dlg.add_button("Cancel", gtk::ResponseType::Cancel);
+            dlg.add_button("Open", gtk::ResponseType::Accept);
+            if dlg.run() == gtk::ResponseType::Accept {
+                if let Some(path) = dlg.filename() {
+                    open_code_file_tab(&app2, &path, true);
+                }
+            }
+            dlg.close();
+        });
+    }
+    if let Some(mi) = builder.object::<gtk::MenuItem>("mi_about") {
+        let app2 = app.clone();
+        mi.connect_activate(move |_| {
+            let parent = app2.borrow().main_window.clone();
+            let dlg = gtk::AboutDialog::builder()
+                .transient_for(&parent)
+                .program_name("LightGUI Designer")
+                .version(&crate::version::version_string())
+                .comments(
+                    "Visual GTK designer — Rust port of LightGUI.\n\
+                     547 widgets, six windows, GDB step debugger.",
+                )
+                .website("https://github.com/cnmcdee/lightgui_rust")
+                .build();
+            dlg.run();
+            dlg.close();
+        });
+    }
     if let Some(mi) = builder.object::<gtk::MenuItem>("mi_view_theme") {
         let app2 = app.clone();
         mi.connect_activate(move |_| {
@@ -375,6 +428,14 @@ fn main() {
         let app2 = app.clone();
         main_window.connect_key_press_event(move |_, ev| {
             let kv = ev.keyval();
+            if ev.state().contains(gdk::ModifierType::CONTROL_MASK)
+                && (kv == gdk::keys::constants::e || kv == gdk::keys::constants::E)
+            {
+                // The menu lives in the code window now: Ctrl+E is
+                // the way back when the code window is hidden.
+                crate::codeview::toggle_code_view(&app2);
+                return glib::Propagation::Stop;
+            }
             if kv == gdk::keys::constants::Delete || kv == gdk::keys::constants::BackSpace {
                 let sel = app2.borrow().selected;
                 if let Some(id) = sel {
@@ -394,8 +455,9 @@ fn main() {
     // inspector box below the property grid (mirrors C++ main()).
     bulk::build_bulk_ui(&app, &props_box);
     bulk::build_colour_ui(&app, &props_box);
-    app.borrow()
-        .status("Pick a widget from the palette to place it");
+    app.borrow().status(
+        "Pick a widget from the palette to place it — Ctrl+E toggles the code window",
+    );
     main_window.show_all();
 
     // Palette window: its own top-level window, opened together with

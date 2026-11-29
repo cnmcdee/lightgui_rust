@@ -116,6 +116,7 @@ pub struct X11 {
     pub screen_num: usize,
     pub wm_delete: Atom,
     pub wm_protocols: Atom,
+    pub net_active: Atom,
 }
 
 impl X11 {
@@ -123,11 +124,16 @@ impl X11 {
         let (conn, screen_num) = x11rb::connect(None)?;
         let wm_delete = conn.intern_atom(false, b"WM_DELETE_WINDOW")?.reply()?.atom;
         let wm_protocols = conn.intern_atom(false, b"WM_PROTOCOLS")?.reply()?.atom;
+        let net_active = conn
+            .intern_atom(false, b"_NET_ACTIVE_WINDOW")?
+            .reply()?
+            .atom;
         Ok(X11 {
             conn,
             screen_num,
             wm_delete,
             wm_protocols,
+            net_active,
         })
     }
 
@@ -270,6 +276,36 @@ impl X11 {
             title.len() as u32,
             title.as_bytes(),
         )?;
+        self.conn.flush()?;
+        Ok(())
+    }
+
+    /// Bring a window to the front and give it keyboard focus, the
+    /// EWMH way: restack above its siblings, ask the WM to activate
+    /// it (`_NET_ACTIVE_WINDOW`, source = application), and set the
+    /// input focus. Used by xframe-layout when a new palette
+    /// selection arrives: without this the layout window stays buried
+    /// behind the designer and the user's placement click lands on
+    /// the designer's canvas instead.
+    pub fn activate_window(&self, win: Window) -> Result<(), Box<dyn std::error::Error>> {
+        self.conn
+            .configure_window(win, &ConfigureWindowAux::new().stack_mode(StackMode::ABOVE))?;
+        let event = ClientMessageEvent {
+            response_type: CLIENT_MESSAGE_EVENT,
+            format: 32,
+            sequence: 0,
+            window: win,
+            type_: self.net_active,
+            data: ClientMessageData::from([1, x11rb::CURRENT_TIME, 0, 0, 0]),
+        };
+        self.conn.send_event(
+            false,
+            self.root(),
+            EventMask::SUBSTRUCTURE_REDIRECT | EventMask::SUBSTRUCTURE_NOTIFY,
+            event,
+        )?;
+        self.conn
+            .set_input_focus(InputFocus::PARENT, win, x11rb::CURRENT_TIME)?;
         self.conn.flush()?;
         Ok(())
     }
