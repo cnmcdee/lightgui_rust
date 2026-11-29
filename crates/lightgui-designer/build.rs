@@ -50,8 +50,13 @@ fn main() {
     let root = workspace_root();
     println!("cargo:rustc-env=LIGHTGUI_GIT_HASH={}", git_hash(&root));
     println!("cargo:rustc-env=LIGHTGUI_BUILD_DATE={}", build_date());
-    println!(
-        "cargo:rerun-if-changed={}",
-        root.join(".git").join("HEAD").display()
-    );
+    // Rebuild when the commit changes: `.git/HEAD` itself does not
+    // move on commit, so watch the branch ref it points at too.
+    let git = root.join(".git");
+    println!("cargo:rerun-if-changed={}", git.join("HEAD").display());
+    if let Ok(head) = std::fs::read_to_string(git.join("HEAD")) {
+        if let Some(r) = head.trim().strip_prefix("ref: ") {
+            println!("cargo:rerun-if-changed={}", git.join(r.trim()).display());
+        }
+    }
 }
