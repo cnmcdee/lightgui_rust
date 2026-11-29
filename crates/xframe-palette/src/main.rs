@@ -3,7 +3,9 @@
 //! A faithful port of `widgets/palette/main_palette.cpp`: a 380x880
 //! window listing all 547 registry widgets grouped into 11 sections
 //! with headers (click to collapse/expand), each entry showing its
-//! 16x16 `.ico` icon + name. Clicking an entry selects it: the entry
+//! 16x16 `.ico` icon + name. The window is 380 px wide and fixed that
+//! way (WM_NORMAL_HINTS min == max width); its height stays freely
+//! resizable. Clicking an entry selects it: the entry
 //! is highlighted and the selection is written to the shared selection
 //! file (`ipc::write_selection`) so the layout window can place it.
 //!
@@ -257,6 +259,10 @@ fn run() -> Result<i32, Box<dyn std::error::Error>> {
         | EventMask::BUTTON_RELEASE
         | EventMask::POINTER_MOTION;
     let (win, gc) = x.create_window(60, 40, WIN_W, WIN_H, &title, event_mask)?;
+    // Fixed width, free height: the palette is a 380 px column; a WM
+    // that honours size hints refuses horizontal resizes but still
+    // allows vertical ones.
+    x.set_fixed_width(win, WIN_W)?;
 
     // Load icons — every one must load, like the C++ FATAL otherwise.
     let idir = ipc::icons_dir();

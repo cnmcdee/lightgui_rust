@@ -274,6 +274,48 @@ impl X11 {
         Ok(())
     }
 
+    /// Lock a window's width to `width` while leaving its height free:
+    /// `WM_NORMAL_HINTS` with `PMinSize | PMaxSize`, `min_width ==
+    /// max_width == width`, and a height range of 0..=32767 (effectively
+    /// unconstrained). A WM that honours size hints then refuses
+    /// horizontal resizes but still allows vertical ones.
+    pub fn set_fixed_width(
+        &self,
+        win: Window,
+        width: u16,
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        // XSizeHints, 18 longs: flags, x, y, width, height,
+        // min_width, min_height, max_width, max_height, width_inc,
+        // height_inc, min_aspect (num, den), max_aspect (num, den),
+        // base_width, base_height, win_gravity.
+        // PMinSize = 1 << 4, PMaxSize = 1 << 5.
+        let hints: [u32; 18] = [
+            0x30, // flags: PMinSize | PMaxSize
+            0, 0, 0, 0, // x, y, width, height: unused
+            u32::from(width), 0, // min_width, min_height
+            u32::from(width), 32767, // max_width, max_height
+            0, 0, // width_inc, height_inc
+            0, 0, 0, 0, // min/max aspect: unused
+            0, 0, // base_width, base_height
+            0, // win_gravity
+        ];
+        let mut data = Vec::with_capacity(hints.len() * 4);
+        for v in hints {
+            data.extend_from_slice(&v.to_ne_bytes());
+        }
+        self.conn.change_property(
+            PropMode::REPLACE,
+            win,
+            AtomEnum::WM_NORMAL_HINTS,
+            AtomEnum::WM_SIZE_HINTS,
+            32,
+            hints.len() as u32,
+            &data,
+        )?;
+        self.conn.flush()?;
+        Ok(())
+    }
+
     pub fn window_title(&self, win: Window) -> Option<String> {
         let reply = self
             .conn

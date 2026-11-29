@@ -282,6 +282,34 @@ fn theme_suite() {
         .any(|r| r.start_line == 0 && r.end_line == 2 && r.kind == "region");
     ck.check(cok, "comment-region-folds");
     ck.check(cregs.len() == 1, "comment-region-count-1");
+    // C++ comment-style region markers (`//region` / `//endregion`,
+    // also `// region` with a space) fold like #region. An unclosed
+    // one and one inside a string open no fold.
+    let slines = vec![
+        "//region Widget".to_string(),
+        "int x = 1;".to_string(),
+        "//endregion".to_string(),
+        "// region Spaced".to_string(),
+        "int y = 2;".to_string(),
+        "// endregion".to_string(),
+        "//region Unclosed".to_string(),
+        "int z = 3;".to_string(),
+        "const char* s = \"//region nope\";".to_string(),
+    ];
+    let sregs = codeview_find_regions(&slines);
+    ck.check(
+        sregs
+            .iter()
+            .any(|r| r.start_line == 0 && r.end_line == 2 && r.kind == "region"),
+        "slash-region-folds",
+    );
+    ck.check(
+        sregs
+            .iter()
+            .any(|r| r.start_line == 3 && r.end_line == 5 && r.kind == "region"),
+        "slash-region-spaced-folds",
+    );
+    ck.check(sregs.len() == 2, "slash-region-count-2");
 
     // 7. Visible lines under folds.
     let mut folded = BTreeSet::new();
@@ -311,6 +339,7 @@ fn theme_suite() {
     // 8. Widget level: regions, fold toggle, gutter clicks, current
     // line, theme switch changing the tag colour, real fold collapse.
     let win = gtk::Window::new(gtk::WindowType::Toplevel);
+    win.set_default_size(800, 600);
     let cv = CodeView::new();
     win.add(&cv.widget());
     win.show_all();
@@ -390,6 +419,40 @@ fn theme_suite() {
         let (_, h7) = tv.line_yrange(&it7);
         ck.check(h4 == 0 && h7 == 0, "widget-fold-collapses-lines");
     }
+    // //region blocks fold at widget level too: collapse and expand.
+    let rlines = vec![
+        "//region Widget".to_string(),
+        "int a = 1;".to_string(),
+        "int b = 2;".to_string(),
+        "//endregion".to_string(),
+        "int c = 3;".to_string(),
+    ];
+    cv.set_text(&join_lines(&rlines), "/tmp/lightgui_codeview_region.cpp");
+    while gtk::events_pending() {
+        gtk::main_iteration();
+    }
+    ck.check(cv.regions().len() == 1, "widget-slash-region-count-1");
+    ck.check(cv.toggle_fold_at(1), "widget-slash-region-fold-ok");
+    ck.check(cv.is_folded(1), "widget-slash-region-folded");
+    ck.check(cv.toggle_fold_at(1), "widget-slash-region-unfold-ok");
+    ck.check(!cv.is_folded(1), "widget-slash-region-unfolded");
+    // Splitter: the Variables pane sits under a GtkPaned whose divider
+    // moves (drag up/down resizes the pane height).
+    let pos0 = cv.inspection_split_position();
+    ck.check(pos0 > 0, "widget-split-position-set");
+    cv.set_inspection_split_position(pos0 / 2);
+    while gtk::events_pending() {
+        gtk::main_iteration();
+    }
+    ck.check(
+        cv.inspection_split_position() == pos0 / 2,
+        "widget-split-position-moves",
+    );
+    let kids = cv.widget().children();
+    ck.check(
+        kids.len() == 1 && kids[0].clone().downcast::<gtk::Paned>().is_ok(),
+        "widget-split-is-paned",
+    );
     win.close();
 
     ck.finish();

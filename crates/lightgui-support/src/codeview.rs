@@ -4,7 +4,9 @@
 // CodeTheme (theme.rs).
 //
 // Folding covers every natural foldable unit the scanner can find:
-//   * #region / #endregion blocks (nested)
+//   * #region / #endregion blocks (nested) — bare, as
+//     `// #region` / `// #endregion`, and as C++-style
+//     `//region` / `//endregion`
 //   * every matched-brace span: functions, if/else, loops, classes,
 //     structs, namespaces, initializer blocks, any other {} block
 //   * multi-line /* */ comments
@@ -102,7 +104,9 @@ pub fn codeview_find_regions(lines: &[String]) -> Vec<FoldRegion> {
     let mut in_string = false;
     let mut in_char = false;
     let mut comment_start: i32 = -1;
+    let mut slash_region: bool; // `//region` directive on this line
     while i < n {
+        slash_region = false;
         let mut c = b[i];
         if c == b'\n' {
             in_line_comment = false;
@@ -164,7 +168,9 @@ pub fn codeview_find_regions(lines: &[String]) -> Vec<FoldRegion> {
         }
         if line_start && c == b'/' && i + 1 < n && b[i + 1] == b'/' {
             // Comment-style directive (`// #region` / `// #endregion`,
-            // the form the generator emits): parse it as a directive.
+            // the form the generator emits, and `//region` /
+            // `//endregion`, the C++ comment style): parse it as a
+            // directive.
             let mut j = i + 2;
             while j < n && (b[j] == b' ' || b[j] == b'\t') {
                 j += 1;
@@ -172,13 +178,20 @@ pub fn codeview_find_regions(lines: &[String]) -> Vec<FoldRegion> {
             if j < n && b[j] == b'#' {
                 i = j;
                 c = b'#';
+            } else if j < n
+                && (text[j..].starts_with("region") || text[j..].starts_with("endregion"))
+            {
+                // Bare `//region` / `//endregion` (no '#'): the word
+                // itself starts the directive.
+                i = j;
+                slash_region = true;
             }
         }
-        if line_start && c == b'#' {
+        if line_start && (c == b'#' || slash_region) {
             // Preprocessor directive: parse the word, handle the
             // foldable ones, then skip the whole line (no braces counted
             // inside a directive line).
-            let mut j = i + 1;
+            let mut j = if slash_region { i } else { i + 1 };
             while j < n && (b[j] == b' ' || b[j] == b'\t') {
                 j += 1;
             }
@@ -196,12 +209,13 @@ pub fn codeview_find_regions(lines: &[String]) -> Vec<FoldRegion> {
                 }
             }
             if word == "region" {
+                let marker = if slash_region { "//region" } else { "#region" };
                 region_stack.push((
                     line,
                     if rest.is_empty() {
-                        "#region".to_string()
+                        marker.to_string()
                     } else {
-                        format!("#region {}", rest)
+                        format!("{} {}", marker, rest)
                     },
                 ));
             } else if word == "endregion" {
@@ -392,6 +406,8 @@ struct CodeViewState {
     gutter: gtk::DrawingArea,
     scope_label: gtk::Label,
     vars_store: gtk::ListStore,
+    paned: gtk::Paned,
+    split_positioned: bool,
     file_path: String,
     lines: Vec<String>,
     regions: Vec<FoldRegion>,
@@ -429,7 +445,8 @@ fn is_dark_theme(t: &CodeTheme) -> bool {
     }
 }
 
-/// A GtkBox (gutter + scrolled text view + inspection pane).
+/// A GtkBox holding a GtkPaned: the code area (gutter + scrolled text
+/// view) on top, the inspection pane below the splitter.
 /// All line numbers in the widget API are 1-based file lines.
 pub struct CodeView {
     state: Rc<RefCell<CodeViewState>>,
@@ -440,7 +457,6 @@ impl CodeView {
     pub fn new() -> CodeView {
         let outer = gtk::Box::new(gtk::Orientation::Vertical, 0);
         let code_box = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        outer.pack_start(&code_box, true, true, 0);
 
         let gutter = gtk::DrawingArea::new();
         gutter.set_size_request(76, 100);
@@ -493,13 +509,22 @@ impl CodeView {
         vscroll.add(&vars_view);
         ivbox.pack_start(&vscroll, true, true, 0);
         inspect_frame.add(&ivbox);
-        outer.pack_start(&inspect_frame, false, false, 0);
+        // Horizontal splitter between the code area and the Variables
+        // pane: a GtkPaned (vertical orientation = top/bottom split,
+        // horizontal divider bar) the user drags up/down to resize the
+        // pane height. The pane keeps its ~140 px initial height.
+        let paned = gtk::Paned::new(gtk::Orientation::Vertical);
+        paned.pack1(&code_box, true, false);
+        paned.pack2(&inspect_frame, false, false);
+        outer.pack_start(&paned, true, true, 0);
 
         let state = Rc::new(RefCell::new(CodeViewState {
             view: view.clone(),
             gutter: gutter.clone(),
             scope_label: scope_label.clone(),
             vars_store: vars_store.clone(),
+            paned: paned.clone(),
+            split_positioned: false,
             file_path: String::new(),
             lines: Vec::new(),
             regions: Vec::new(),
@@ -516,6 +541,20 @@ impl CodeView {
             inspect_scope: String::new(),
             inspect_vars: Vec::new(),
         }));
+
+        // Initial split position: once the paned knows its height, put
+        // the divider ~160 px from the bottom (the pane's old fixed
+        // height); after that the user's drag owns the position.
+        {
+            let st = Rc::clone(&state);
+            paned.connect_size_allocate(move |paned, alloc| {
+                let mut s = st.borrow_mut();
+                if !s.split_positioned && alloc.height() > 320 {
+                    paned.set_position(alloc.height() - 160);
+                    s.split_positioned = true;
+                }
+            });
+        }
 
         // Gutter drawing + clicks.
         {
@@ -691,6 +730,17 @@ impl CodeView {
 
     pub fn inspection_state(&self) -> CodeViewInspectState {
         self.state.borrow().inspect_state
+    }
+
+    /// Current divider position of the code / Variables-in-scope
+    /// splitter (pixels from the top of the code view).
+    pub fn inspection_split_position(&self) -> i32 {
+        self.state.borrow().paned.position()
+    }
+
+    /// Move the code / Variables-in-scope splitter.
+    pub fn set_inspection_split_position(&self, pos: i32) {
+        self.state.borrow().paned.set_position(pos);
     }
 
     pub fn inspection_scope(&self) -> String {
