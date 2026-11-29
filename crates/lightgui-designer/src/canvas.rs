@@ -791,23 +791,24 @@ fn app_status_name(a: &App, name: &str) {
 /// Rebuild the per-widget CSS from its background/foreground props.
 /// Mirrors C++ `refresh_item_css()`.
 fn refresh_item_css(app: &Shared, id: u64) {
-    let (css, bg, fg) = {
+    let (css, bg, fg, bw, bc, br) = {
         let a = app.borrow();
         let Some(i) = a.find_index(id) else { return };
+        let get = |name: &str| {
+            a.items[i]
+                .model
+                .props
+                .get(name)
+                .cloned()
+                .unwrap_or_default()
+        };
         (
             a.items[i].css.clone(),
-            a.items[i]
-                .model
-                .props
-                .get("background")
-                .cloned()
-                .unwrap_or_default(),
-            a.items[i]
-                .model
-                .props
-                .get("foreground")
-                .cloned()
-                .unwrap_or_default(),
+            get("background"),
+            get("foreground"),
+            get("border-width"),
+            get("border-color"),
+            get("border-radius"),
         )
     };
     let mut text = String::new();
@@ -817,7 +818,120 @@ fn refresh_item_css(app: &Shared, id: u64) {
     if !fg.is_empty() {
         text.push_str(&format!("* {{ color: {fg}; }}"));
     }
+    let bwidth: i32 = bw.parse().unwrap_or(0);
+    let bradius: i32 = br.parse().unwrap_or(0);
+    if bwidth > 0 && !bc.is_empty() {
+        text.push_str(&format!("* {{ border: {bwidth}px solid {bc}; }}"));
+    }
+    if bradius > 0 {
+        text.push_str(&format!("* {{ border-radius: {bradius}px; }}"));
+    }
     let _ = css.load_from_data(text.as_bytes());
+}
+
+
+/// Rebuild a ComboBoxText's items from its "items" prop (pipe-separated)
+/// and restore the "active" index. Mirrors C++ `rebuild_combobox()`.
+fn rebuild_combobox(app: &Shared, id: u64) {
+    let (target, items, active) = {
+        let a = app.borrow();
+        let Some(i) = a.find_index(id) else { return };
+        (
+            a.items[i].target.clone(),
+            a.items[i]
+                .model
+                .props
+                .get("items")
+                .cloned()
+                .unwrap_or_else(|| "Item 1|Item 2|Item 3".to_string()),
+            a.items[i]
+                .model
+                .props
+                .get("active")
+                .and_then(|v| v.parse::<i32>().ok())
+                .unwrap_or(0),
+        )
+    };
+    if let Ok(c) = target.downcast::<gtk::ComboBoxText>() {
+        c.remove_all();
+        let mut n = 0i32;
+        for item in items.split('|') {
+            let item = item.trim();
+            if !item.is_empty() {
+                c.append_text(item);
+                n += 1;
+            }
+        }
+        let active = active.clamp(-1, n - 1);
+        if active >= 0 {
+            c.set_active(Some(active as u32));
+        } else {
+            c.set_active(None);
+        }
+    }
+}
+
+/// Rebuild a ListBox's rows from its "items" prop (pipe-separated).
+/// Mirrors C++ `rebuild_listbox()`.
+fn rebuild_listbox(app: &Shared, id: u64) {
+    let (target, items) = {
+        let a = app.borrow();
+        let Some(i) = a.find_index(id) else { return };
+        (
+            a.items[i].target.clone(),
+            a.items[i]
+                .model
+                .props
+                .get("items")
+                .cloned()
+                .unwrap_or_else(|| "Item 1|Item 2|Item 3".to_string()),
+        )
+    };
+    if let Ok(lb) = target.downcast::<gtk::ListBox>() {
+        for child in lb.children() {
+            lb.remove(&child);
+        }
+        for item in items.split('|') {
+            let item = item.trim();
+            if !item.is_empty() {
+                lb.insert(&gtk::Label::new(Some(item)), -1);
+            }
+        }
+        lb.show_all();
+    }
+}
+
+/// Reconfigure a Scrollbar's adjustment from its props. Mirrors C++
+/// `rebuild_scrollbar()`.
+fn rebuild_scrollbar(app: &Shared, id: u64) {
+    let (target, vals) = {
+        let a = app.borrow();
+        let Some(i) = a.find_index(id) else { return };
+        let get = |name: &str, dflt: f64| {
+            a.items[i]
+                .model
+                .props
+                .get(name)
+                .and_then(|v| v.parse::<f64>().ok())
+                .unwrap_or(dflt)
+        };
+        (
+            a.items[i].target.clone(),
+            (
+                get("value", 0.0),
+                get("lower", 0.0),
+                get("upper", 100.0),
+                get("step-increment", 1.0),
+                get("page-increment", 10.0),
+                get("page-size", 10.0),
+            ),
+        )
+    };
+    if let Ok(r) = target.downcast::<gtk::Range>() {
+        let adj = r.adjustment();
+        let (value, lower, upper, step, page, psize) = vals;
+        adj.configure(value, lower, upper, step, page, psize);
+    }
 }
 
 /// Apply one validated property value to the live widget. Mirrors C++
@@ -825,7 +939,12 @@ fn refresh_item_css(app: &Shared, id: u64) {
 /// consumed by the generator) stay model-only — the generator still
 /// emits them.
 pub fn apply_prop(app: &Shared, id: u64, name: &str, value: &str) {
-    if name == "background" || name == "foreground" {
+    if name == "background"
+        || name == "foreground"
+        || name == "border-width"
+        || name == "border-color"
+        || name == "border-radius"
+    {
         refresh_item_css(app, id);
         return;
     }
@@ -851,6 +970,26 @@ pub fn apply_prop(app: &Shared, id: u64, name: &str, value: &str) {
             pb.set_fraction(value.parse::<f64>().unwrap_or(0.0).clamp(0.0, 1.0));
             return;
         }
+    }
+    // ComboBox / Listbox items and the Scrollbar adjustment rebuild
+    // the live widget from the props (same as ToolBar/MenuBar/TreeView).
+    if wtype == "Combobox" && (name == "items" || name == "active") {
+        rebuild_combobox(app, id);
+        return;
+    }
+    if wtype == "Listbox" && name == "items" {
+        rebuild_listbox(app, id);
+        return;
+    }
+    if wtype == "Scrollbar"
+        && (name == "lower"
+            || name == "upper"
+            || name == "step-increment"
+            || name == "page-increment"
+            || name == "page-size")
+    {
+        rebuild_scrollbar(app, id);
+        return;
     }
     // Toplevel is a window, not a child widget: its title goes to the
     // design-time header label.
@@ -899,7 +1038,13 @@ pub fn apply_prop(app: &Shared, id: u64, name: &str, value: &str) {
         }
         if let Ok(tv) = target.clone().downcast::<gtk::TextView>() {
             if let Some(buf) = tv.buffer() {
-                buf.set_text(value);
+                // Text/Memo: empty text falls back to the widget name.
+                let text = if value.is_empty() && (wtype == "Text" || wtype == "Memo") {
+                    mname.as_str()
+                } else {
+                    value
+                };
+                buf.set_text(text);
             }
             return;
         }

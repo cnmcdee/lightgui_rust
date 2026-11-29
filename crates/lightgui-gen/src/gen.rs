@@ -613,7 +613,12 @@ fn event_handler_defs(o: &mut String, w: &Widget) {
 fn prop_lines(w: &Widget, target: &str, skip: &BTreeSet<&str>) -> String {
     let mut o = String::new();
     for (name, value) in &w.props {
-        if name == "background" || name == "foreground" {
+        if name == "background"
+            || name == "foreground"
+            || name == "border-width"
+            || name == "border-color"
+            || name == "border-radius"
+        {
             continue;
         }
         if skip.contains(name.as_str()) {
@@ -661,7 +666,25 @@ fn prop_lines(w: &Widget, target: &str, skip: &BTreeSet<&str>) -> String {
 fn colour_lines(w: &Widget, target: &str) -> String {
     let bg = w.props.get("background");
     let fg = w.props.get("foreground");
-    if bg.is_none() && fg.is_none() {
+    let bw = w
+        .props
+        .get("border-width")
+        .map(|s| s.as_str())
+        .unwrap_or("0");
+    let bc = w
+        .props
+        .get("border-color")
+        .map(|s| s.as_str())
+        .unwrap_or("");
+    let br = w
+        .props
+        .get("border-radius")
+        .map(|s| s.as_str())
+        .unwrap_or("0");
+    let bwidth: i32 = bw.parse().unwrap_or(0);
+    let bradius: i32 = br.parse().unwrap_or(0);
+    let has_border = (bwidth > 0 && !bc.is_empty()) || bradius > 0;
+    if bg.is_none() && fg.is_none() && !has_border {
         return String::new();
     }
     let mut body = String::new();
@@ -670,6 +693,12 @@ fn colour_lines(w: &Widget, target: &str) -> String {
     }
     if let Some(fg) = fg {
         body.push_str(&format!("color: {fg}; "));
+    }
+    if bwidth > 0 && !bc.is_empty() {
+        body.push_str(&format!("border: {bwidth}px solid {bc}; "));
+    }
+    if bradius > 0 {
+        body.push_str(&format!("border-radius: {bradius}px; "));
     }
     let mut o = String::new();
     o.push_str("    GtkCssProvider* css = gtk_css_provider_new();\n");
@@ -1012,7 +1041,7 @@ fn emit_widget_cpp(w: &Widget) -> String {
             "FALSE"
         };
         o.push_str(&format!(
-            "{name}::{name}() {{\n    // #region {name}\n    widget_ = gtk_window_new(GTK_WINDOW_TOPLEVEL);\n    if (!widget_) {{\n        util_error_print(\"{name} creation error\");\n        return;\n    }}\n    gtk_widget_set_name(widget_, \"{name}\");\n    gtk_window_set_title(GTK_WINDOW(widget_), \"{title}\");\n    gtk_window_set_default_size(GTK_WINDOW(widget_), {width}, {height});\n    gtk_window_set_resizable(GTK_WINDOW(widget_), {resizable});\n    GtkWidget* inner_fixed = gtk_fixed_new();\n    gtk_container_add(GTK_CONTAINER(widget_), inner_fixed);\n",
+            "{name}::{name}() {{\n    //region {name}\n    widget_ = gtk_window_new(GTK_WINDOW_TOPLEVEL);\n    if (!widget_) {{\n        util_error_print(\"{name} creation error\");\n        return;\n    }}\n    gtk_widget_set_name(widget_, \"{name}\");\n    gtk_window_set_title(GTK_WINDOW(widget_), \"{title}\");\n    gtk_window_set_default_size(GTK_WINDOW(widget_), {width}, {height});\n    gtk_window_set_resizable(GTK_WINDOW(widget_), {resizable});\n    GtkWidget* inner_fixed = gtk_fixed_new();\n    gtk_container_add(GTK_CONTAINER(widget_), inner_fixed);\n",
             name = w.name,
             title = esc_c(&title),
             width = w.width,
@@ -1022,7 +1051,7 @@ fn emit_widget_cpp(w: &Widget) -> String {
         o.push_str(&colour_lines(w, m));
         o.push_str(&connect_mouse(&w.name, m, &K_WIDGET_STUBS, 4));
         o.push_str(&event_connect_lines(w, m));
-        o.push_str("    // #endregion\n}\n");
+        o.push_str("    //endregion\n}\n");
     } else {
         let mut place_target = m.to_string();
         let mut skip: BTreeSet<&str> = BTreeSet::new();
@@ -1061,7 +1090,7 @@ fn emit_widget_cpp(w: &Widget) -> String {
             }
             "Combobox" => {
                 creation = format!("    {m} = gtk_combo_box_text_new();\n");
-                skip = ["active"].into_iter().collect();
+                skip = ["active", "items"].into_iter().collect();
             }
             "Menubutton" => {
                 creation = format!("    {m} = gtk_menu_button_new();\n");
@@ -1152,10 +1181,24 @@ fn emit_widget_cpp(w: &Widget) -> String {
             }
             "Scrollbar" => {
                 creation = format!(
-                    "{m} = gtk_scrollbar_new(GTK_ORIENTATION_HORIZONTAL,\n                            gtk_adjustment_new({}, 0, 100, 1, 10, 10));\n",
-                    fmt_double(w.prop_or("value", "0"))
+                    "{m} = gtk_scrollbar_new(GTK_ORIENTATION_HORIZONTAL,\n                            gtk_adjustment_new({}, {}, {}, {}, {}, {}));\n",
+                    fmt_double(w.prop_or("value", "0")),
+                    fmt_double(w.prop_or("lower", "0")),
+                    fmt_double(w.prop_or("upper", "100")),
+                    fmt_double(w.prop_or("step-increment", "1")),
+                    fmt_double(w.prop_or("page-increment", "10")),
+                    fmt_double(w.prop_or("page-size", "10")),
                 );
-                skip = ["value"].into_iter().collect();
+                skip = [
+                    "value",
+                    "lower",
+                    "upper",
+                    "step-increment",
+                    "page-increment",
+                    "page-size",
+                ]
+                .into_iter()
+                .collect();
             }
             "Shape" | "Plot" => {
                 creation = format!(
@@ -1213,8 +1256,14 @@ fn emit_widget_cpp(w: &Widget) -> String {
                         .collect();
                         "gtk_drawing_area_new()"
                     }
-                    "Listbox" => "gtk_list_box_new()",
-                    "Text" => "gtk_text_view_new()",
+                    "Listbox" => {
+                        skip = ["items"].into_iter().collect();
+                        "gtk_list_box_new()"
+                    }
+                    "Text" => {
+                        skip = ["text"].into_iter().collect();
+                        "gtk_text_view_new()"
+                    }
                     "Spreadsheet" => {
                         skip = ["rows", "columns"].into_iter().collect();
                         "gtk_grid_new()"
@@ -1246,7 +1295,7 @@ fn emit_widget_cpp(w: &Widget) -> String {
         }
 
         o.push_str(&format!(
-            "{name}::{name}(GtkWidget* fixed) {{\n    // #region {name}\n",
+            "{name}::{name}(GtkWidget* fixed) {{\n    //region {name}\n",
             name = w.name
         ));
         o.push_str(&creation);
@@ -1258,9 +1307,10 @@ fn emit_widget_cpp(w: &Widget) -> String {
         // Creation-time extras that need the live widget.
         match t {
             "Combobox" => {
-                for i in 1..=3 {
+                for item in split_on('|', w.prop_or("items", "Item 1|Item 2|Item 3")) {
                     o.push_str(&format!(
-                        "    gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT({m}), \"Item {i}\");\n"
+                        "    gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT({m}), \"{}\");\n",
+                        esc_c(&item)
                     ));
                 }
                 o.push_str(&format!(
@@ -1275,16 +1325,19 @@ fn emit_widget_cpp(w: &Widget) -> String {
                 ));
             }
             "Listbox" => {
-                for i in 1..=3 {
+                for item in split_on('|', w.prop_or("items", "Item 1|Item 2|Item 3")) {
                     o.push_str(&format!(
-                        "    gtk_list_box_insert(GTK_LIST_BOX({m}), gtk_label_new(\"Item {i}\"), -1);\n"
+                        "    gtk_list_box_insert(GTK_LIST_BOX({m}), gtk_label_new(\"{}\"), -1);\n",
+                        esc_c(&item)
                     ));
                 }
             }
             "Text" => {
+                let t = w.prop_or("text", "");
+                let t = if t.is_empty() { w.name.as_str() } else { t };
                 o.push_str(&format!(
                     "    gtk_text_buffer_set_text(gtk_text_view_get_buffer(GTK_TEXT_VIEW({m})), \"{}\", -1);\n",
-                    esc_c(&w.name)
+                    esc_c(t)
                 ));
             }
             "Spreadsheet" => {
@@ -1398,7 +1451,7 @@ fn emit_widget_cpp(w: &Widget) -> String {
         o.push_str(&colour_lines(w, m));
         o.push_str(&connect_mouse(&w.name, m, &K_WIDGET_STUBS, 4));
         o.push_str(&event_connect_lines(w, m));
-        o.push_str("    // #endregion\n}\n");
+        o.push_str("    //endregion\n}\n");
     }
 
     if w.widget_type == "StockChart" {
@@ -1474,7 +1527,7 @@ fn emit_window_header(cls: &str, widgets: &[Widget], menus: &[MenuDef]) -> Strin
 
 fn emit_menubar_code(cls: &str, menus: &[MenuDef]) -> String {
     let mut o = String::new();
-    o.push_str("\n    // #region menu bar\n    menubar_ = gtk_menu_bar_new();\n");
+    o.push_str("\n    //region menu bar\n    menubar_ = gtk_menu_bar_new();\n");
     for m in menus {
         let top = format!("menu_{}", menu_id_part(&m.label));
         o.push_str(&format!(
@@ -1500,7 +1553,7 @@ fn emit_menubar_code(cls: &str, menus: &[MenuDef]) -> String {
     }
     o.push_str("    gtk_box_pack_start(GTK_BOX(vbox), menubar_, FALSE, FALSE, 0);\n");
     o.push_str("    gtk_box_reorder_child(GTK_BOX(vbox), menubar_, 0);\n");
-    o.push_str("    // #endregion\n");
+    o.push_str("    //endregion\n");
     o
 }
 
@@ -1510,7 +1563,7 @@ fn emit_window_cpp(cls: &str, p: &Project, widgets: &[Widget], menus: &[MenuDef]
     o.push_str(&format!("#include \"{cls}.h\"\n\n"));
     o.push_str("#include <cstdio>\n\n");
     o.push_str(&format!(
-        "{cls}::{cls}() {{\n    // #region root setup\n    window_ = gtk_window_new(GTK_WINDOW_TOPLEVEL);\n    gtk_widget_set_name(window_, \"main_window\");\n    gtk_window_set_title(GTK_WINDOW(window_), \"{title}\");\n    gtk_window_set_default_size(GTK_WINDOW(window_), {w}, {h});\n",
+        "{cls}::{cls}() {{\n    //region root setup\n    window_ = gtk_window_new(GTK_WINDOW_TOPLEVEL);\n    gtk_widget_set_name(window_, \"main_window\");\n    gtk_window_set_title(GTK_WINDOW(window_), \"{title}\");\n    gtk_window_set_default_size(GTK_WINDOW(window_), {w}, {h});\n",
         title = esc_c(&p.title),
         w = p.win_width,
         h = p.win_height
@@ -1527,22 +1580,22 @@ fn emit_window_cpp(cls: &str, p: &Project, widgets: &[Widget], menus: &[MenuDef]
     }
     o.push_str(&connect_mouse(cls, "window_", &K_ROOT_STUBS, 4));
     o.push_str("    g_signal_connect(window_, \"destroy\", G_CALLBACK(gtk_main_quit), nullptr);\n");
-    o.push_str("    // #endregion\n");
+    o.push_str("    //endregion\n");
     if !menus.is_empty() {
         o.push_str(&emit_menubar_code(cls, menus));
     }
     for w in widgets {
         o.push_str(&format!(
-            "\n    // #region {name}\n    {name}_ = new {name}(",
+            "\n    //region {name}\n    {name}_ = new {name}(",
             name = w.name
         ));
         if w.widget_type != "Toplevel" {
             o.push_str("fixed_");
         }
-        o.push_str(");\n    // #endregion\n");
+        o.push_str(");\n    //endregion\n");
     }
     if !p.background.is_empty() {
-        o.push_str("\n    // #region colours\n");
+        o.push_str("\n    //region colours\n");
         o.push_str("    GtkCssProvider* css = gtk_css_provider_new();\n");
         o.push_str("    gtk_css_provider_load_from_data(css,\n");
         o.push_str(&format!(
@@ -1552,7 +1605,7 @@ fn emit_window_cpp(cls: &str, p: &Project, widgets: &[Widget], menus: &[MenuDef]
         o.push_str("    gtk_style_context_add_provider_for_screen(\n");
         o.push_str("        gdk_screen_get_default(), GTK_STYLE_PROVIDER(css),\n");
         o.push_str("        GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);\n");
-        o.push_str("    // #endregion\n");
+        o.push_str("    //endregion\n");
     }
     o.push_str("}\n\n");
     o.push_str(&format!("{cls}::~{cls}() {{\n"));
