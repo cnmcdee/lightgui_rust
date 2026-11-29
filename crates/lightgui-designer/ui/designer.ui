@@ -113,6 +113,12 @@
                       </object>
                     </child>
                     <child>
+                      <object class="GtkMenuItem" id="mi_view_code_save">
+                        <property name="label">Save Code (Ctrl+S)</property>
+                        <property name="visible">True</property>
+                      </object>
+                    </child>
+                    <child>
                       <object class="GtkMenuItem" id="mi_view_theme">
                         <property name="label">Color Theme…</property>
                         <property name="visible">True</property>

@@ -43,7 +43,9 @@ mod selftest;
 mod state;
 
 use canvas::{add_widget, load_into_canvas};
-use codeview::{monitor_geometry, open_code_view, refresh_code_view, toggle_code_view};
+use codeview::{
+    monitor_geometry, open_code_view, refresh_code_view, save_code_view, toggle_code_view,
+};
 use gtk::prelude::*;
 use inspector::refresh_props;
 use lightgui_core::model::{Project, KTYPES};
@@ -192,6 +194,9 @@ fn main() {
         inspector_menu_item: None,
         code_window: None,
         code_view: None,
+        code_file: None,
+        code_content_mark: None,
+        code_dirty: false,
         palette_fd_buttons: Vec::new(),
         xframe_buttons: Vec::new(),
         xframe_entries: Vec::new(),
@@ -276,6 +281,12 @@ fn main() {
     if let Some(mi) = builder.object::<gtk::MenuItem>("mi_view_code") {
         let app2 = app.clone();
         mi.connect_activate(move |_| toggle_code_view(&app2));
+    }
+    if let Some(mi) = builder.object::<gtk::MenuItem>("mi_view_code_save") {
+        let app2 = app.clone();
+        mi.connect_activate(move |_| {
+            save_code_view(&app2);
+        });
     }
     if let Some(mi) = builder.object::<gtk::MenuItem>("mi_view_theme") {
         let app2 = app.clone();

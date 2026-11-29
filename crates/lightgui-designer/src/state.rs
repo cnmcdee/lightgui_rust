@@ -57,6 +57,13 @@ pub struct App {
     pub inspector_menu_item: Option<gtk::CheckMenuItem>,
     pub code_window: Option<gtk::Window>,
     pub code_view: Option<gtk::TextView>,
+    /// The generated file the code window is showing (if any), the
+    /// mark where that file's contents begin in the displayed text
+    /// (the view shows a generated header first), and whether the
+    /// buffer has unsaved edits.
+    pub code_file: Option<std::path::PathBuf>,
+    pub code_content_mark: Option<gtk::TextMark>,
+    pub code_dirty: bool,
     pub palette_fd_buttons: Vec<gtk::Button>,
     pub xframe_buttons: Vec<gtk::Button>,
     pub xframe_entries: Vec<XFrameEntry>,
