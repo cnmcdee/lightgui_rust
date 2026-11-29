@@ -548,19 +548,37 @@ impl<'a> DrawCtx<'a> {
     }
 
     /// Draw text with the GC font; the GC font must be set by the caller
-    /// (see `bind_font`).
+    /// (see `bind_font`). Uses PolyText8, not ImageText8: ImageText8
+    /// paints the text extent with the GC *background* colour, and this
+    /// GC's background defaults to pixel 1 (near-black), so every string
+    /// rendered as a solid black bar with the glyphs invisible inside
+    /// it (palette names, headers, demo labels). PolyText8 draws only
+    /// the glyphs in the foreground colour, like C++ XDrawString.
     pub fn draw_text(&self, x: i16, y: i16, text: &str, r: u8, g: u8, b: u8) {
         if text.is_empty() {
             return;
         }
         self.set_fg(r, g, b);
-        let _ = self
-            .x
-            .conn
-            .image_text8(self.drawable, self.gc, x, y, text.as_bytes());
+        // PolyText8 items: per element, a length byte (1..=254), a
+        // DELTA byte (horizontal shift in pixels, 0 here), then that
+        // many string bytes; 255 introduces a font change. The delta
+        // byte is mandatory: without it the server eats the first
+        // character as the delta and reads past the end of short
+        // strings (BadLength drops longer ones entirely) — the first
+        // version of this function omitted it and every label lost its
+        // first character.
+        // Chunk long strings so no element exceeds 254 bytes.
+        let bytes = text.as_bytes();
+        let mut items: Vec<u8> = Vec::with_capacity(bytes.len() * 2 + bytes.len() / 254 + 1);
+        for chunk in bytes.chunks(254) {
+            items.push(chunk.len() as u8);
+            items.push(0);
+            items.extend_from_slice(chunk);
+        }
+        let _ = self.x.conn.poly_text8(self.drawable, self.gc, x, y, &items);
     }
 
-    /// Bind the core font into this GC (needed for `image_text8`).
+    /// Bind the core font into this GC (needed for `poly_text8`).
     pub fn bind_font(&self) {
         let _ = self
             .x

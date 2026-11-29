@@ -410,7 +410,7 @@ fn redraw(x: &X11, ctx: &mut DrawCtx, sel_gc: Gcontext, state: &mut State) {
     let sel = if state.sel_type >= 0 {
         registry::WIDGETS[state.sel_type as usize].name
     } else {
-        "(none — pick in palette)"
+        "(none - pick in palette)"
     };
     let buf = format!(
         "layout: {} widget(s)  |  selected to place: {}  |  click=place  drag=move  double-click=resize handles  Del=delete  s=save  Esc=dismiss",
