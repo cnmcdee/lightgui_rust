@@ -120,7 +120,7 @@ fn range_drag_and_keys() {
 
 #[test]
 fn list_select_and_keys() {
-    let mut w = create("GtkListBox").unwrap();
+    let w = create("GtkListBox").unwrap();
     assert_eq!(w.archetype(), Archetype::ListSel);
     // Items are populated by the app; the factory starts empty.
     assert!(w.items().is_empty());
