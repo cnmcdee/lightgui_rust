@@ -1098,6 +1098,11 @@ archetype_impl!(DisplayWidget, Archetype::Display,
         if !self.state.visible {
             return;
         }
+        // GtkInvisible is a non-visual component: the C++ draw()
+        // intentionally does nothing, not even a design-time glyph.
+        if self.kind == "Invisible" {
+            return;
+        }
         let style = resolve_style(styles, &self.state.style_name);
         let b = self.state.bounds;
         if self.kind.contains("Progress") || self.kind.contains("progress") {
@@ -1136,9 +1141,16 @@ archetype_impl!(DisplayWidget, Archetype::Display,
         }
     }
     fn on_button_press(&mut self, x: i32, y: i32, button: u32) -> bool {
+        // Non-visual component: C++ ignores all input, too.
+        if self.kind == "Invisible" {
+            return false;
+        }
         button_press(&mut self.state, x, y, button)
     }
     fn on_button_release(&mut self, x: i32, y: i32, button: u32) -> bool {
+        if self.kind == "Invisible" {
+            return false;
+        }
         if button_release_click(&mut self.state, x, y, button) {
             self.on_click();
             true
@@ -1147,6 +1159,9 @@ archetype_impl!(DisplayWidget, Archetype::Display,
         }
     }
     fn on_key(&mut self, key: Key, _text: Option<char>) -> bool {
+        if self.kind == "Invisible" {
+            return false;
+        }
         if key_activates(&self.state, key) {
             self.on_click();
             true
