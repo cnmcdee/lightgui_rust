@@ -1,0 +1,11 @@
+[package]
+name = "lightgui-debug"
+version = "0.1.0"
+edition = "2021"
+description = "LightGUI stepping debugger — GDB/MI backend (port of src/debugger.cpp/.h)"
+license = "MIT"
+
+[dependencies]
+libc = { workspace = true }
+
+[dev-dependencies]

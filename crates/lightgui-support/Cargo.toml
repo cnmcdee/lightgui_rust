@@ -1,0 +1,14 @@
+[package]
+name = "lightgui-support"
+version = "0.1.0"
+edition = "2021"
+description = "LightGUI support modules — themes, preferences, code view, CMake builds (port of src/theme.cpp, src/preferences.cpp, src/codeview.cpp, src/cmake_build.cpp)"
+license = "MIT"
+
+[dependencies]
+gtk = { workspace = true }
+gdk = { workspace = true }
+glib = { workspace = true }
+pango = { workspace = true }
+cairo-rs = { workspace = true }
+lightgui-debug = { path = "../lightgui-debug" }
