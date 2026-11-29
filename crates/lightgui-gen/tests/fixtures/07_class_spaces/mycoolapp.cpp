@@ -4,7 +4,7 @@
 #include <cstdio>
 
 mycoolapp::mycoolapp() {
-    // #region root setup
+    //region root setup
     window_ = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_widget_set_name(window_, "main_window");
     gtk_window_set_title(GTK_WINDOW(window_), "Main Window");
@@ -17,11 +17,11 @@ mycoolapp::mycoolapp() {
     g_signal_connect(window_, "button-release-event",
                      G_CALLBACK(&mycoolapp::on_Root_001_release), this);
     g_signal_connect(window_, "destroy", G_CALLBACK(gtk_main_quit), nullptr);
-    // #endregion
+    //endregion
 
-    // #region Button_001
+    //region Button_001
     Button_001_ = new Button_001(fixed_);
-    // #endregion
+    //endregion
 }
 
 mycoolapp::~mycoolapp() {

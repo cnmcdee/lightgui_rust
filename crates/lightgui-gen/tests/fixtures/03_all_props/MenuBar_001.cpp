@@ -4,7 +4,7 @@
 #include <cstdio>
 
 MenuBar_001::MenuBar_001(GtkWidget* fixed) {
-    // #region MenuBar_001
+    //region MenuBar_001
     widget_ = gtk_menu_bar_new();
     if (!widget_) {
         util_error_print("MenuBar_001 creation error");
@@ -24,7 +24,7 @@ MenuBar_001::MenuBar_001(GtkWidget* fixed) {
                      G_CALLBACK(&MenuBar_001::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&MenuBar_001::on_release), this);
-    // #endregion
+    //endregion
 }
 
 MenuBar_001::~MenuBar_001() {}

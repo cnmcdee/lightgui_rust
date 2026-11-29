@@ -4,7 +4,7 @@
 #include <cstdio>
 
 Lst_sel_2::Lst_sel_2(GtkWidget* fixed) {
-    // #region Lst_sel_2
+    //region Lst_sel_2
     GtkWidget* sw = gtk_scrolled_window_new(nullptr, nullptr);
     gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(sw), GTK_SHADOW_IN);
     widget_ = gtk_list_box_new();
@@ -25,7 +25,7 @@ Lst_sel_2::Lst_sel_2(GtkWidget* fixed) {
                      G_CALLBACK(&Lst_sel_2::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&Lst_sel_2::on_release), this);
-    // #endregion
+    //endregion
 }
 
 Lst_sel_2::~Lst_sel_2() {}

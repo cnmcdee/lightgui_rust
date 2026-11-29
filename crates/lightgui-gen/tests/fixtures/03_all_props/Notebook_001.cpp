@@ -4,7 +4,7 @@
 #include <cstdio>
 
 Notebook_001::Notebook_001(GtkWidget* fixed) {
-    // #region Notebook_001
+    //region Notebook_001
     widget_ = gtk_notebook_new();
     if (!widget_) {
         util_error_print("Notebook_001 creation error");
@@ -25,7 +25,7 @@ Notebook_001::Notebook_001(GtkWidget* fixed) {
                      G_CALLBACK(&Notebook_001::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&Notebook_001::on_release), this);
-    // #endregion
+    //endregion
 }
 
 Notebook_001::~Notebook_001() {}

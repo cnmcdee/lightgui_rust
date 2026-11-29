@@ -4,7 +4,7 @@
 #include <cstdio>
 
 MyWindow::MyWindow() {
-    // #region root setup
+    //region root setup
     window_ = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_widget_set_name(window_, "main_window");
     gtk_window_set_title(GTK_WINDOW(window_), "My \"Quoted\" \\ App\nSecond line");
@@ -17,21 +17,21 @@ MyWindow::MyWindow() {
     g_signal_connect(window_, "button-release-event",
                      G_CALLBACK(&MyWindow::on_Root_001_release), this);
     g_signal_connect(window_, "destroy", G_CALLBACK(gtk_main_quit), nullptr);
-    // #endregion
+    //endregion
 
-    // #region Button_001
+    //region Button_001
     Button_001_ = new Button_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Label_001
+    //region Label_001
     Label_001_ = new Label_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Entry_001
+    //region Entry_001
     Entry_001_ = new Entry_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region colours
+    //region colours
     GtkCssProvider* css = gtk_css_provider_new();
     gtk_css_provider_load_from_data(css,
         "#main_window { background: #102030; }\n"
@@ -39,7 +39,7 @@ MyWindow::MyWindow() {
     gtk_style_context_add_provider_for_screen(
         gdk_screen_get_default(), GTK_STYLE_PROVIDER(css),
         GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-    // #endregion
+    //endregion
 }
 
 MyWindow::~MyWindow() {

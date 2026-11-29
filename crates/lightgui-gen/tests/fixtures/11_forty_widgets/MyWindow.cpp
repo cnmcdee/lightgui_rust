@@ -4,7 +4,7 @@
 #include <cstdio>
 
 MyWindow::MyWindow() {
-    // #region root setup
+    //region root setup
     window_ = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_widget_set_name(window_, "main_window");
     gtk_window_set_title(GTK_WINDOW(window_), "Main Window");
@@ -17,167 +17,167 @@ MyWindow::MyWindow() {
     g_signal_connect(window_, "button-release-event",
                      G_CALLBACK(&MyWindow::on_Root_001_release), this);
     g_signal_connect(window_, "destroy", G_CALLBACK(gtk_main_quit), nullptr);
-    // #endregion
+    //endregion
 
-    // #region Button_001
+    //region Button_001
     Button_001_ = new Button_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Label_002
+    //region Label_002
     Label_002_ = new Label_002(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Entry_003
+    //region Entry_003
     Entry_003_ = new Entry_003(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Checkbutton_004
+    //region Checkbutton_004
     Checkbutton_004_ = new Checkbutton_004(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Frame_005
+    //region Frame_005
     Frame_005_ = new Frame_005(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Combobox_006
+    //region Combobox_006
     Combobox_006_ = new Combobox_006(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Scale_007
+    //region Scale_007
     Scale_007_ = new Scale_007(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Text_008
+    //region Text_008
     Text_008_ = new Text_008(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Button_009
+    //region Button_009
     Button_009_ = new Button_009(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Label_010
+    //region Label_010
     Label_010_ = new Label_010(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Entry_011
+    //region Entry_011
     Entry_011_ = new Entry_011(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Checkbutton_012
+    //region Checkbutton_012
     Checkbutton_012_ = new Checkbutton_012(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Frame_013
+    //region Frame_013
     Frame_013_ = new Frame_013(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Combobox_014
+    //region Combobox_014
     Combobox_014_ = new Combobox_014(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Scale_015
+    //region Scale_015
     Scale_015_ = new Scale_015(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Text_016
+    //region Text_016
     Text_016_ = new Text_016(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Button_017
+    //region Button_017
     Button_017_ = new Button_017(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Label_018
+    //region Label_018
     Label_018_ = new Label_018(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Entry_019
+    //region Entry_019
     Entry_019_ = new Entry_019(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Checkbutton_020
+    //region Checkbutton_020
     Checkbutton_020_ = new Checkbutton_020(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Frame_021
+    //region Frame_021
     Frame_021_ = new Frame_021(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Combobox_022
+    //region Combobox_022
     Combobox_022_ = new Combobox_022(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Scale_023
+    //region Scale_023
     Scale_023_ = new Scale_023(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Text_024
+    //region Text_024
     Text_024_ = new Text_024(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Button_025
+    //region Button_025
     Button_025_ = new Button_025(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Label_026
+    //region Label_026
     Label_026_ = new Label_026(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Entry_027
+    //region Entry_027
     Entry_027_ = new Entry_027(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Checkbutton_028
+    //region Checkbutton_028
     Checkbutton_028_ = new Checkbutton_028(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Frame_029
+    //region Frame_029
     Frame_029_ = new Frame_029(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Combobox_030
+    //region Combobox_030
     Combobox_030_ = new Combobox_030(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Scale_031
+    //region Scale_031
     Scale_031_ = new Scale_031(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Text_032
+    //region Text_032
     Text_032_ = new Text_032(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Button_033
+    //region Button_033
     Button_033_ = new Button_033(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Label_034
+    //region Label_034
     Label_034_ = new Label_034(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Entry_035
+    //region Entry_035
     Entry_035_ = new Entry_035(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Checkbutton_036
+    //region Checkbutton_036
     Checkbutton_036_ = new Checkbutton_036(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Frame_037
+    //region Frame_037
     Frame_037_ = new Frame_037(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Combobox_038
+    //region Combobox_038
     Combobox_038_ = new Combobox_038(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Scale_039
+    //region Scale_039
     Scale_039_ = new Scale_039(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Text_040
+    //region Text_040
     Text_040_ = new Text_040(fixed_);
-    // #endregion
+    //endregion
 }
 
 MyWindow::~MyWindow() {

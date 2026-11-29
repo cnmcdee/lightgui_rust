@@ -4,7 +4,7 @@
 #include <cstdio>
 
 Mnu_dir_1::Mnu_dir_1(GtkWidget* fixed) {
-    // #region Mnu_dir_1
+    //region Mnu_dir_1
     widget_ = gtk_menu_button_new();
     if (!widget_) {
         util_error_print("Mnu_dir_1 creation error");
@@ -20,7 +20,7 @@ Mnu_dir_1::Mnu_dir_1(GtkWidget* fixed) {
                      G_CALLBACK(&Mnu_dir_1::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&Mnu_dir_1::on_release), this);
-    // #endregion
+    //endregion
 }
 
 Mnu_dir_1::~Mnu_dir_1() {}

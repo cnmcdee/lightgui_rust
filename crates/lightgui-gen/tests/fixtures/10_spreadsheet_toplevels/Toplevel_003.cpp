@@ -4,7 +4,7 @@
 #include <cstdio>
 
 Toplevel_003::Toplevel_003() {
-    // #region Toplevel_003
+    //region Toplevel_003
     widget_ = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     if (!widget_) {
         util_error_print("Toplevel_003 creation error");
@@ -21,7 +21,7 @@ Toplevel_003::Toplevel_003() {
                      G_CALLBACK(&Toplevel_003::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&Toplevel_003::on_release), this);
-    // #endregion
+    //endregion
 }
 
 Toplevel_003::~Toplevel_003() {}

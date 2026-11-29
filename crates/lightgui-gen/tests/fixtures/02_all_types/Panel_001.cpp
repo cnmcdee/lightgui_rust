@@ -4,7 +4,7 @@
 #include <cstdio>
 
 Panel_001::Panel_001(GtkWidget* fixed) {
-    // #region Panel_001
+    //region Panel_001
     widget_ = gtk_frame_new("Panel_001");
     if (!widget_) {
         util_error_print("Panel_001 creation error");
@@ -19,7 +19,7 @@ Panel_001::Panel_001(GtkWidget* fixed) {
                      G_CALLBACK(&Panel_001::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&Panel_001::on_release), this);
-    // #endregion
+    //endregion
 }
 
 Panel_001::~Panel_001() {}

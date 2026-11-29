@@ -4,7 +4,7 @@
 #include <cstdio>
 
 StatusBar_001::StatusBar_001(GtkWidget* fixed) {
-    // #region StatusBar_001
+    //region StatusBar_001
     widget_ = gtk_statusbar_new();
     if (!widget_) {
         util_error_print("StatusBar_001 creation error");
@@ -19,7 +19,7 @@ StatusBar_001::StatusBar_001(GtkWidget* fixed) {
                      G_CALLBACK(&StatusBar_001::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&StatusBar_001::on_release), this);
-    // #endregion
+    //endregion
 }
 
 StatusBar_001::~StatusBar_001() {}

@@ -4,7 +4,7 @@
 #include <cstdio>
 
 Frame_013::Frame_013(GtkWidget* fixed) {
-    // #region Frame_013
+    //region Frame_013
     widget_ = gtk_frame_new("Frame_013");
     if (!widget_) {
         util_error_print("Frame_013 creation error");
@@ -19,7 +19,7 @@ Frame_013::Frame_013(GtkWidget* fixed) {
                      G_CALLBACK(&Frame_013::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&Frame_013::on_release), this);
-    // #endregion
+    //endregion
 }
 
 Frame_013::~Frame_013() {}

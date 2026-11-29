@@ -4,7 +4,7 @@
 #include <cstdio>
 
 Btn_relief_0::Btn_relief_0(GtkWidget* fixed) {
-    // #region Btn_relief_0
+    //region Btn_relief_0
     widget_ = gtk_button_new_with_label("Btn_relief_0");
     if (!widget_) {
         util_error_print("Btn_relief_0 creation error");
@@ -20,7 +20,7 @@ Btn_relief_0::Btn_relief_0(GtkWidget* fixed) {
                      G_CALLBACK(&Btn_relief_0::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&Btn_relief_0::on_release), this);
-    // #endregion
+    //endregion
 }
 
 Btn_relief_0::~Btn_relief_0() {}

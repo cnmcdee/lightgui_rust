@@ -13,7 +13,7 @@
 #include <gdk/gdkkeysyms.h>
 
 StockChart_001::StockChart_001(GtkWidget* fixed) {
-    // #region StockChart_001
+    //region StockChart_001
     GtkWidget* frame = gtk_frame_new(nullptr);
     gtk_frame_set_shadow_type(GTK_FRAME(frame), GTK_SHADOW_IN);
     widget_ = gtk_drawing_area_new();
@@ -43,7 +43,7 @@ StockChart_001::StockChart_001(GtkWidget* fixed) {
                      G_CALLBACK(&StockChart_001::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&StockChart_001::on_release), this);
-    // #endregion
+    //endregion
 }
 
 // ------------------------------------------------------------------

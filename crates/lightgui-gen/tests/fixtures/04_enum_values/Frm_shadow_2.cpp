@@ -4,7 +4,7 @@
 #include <cstdio>
 
 Frm_shadow_2::Frm_shadow_2(GtkWidget* fixed) {
-    // #region Frm_shadow_2
+    //region Frm_shadow_2
     widget_ = gtk_frame_new("Frm_shadow_2");
     if (!widget_) {
         util_error_print("Frm_shadow_2 creation error");
@@ -19,7 +19,7 @@ Frm_shadow_2::Frm_shadow_2(GtkWidget* fixed) {
                      G_CALLBACK(&Frm_shadow_2::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&Frm_shadow_2::on_release), this);
-    // #endregion
+    //endregion
 }
 
 Frm_shadow_2::~Frm_shadow_2() {}

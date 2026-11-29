@@ -4,7 +4,7 @@
 #include <cstdio>
 
 MyWindow::MyWindow() {
-    // #region root setup
+    //region root setup
     window_ = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_widget_set_name(window_, "main_window");
     gtk_window_set_title(GTK_WINDOW(window_), "Main Window");
@@ -17,9 +17,9 @@ MyWindow::MyWindow() {
     g_signal_connect(window_, "button-release-event",
                      G_CALLBACK(&MyWindow::on_Root_001_release), this);
     g_signal_connect(window_, "destroy", G_CALLBACK(gtk_main_quit), nullptr);
-    // #endregion
+    //endregion
 
-    // #region colours
+    //region colours
     GtkCssProvider* css = gtk_css_provider_new();
     gtk_css_provider_load_from_data(css,
         "#main_window { background: red; }\n"
@@ -27,7 +27,7 @@ MyWindow::MyWindow() {
     gtk_style_context_add_provider_for_screen(
         gdk_screen_get_default(), GTK_STYLE_PROVIDER(css),
         GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
-    // #endregion
+    //endregion
 }
 
 MyWindow::~MyWindow() {

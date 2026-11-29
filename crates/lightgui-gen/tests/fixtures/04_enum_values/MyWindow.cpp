@@ -4,7 +4,7 @@
 #include <cstdio>
 
 MyWindow::MyWindow() {
-    // #region root setup
+    //region root setup
     window_ = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_widget_set_name(window_, "main_window");
     gtk_window_set_title(GTK_WINDOW(window_), "Main Window");
@@ -17,91 +17,91 @@ MyWindow::MyWindow() {
     g_signal_connect(window_, "button-release-event",
                      G_CALLBACK(&MyWindow::on_Root_001_release), this);
     g_signal_connect(window_, "destroy", G_CALLBACK(gtk_main_quit), nullptr);
-    // #endregion
+    //endregion
 
-    // #region Btn_relief_0
+    //region Btn_relief_0
     Btn_relief_0_ = new Btn_relief_0(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Btn_relief_1
+    //region Btn_relief_1
     Btn_relief_1_ = new Btn_relief_1(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Btn_relief_2
+    //region Btn_relief_2
     Btn_relief_2_ = new Btn_relief_2(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Frm_shadow_0
+    //region Frm_shadow_0
     Frm_shadow_0_ = new Frm_shadow_0(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Frm_shadow_1
+    //region Frm_shadow_1
     Frm_shadow_1_ = new Frm_shadow_1(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Frm_shadow_2
+    //region Frm_shadow_2
     Frm_shadow_2_ = new Frm_shadow_2(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Frm_shadow_3
+    //region Frm_shadow_3
     Frm_shadow_3_ = new Frm_shadow_3(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Frm_shadow_4
+    //region Frm_shadow_4
     Frm_shadow_4_ = new Frm_shadow_4(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Lst_sel_0
+    //region Lst_sel_0
     Lst_sel_0_ = new Lst_sel_0(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Lst_sel_1
+    //region Lst_sel_1
     Lst_sel_1_ = new Lst_sel_1(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Lst_sel_2
+    //region Lst_sel_2
     Lst_sel_2_ = new Lst_sel_2(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Lst_sel_3
+    //region Lst_sel_3
     Lst_sel_3_ = new Lst_sel_3(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Mnu_dir_0
+    //region Mnu_dir_0
     Mnu_dir_0_ = new Mnu_dir_0(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Mnu_dir_1
+    //region Mnu_dir_1
     Mnu_dir_1_ = new Mnu_dir_1(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Mnu_dir_2
+    //region Mnu_dir_2
     Mnu_dir_2_ = new Mnu_dir_2(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Mnu_dir_3
+    //region Mnu_dir_3
     Mnu_dir_3_ = new Mnu_dir_3(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Mnu_dir_4
+    //region Mnu_dir_4
     Mnu_dir_4_ = new Mnu_dir_4(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Txt_wrap_0
+    //region Txt_wrap_0
     Txt_wrap_0_ = new Txt_wrap_0(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Txt_wrap_1
+    //region Txt_wrap_1
     Txt_wrap_1_ = new Txt_wrap_1(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Txt_wrap_2
+    //region Txt_wrap_2
     Txt_wrap_2_ = new Txt_wrap_2(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Txt_wrap_3
+    //region Txt_wrap_3
     Txt_wrap_3_ = new Txt_wrap_3(fixed_);
-    // #endregion
+    //endregion
 }
 
 MyWindow::~MyWindow() {

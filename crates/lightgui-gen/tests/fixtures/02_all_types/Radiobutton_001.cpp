@@ -4,7 +4,7 @@
 #include <cstdio>
 
 Radiobutton_001::Radiobutton_001(GtkWidget* fixed) {
-    // #region Radiobutton_001
+    //region Radiobutton_001
     widget_ = gtk_radio_button_new_with_label(nullptr, "Radiobutton_001");
     if (!widget_) {
         util_error_print("Radiobutton_001 creation error");
@@ -19,7 +19,7 @@ Radiobutton_001::Radiobutton_001(GtkWidget* fixed) {
                      G_CALLBACK(&Radiobutton_001::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&Radiobutton_001::on_release), this);
-    // #endregion
+    //endregion
 }
 
 Radiobutton_001::~Radiobutton_001() {}

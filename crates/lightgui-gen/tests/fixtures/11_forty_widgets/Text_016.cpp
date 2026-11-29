@@ -4,7 +4,7 @@
 #include <cstdio>
 
 Text_016::Text_016(GtkWidget* fixed) {
-    // #region Text_016
+    //region Text_016
     GtkWidget* sw = gtk_scrolled_window_new(nullptr, nullptr);
     gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(sw), GTK_SHADOW_IN);
     widget_ = gtk_text_view_new();
@@ -25,7 +25,7 @@ Text_016::Text_016(GtkWidget* fixed) {
                      G_CALLBACK(&Text_016::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&Text_016::on_release), this);
-    // #endregion
+    //endregion
 }
 
 Text_016::~Text_016() {}

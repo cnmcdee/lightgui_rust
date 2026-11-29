@@ -4,16 +4,14 @@
 #include <cstdio>
 
 Combobox_001::Combobox_001(GtkWidget* fixed) {
-    // #region Combobox_001
+    //region Combobox_001
     widget_ = gtk_combo_box_text_new();
     if (!widget_) {
         util_error_print("Combobox_001 creation error");
         return;
     }
     gtk_widget_set_name(widget_, "Combobox_001");
-    gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(widget_), "Item 1");
-    gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(widget_), "Item 2");
-    gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(widget_), "Item 3");
+    gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(widget_), "Test value");
     gtk_combo_box_set_active(GTK_COMBO_BOX(widget_), 0);
     gtk_fixed_put(GTK_FIXED(fixed), widget_, 390, 140);
     gtk_widget_set_size_request(widget_, 160, 28);
@@ -27,7 +25,7 @@ Combobox_001::Combobox_001(GtkWidget* fixed) {
                      G_CALLBACK(&Combobox_001::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&Combobox_001::on_release), this);
-    // #endregion
+    //endregion
 }
 
 Combobox_001::~Combobox_001() {}

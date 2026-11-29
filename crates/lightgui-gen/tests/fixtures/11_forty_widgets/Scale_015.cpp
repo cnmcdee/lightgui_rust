@@ -4,7 +4,7 @@
 #include <cstdio>
 
 Scale_015::Scale_015(GtkWidget* fixed) {
-    // #region Scale_015
+    //region Scale_015
 widget_ = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 100, 1);
     if (!widget_) {
         util_error_print("Scale_015 creation error");
@@ -22,7 +22,7 @@ widget_ = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 100, 1);
                      G_CALLBACK(&Scale_015::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&Scale_015::on_release), this);
-    // #endregion
+    //endregion
 }
 
 Scale_015::~Scale_015() {}

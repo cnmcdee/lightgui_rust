@@ -4,7 +4,7 @@
 #include <cstdio>
 
 ColorBox_001::ColorBox_001(GtkWidget* fixed) {
-    // #region ColorBox_001
+    //region ColorBox_001
     widget_ = gtk_color_button_new();
     if (!widget_) {
         util_error_print("ColorBox_001 creation error");
@@ -30,7 +30,7 @@ ColorBox_001::ColorBox_001(GtkWidget* fixed) {
                      G_CALLBACK(&ColorBox_001::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&ColorBox_001::on_release), this);
-    // #endregion
+    //endregion
 }
 
 ColorBox_001::~ColorBox_001() {}

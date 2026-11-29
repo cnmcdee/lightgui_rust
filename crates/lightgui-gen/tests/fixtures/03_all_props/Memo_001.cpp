@@ -4,7 +4,7 @@
 #include <cstdio>
 
 Memo_001::Memo_001(GtkWidget* fixed) {
-    // #region Memo_001
+    //region Memo_001
     GtkWidget* sw = gtk_scrolled_window_new(nullptr, nullptr);
     gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(sw), GTK_SHADOW_IN);
     widget_ = gtk_text_view_new();
@@ -17,6 +17,7 @@ Memo_001::Memo_001(GtkWidget* fixed) {
     gtk_text_buffer_set_text(gtk_text_view_get_buffer(GTK_TEXT_VIEW(widget_)), "Test value", -1);
     gtk_fixed_put(GTK_FIXED(fixed), sw, 10, 530);
     gtk_widget_set_size_request(sw, 220, 120);
+    g_object_set(widget_, "cursor-visible", FALSE, nullptr);
     g_object_set(widget_, "editable", FALSE, nullptr);
     g_object_set(widget_, "tooltip-text", "tip with \"quotes\" and \\ slash", nullptr);
     g_object_set(widget_, "wrap-mode", GTK_WRAP_NONE, nullptr);
@@ -29,7 +30,7 @@ Memo_001::Memo_001(GtkWidget* fixed) {
                      G_CALLBACK(&Memo_001::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&Memo_001::on_release), this);
-    // #endregion
+    //endregion
 }
 
 Memo_001::~Memo_001() {}

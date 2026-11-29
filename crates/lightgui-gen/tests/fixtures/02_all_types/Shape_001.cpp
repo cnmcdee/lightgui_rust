@@ -5,7 +5,7 @@
 #include <algorithm>
 
 Shape_001::Shape_001(GtkWidget* fixed) {
-    // #region Shape_001
+    //region Shape_001
     GtkWidget* frame = gtk_frame_new(nullptr);
     gtk_frame_set_shadow_type(GTK_FRAME(frame), GTK_SHADOW_IN);
     widget_ = gtk_drawing_area_new();
@@ -25,7 +25,7 @@ Shape_001::Shape_001(GtkWidget* fixed) {
                      G_CALLBACK(&Shape_001::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&Shape_001::on_release), this);
-    // #endregion
+    //endregion
 }
 
 gboolean Shape_001::on_draw(GtkWidget* w, cairo_t* cr,

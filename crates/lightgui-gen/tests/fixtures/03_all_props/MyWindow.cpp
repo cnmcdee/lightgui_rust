@@ -4,7 +4,7 @@
 #include <cstdio>
 
 MyWindow::MyWindow() {
-    // #region root setup
+    //region root setup
     window_ = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_widget_set_name(window_, "main_window");
     gtk_window_set_title(GTK_WINDOW(window_), "Main Window");
@@ -17,151 +17,151 @@ MyWindow::MyWindow() {
     g_signal_connect(window_, "button-release-event",
                      G_CALLBACK(&MyWindow::on_Root_001_release), this);
     g_signal_connect(window_, "destroy", G_CALLBACK(gtk_main_quit), nullptr);
-    // #endregion
+    //endregion
 
-    // #region Button_001
+    //region Button_001
     Button_001_ = new Button_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Label_001
+    //region Label_001
     Label_001_ = new Label_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Entry_001
+    //region Entry_001
     Entry_001_ = new Entry_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Checkbutton_001
+    //region Checkbutton_001
     Checkbutton_001_ = new Checkbutton_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Radiobutton_001
+    //region Radiobutton_001
     Radiobutton_001_ = new Radiobutton_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Frame_001
+    //region Frame_001
     Frame_001_ = new Frame_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Combobox_001
+    //region Combobox_001
     Combobox_001_ = new Combobox_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Listbox_001
+    //region Listbox_001
     Listbox_001_ = new Listbox_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Menubutton_001
+    //region Menubutton_001
     Menubutton_001_ = new Menubutton_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Canvas_001
+    //region Canvas_001
     Canvas_001_ = new Canvas_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Scale_001
+    //region Scale_001
     Scale_001_ = new Scale_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Scrollbar_001
+    //region Scrollbar_001
     Scrollbar_001_ = new Scrollbar_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Text_001
+    //region Text_001
     Text_001_ = new Text_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Toplevel_001
+    //region Toplevel_001
     Toplevel_001_ = new Toplevel_001();
-    // #endregion
+    //endregion
 
-    // #region Spreadsheet_001
+    //region Spreadsheet_001
     Spreadsheet_001_ = new Spreadsheet_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region StockChart_001
+    //region StockChart_001
     StockChart_001_ = new StockChart_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Memo_001
+    //region Memo_001
     Memo_001_ = new Memo_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region GroupBox_001
+    //region GroupBox_001
     GroupBox_001_ = new GroupBox_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Panel_001
+    //region Panel_001
     Panel_001_ = new Panel_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Image_001
+    //region Image_001
     Image_001_ = new Image_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Shape_001
+    //region Shape_001
     Shape_001_ = new Shape_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Notebook_001
+    //region Notebook_001
     Notebook_001_ = new Notebook_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region ScrollBox_001
+    //region ScrollBox_001
     ScrollBox_001_ = new ScrollBox_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Splitter_001
+    //region Splitter_001
     Splitter_001_ = new Splitter_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region StatusBar_001
+    //region StatusBar_001
     StatusBar_001_ = new StatusBar_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region ToolBar_001
+    //region ToolBar_001
     ToolBar_001_ = new ToolBar_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region MenuBar_001
+    //region MenuBar_001
     MenuBar_001_ = new MenuBar_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region SpinEdit_001
+    //region SpinEdit_001
     SpinEdit_001_ = new SpinEdit_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region TrackBar_001
+    //region TrackBar_001
     TrackBar_001_ = new TrackBar_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region ProgressBar_001
+    //region ProgressBar_001
     ProgressBar_001_ = new ProgressBar_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region DateTimePicker_001
+    //region DateTimePicker_001
     DateTimePicker_001_ = new DateTimePicker_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region ColorBox_001
+    //region ColorBox_001
     ColorBox_001_ = new ColorBox_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region ListView_001
+    //region ListView_001
     ListView_001_ = new ListView_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region TreeView_001
+    //region TreeView_001
     TreeView_001_ = new TreeView_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region StringGrid_001
+    //region StringGrid_001
     StringGrid_001_ = new StringGrid_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Plot_001
+    //region Plot_001
     Plot_001_ = new Plot_001(fixed_);
-    // #endregion
+    //endregion
 }
 
 MyWindow::~MyWindow() {

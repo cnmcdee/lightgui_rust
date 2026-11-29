@@ -4,7 +4,7 @@
 #include <cstdio>
 
 GroupBox_001::GroupBox_001(GtkWidget* fixed) {
-    // #region GroupBox_001
+    //region GroupBox_001
     widget_ = gtk_frame_new("Test value");
     if (!widget_) {
         util_error_print("GroupBox_001 creation error");
@@ -24,7 +24,7 @@ GroupBox_001::GroupBox_001(GtkWidget* fixed) {
                      G_CALLBACK(&GroupBox_001::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&GroupBox_001::on_release), this);
-    // #endregion
+    //endregion
 }
 
 GroupBox_001::~GroupBox_001() {}

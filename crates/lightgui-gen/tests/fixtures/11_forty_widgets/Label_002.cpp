@@ -4,7 +4,7 @@
 #include <cstdio>
 
 Label_002::Label_002(GtkWidget* fixed) {
-    // #region Label_002
+    //region Label_002
     widget_ = gtk_label_new("Label_002");
     if (!widget_) {
         util_error_print("Label_002 creation error");
@@ -21,7 +21,7 @@ Label_002::Label_002(GtkWidget* fixed) {
                      G_CALLBACK(&Label_002::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&Label_002::on_release), this);
-    // #endregion
+    //endregion
 }
 
 Label_002::~Label_002() {}

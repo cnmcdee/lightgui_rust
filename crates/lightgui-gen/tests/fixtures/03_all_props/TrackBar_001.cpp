@@ -4,7 +4,7 @@
 #include <cstdio>
 
 TrackBar_001::TrackBar_001(GtkWidget* fixed) {
-    // #region TrackBar_001
+    //region TrackBar_001
     widget_ = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 100, 1);
     if (!widget_) {
         util_error_print("TrackBar_001 creation error");
@@ -28,7 +28,7 @@ TrackBar_001::TrackBar_001(GtkWidget* fixed) {
                      G_CALLBACK(&TrackBar_001::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&TrackBar_001::on_release), this);
-    // #endregion
+    //endregion
 }
 
 TrackBar_001::~TrackBar_001() {}

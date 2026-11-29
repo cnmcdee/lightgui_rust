@@ -4,7 +4,7 @@
 #include <cstdio>
 
 MyWindow::MyWindow() {
-    // #region root setup
+    //region root setup
     window_ = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_widget_set_name(window_, "main_window");
     gtk_window_set_title(GTK_WINDOW(window_), "Main Window");
@@ -17,27 +17,27 @@ MyWindow::MyWindow() {
     g_signal_connect(window_, "button-release-event",
                      G_CALLBACK(&MyWindow::on_Root_001_release), this);
     g_signal_connect(window_, "destroy", G_CALLBACK(gtk_main_quit), nullptr);
-    // #endregion
+    //endregion
 
-    // #region Spreadsheet_001
+    //region Spreadsheet_001
     Spreadsheet_001_ = new Spreadsheet_001(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Spreadsheet_002
+    //region Spreadsheet_002
     Spreadsheet_002_ = new Spreadsheet_002(fixed_);
-    // #endregion
+    //endregion
 
-    // #region Toplevel_001
+    //region Toplevel_001
     Toplevel_001_ = new Toplevel_001();
-    // #endregion
+    //endregion
 
-    // #region Toplevel_002
+    //region Toplevel_002
     Toplevel_002_ = new Toplevel_002();
-    // #endregion
+    //endregion
 
-    // #region Toplevel_003
+    //region Toplevel_003
     Toplevel_003_ = new Toplevel_003();
-    // #endregion
+    //endregion
 }
 
 MyWindow::~MyWindow() {

@@ -4,7 +4,7 @@
 #include <cstdio>
 
 Entry_003::Entry_003(GtkWidget* fixed) {
-    // #region Entry_003
+    //region Entry_003
     widget_ = gtk_entry_new();
     if (!widget_) {
         util_error_print("Entry_003 creation error");
@@ -22,7 +22,7 @@ Entry_003::Entry_003(GtkWidget* fixed) {
                      G_CALLBACK(&Entry_003::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&Entry_003::on_release), this);
-    // #endregion
+    //endregion
 }
 
 Entry_003::~Entry_003() {}

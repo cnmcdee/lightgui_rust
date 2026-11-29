@@ -4,7 +4,7 @@
 #include <cstdio>
 
 Combobox_022::Combobox_022(GtkWidget* fixed) {
-    // #region Combobox_022
+    //region Combobox_022
     widget_ = gtk_combo_box_text_new();
     if (!widget_) {
         util_error_print("Combobox_022 creation error");
@@ -22,7 +22,7 @@ Combobox_022::Combobox_022(GtkWidget* fixed) {
                      G_CALLBACK(&Combobox_022::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&Combobox_022::on_release), this);
-    // #endregion
+    //endregion
 }
 
 Combobox_022::~Combobox_022() {}

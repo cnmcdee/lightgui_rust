@@ -4,7 +4,7 @@
 #include <cstdio>
 
 Image_001::Image_001(GtkWidget* fixed) {
-    // #region Image_001
+    //region Image_001
     widget_ = gtk_image_new_from_icon_name("image-missing", GTK_ICON_SIZE_DIALOG);
     if (!widget_) {
         util_error_print("Image_001 creation error");
@@ -19,7 +19,7 @@ Image_001::Image_001(GtkWidget* fixed) {
                      G_CALLBACK(&Image_001::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&Image_001::on_release), this);
-    // #endregion
+    //endregion
 }
 
 Image_001::~Image_001() {}

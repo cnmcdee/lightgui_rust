@@ -4,7 +4,7 @@
 #include <cstdio>
 
 ToolBar_001::ToolBar_001(GtkWidget* fixed) {
-    // #region ToolBar_001
+    //region ToolBar_001
     widget_ = gtk_toolbar_new();
     if (!widget_) {
         util_error_print("ToolBar_001 creation error");
@@ -22,7 +22,7 @@ ToolBar_001::ToolBar_001(GtkWidget* fixed) {
                      G_CALLBACK(&ToolBar_001::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&ToolBar_001::on_release), this);
-    // #endregion
+    //endregion
 }
 
 ToolBar_001::~ToolBar_001() {}

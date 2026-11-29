@@ -4,9 +4,9 @@
 #include <cstdio>
 
 Scrollbar_001::Scrollbar_001(GtkWidget* fixed) {
-    // #region Scrollbar_001
+    //region Scrollbar_001
 widget_ = gtk_scrollbar_new(GTK_ORIENTATION_HORIZONTAL,
-                            gtk_adjustment_new(42.5, 0, 100, 1, 10, 10));
+                            gtk_adjustment_new(42.5, 42.5, 42.5, 42.5, 42.5, 42.5));
     if (!widget_) {
         util_error_print("Scrollbar_001 creation error");
         return;
@@ -25,7 +25,7 @@ widget_ = gtk_scrollbar_new(GTK_ORIENTATION_HORIZONTAL,
                      G_CALLBACK(&Scrollbar_001::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&Scrollbar_001::on_release), this);
-    // #endregion
+    //endregion
 }
 
 Scrollbar_001::~Scrollbar_001() {}

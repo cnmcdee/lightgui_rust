@@ -4,7 +4,7 @@
 #include <cstdio>
 
 ProgressBar_001::ProgressBar_001(GtkWidget* fixed) {
-    // #region ProgressBar_001
+    //region ProgressBar_001
     widget_ = gtk_progress_bar_new();
     if (!widget_) {
         util_error_print("ProgressBar_001 creation error");
@@ -20,7 +20,7 @@ ProgressBar_001::ProgressBar_001(GtkWidget* fixed) {
                      G_CALLBACK(&ProgressBar_001::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&ProgressBar_001::on_release), this);
-    // #endregion
+    //endregion
 }
 
 ProgressBar_001::~ProgressBar_001() {}

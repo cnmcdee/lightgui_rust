@@ -4,7 +4,7 @@
 #include <cstdio>
 
 Text_001::Text_001(GtkWidget* fixed) {
-    // #region Text_001
+    //region Text_001
     GtkWidget* sw = gtk_scrolled_window_new(nullptr, nullptr);
     gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(sw), GTK_SHADOW_IN);
     widget_ = gtk_text_view_new();
@@ -14,7 +14,7 @@ Text_001::Text_001(GtkWidget* fixed) {
         return;
     }
     gtk_widget_set_name(widget_, "Text_001");
-    gtk_text_buffer_set_text(gtk_text_view_get_buffer(GTK_TEXT_VIEW(widget_)), "Text_001", -1);
+    gtk_text_buffer_set_text(gtk_text_view_get_buffer(GTK_TEXT_VIEW(widget_)), "Test value", -1);
     gtk_fixed_put(GTK_FIXED(fixed), sw, 10, 400);
     gtk_widget_set_size_request(sw, 220, 120);
     g_object_set(widget_, "cursor-visible", FALSE, nullptr);
@@ -30,7 +30,7 @@ Text_001::Text_001(GtkWidget* fixed) {
                      G_CALLBACK(&Text_001::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&Text_001::on_release), this);
-    // #endregion
+    //endregion
 }
 
 Text_001::~Text_001() {}

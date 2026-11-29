@@ -4,7 +4,7 @@
 #include <cstdio>
 
 TreeView_001::TreeView_001(GtkWidget* fixed) {
-    // #region TreeView_001
+    //region TreeView_001
     GtkWidget* sw = gtk_scrolled_window_new(nullptr, nullptr);
     gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(sw), GTK_SHADOW_IN);
     widget_ = gtk_tree_view_new();
@@ -34,7 +34,7 @@ TreeView_001::TreeView_001(GtkWidget* fixed) {
                      G_CALLBACK(&TreeView_001::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&TreeView_001::on_release), this);
-    // #endregion
+    //endregion
 }
 
 TreeView_001::~TreeView_001() {}

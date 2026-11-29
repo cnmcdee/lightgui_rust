@@ -4,7 +4,7 @@
 #include <cstdio>
 
 DateTimePicker_001::DateTimePicker_001(GtkWidget* fixed) {
-    // #region DateTimePicker_001
+    //region DateTimePicker_001
     GtkWidget* box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     widget_ = gtk_calendar_new();
     gtk_container_add(GTK_CONTAINER(box), widget_);
@@ -25,7 +25,7 @@ DateTimePicker_001::DateTimePicker_001(GtkWidget* fixed) {
                      G_CALLBACK(&DateTimePicker_001::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&DateTimePicker_001::on_release), this);
-    // #endregion
+    //endregion
 }
 
 DateTimePicker_001::~DateTimePicker_001() {}

@@ -4,7 +4,7 @@
 #include <cstdio>
 
 SpinEdit_001::SpinEdit_001(GtkWidget* fixed) {
-    // #region SpinEdit_001
+    //region SpinEdit_001
     widget_ = gtk_spin_button_new_with_range(0, 100, 1);
     if (!widget_) {
         util_error_print("SpinEdit_001 creation error");
@@ -27,7 +27,7 @@ SpinEdit_001::SpinEdit_001(GtkWidget* fixed) {
                      G_CALLBACK(&SpinEdit_001::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&SpinEdit_001::on_release), this);
-    // #endregion
+    //endregion
 }
 
 SpinEdit_001::~SpinEdit_001() {}

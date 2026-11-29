@@ -4,7 +4,7 @@
 #include <cstdio>
 
 Splitter_001::Splitter_001(GtkWidget* fixed) {
-    // #region Splitter_001
+    //region Splitter_001
     widget_ = gtk_paned_new(GTK_ORIENTATION_HORIZONTAL);
     gtk_paned_pack1(GTK_PANED(widget_), gtk_label_new("Pane 1"), TRUE, FALSE);
     gtk_paned_pack2(GTK_PANED(widget_), gtk_label_new("Pane 2"), TRUE, FALSE);
@@ -27,7 +27,7 @@ Splitter_001::Splitter_001(GtkWidget* fixed) {
                      G_CALLBACK(&Splitter_001::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&Splitter_001::on_release), this);
-    // #endregion
+    //endregion
 }
 
 Splitter_001::~Splitter_001() {}

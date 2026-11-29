@@ -4,7 +4,7 @@
 #include <cstdio>
 
 Checkbutton_028::Checkbutton_028(GtkWidget* fixed) {
-    // #region Checkbutton_028
+    //region Checkbutton_028
     widget_ = gtk_check_button_new_with_label("Checkbutton_028");
     if (!widget_) {
         util_error_print("Checkbutton_028 creation error");
@@ -20,7 +20,7 @@ Checkbutton_028::Checkbutton_028(GtkWidget* fixed) {
                      G_CALLBACK(&Checkbutton_028::on_press), this);
     g_signal_connect(widget_, "button-release-event",
                      G_CALLBACK(&Checkbutton_028::on_release), this);
-    // #endregion
+    //endregion
 }
 
 Checkbutton_028::~Checkbutton_028() {}
