@@ -28,7 +28,6 @@ modules:
         branch: main
         dest: lightgui-icons
     build-commands:
-      - cd lightgui_rust
       - mkdir -p .cargo
       - printf '[source.crates-io]\nreplace-with = "vendored-sources"\n[source.vendored-sources]\ndirectory = "%s/vendor"\n' "$CARGO_HOME" > .cargo/config.toml
       - cargo --offline fetch --verbose
@@ -37,7 +36,7 @@ modules:
       - install -Dm755 target/release/xframe-palette /app/share/lightgui-rust/xframe-palette
       - install -Dm755 target/release/xframe-layout /app/share/lightgui-rust/xframe-layout
       - mkdir -p /app/share/lightgui-rust/widgets/icons
-      - cp ../lightgui-icons/widgets/icons/* /app/share/lightgui-rust/widgets/icons/
+      - cp lightgui-icons/widgets/icons/* /app/share/lightgui-rust/widgets/icons/
       - install -Dm755 flatpak/lightgui-rust-launcher /app/bin/lightgui-rust
       - install -Dm644 flatpak/com.hotconfig.LightGUIRust.desktop /app/share/applications/com.hotconfig.LightGUIRust.desktop
       - install -Dm644 flatpak/com.hotconfig.LightGUIRust.metainfo.xml /app/share/metainfo/com.hotconfig.LightGUIRust.metainfo.xml
