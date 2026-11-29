@@ -96,10 +96,18 @@ mod tests {
     fn str_and_bool() {
         assert_eq!(canon("Button", "label", "  hi  "), Some("hi".to_string()));
         for good in ["true", "True", "1", "yes", "ON", " on "] {
-            assert_eq!(canon("Button", "focus-on-click", good), Some("true".to_string()), "{good}");
+            assert_eq!(
+                canon("Button", "focus-on-click", good),
+                Some("true".to_string()),
+                "{good}"
+            );
         }
         for good in ["false", "0", "no", "off"] {
-            assert_eq!(canon("Button", "focus-on-click", good), Some("false".to_string()), "{good}");
+            assert_eq!(
+                canon("Button", "focus-on-click", good),
+                Some("false".to_string()),
+                "{good}"
+            );
         }
         assert_eq!(canon("Button", "focus-on-click", "maybe"), None);
         assert_eq!(canon("Button", "focus-on-click", ""), None);
@@ -118,7 +126,10 @@ mod tests {
         assert_eq!(canon("Label", "xalign", "0.25"), Some("0.25".to_string()));
         assert_eq!(canon("Label", "xalign", "1.5"), None);
         assert_eq!(canon("Label", "xalign", "1"), Some("1".to_string()));
-        assert_eq!(canon("Label", "xalign", "0.00001"), Some("1e-05".to_string()));
+        assert_eq!(
+            canon("Label", "xalign", "0.00001"),
+            Some("1e-05".to_string())
+        );
         // No range carried (lo == hi == 0): any value passes.
         let def = &props_for("Button")[0];
         assert_eq!(canonicalize(def, "anything"), Some("anything".to_string()));
@@ -126,8 +137,14 @@ mod tests {
 
     #[test]
     fn color() {
-        assert_eq!(canon("Shape", "fill-color", "#336699"), Some("rgb(51,102,153)".to_string()));
-        assert_eq!(canon("Shape", "fill-color", "white"), Some("rgb(255,255,255)".to_string()));
+        assert_eq!(
+            canon("Shape", "fill-color", "#336699"),
+            Some("rgb(51,102,153)".to_string())
+        );
+        assert_eq!(
+            canon("Shape", "fill-color", "white"),
+            Some("rgb(255,255,255)".to_string())
+        );
         assert_eq!(
             canon("Shape", "fill-color", "rgb(53,132,228)"),
             Some("rgb(53,132,228)".to_string())
@@ -144,7 +161,10 @@ mod tests {
         // Labels map case-insensitively to table values.
         assert_eq!(canon("Button", "relief", "Half"), Some("1".to_string()));
         assert_eq!(canon("Button", "relief", "NONE"), Some("2".to_string()));
-        assert_eq!(canon("Frame", "shadow-type", "Etched out"), Some("4".to_string()));
+        assert_eq!(
+            canon("Frame", "shadow-type", "Etched out"),
+            Some("4".to_string())
+        );
         assert_eq!(canon("Button", "relief", "Nope"), None);
         assert_eq!(canon("Button", "relief", "-"), None);
     }

@@ -12,7 +12,9 @@ use lightgui_core::{load_from_str, load_project_file, save_to_string, Project, W
 use std::path::PathBuf;
 
 fn fixtures() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests").join("fixtures")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tests")
+        .join("fixtures")
 }
 
 fn read_fixture(name: &str) -> String {
@@ -31,17 +33,23 @@ fn empty_fixture_round_trips() {
 fn hostile_fixture_round_trips() {
     let text = read_fixture("hostile.fdj");
     let p = load_project_file(&fixtures().join("hostile.fdj")).unwrap();
-    let mut want = Project::default();
-    want.title = "My \"Quoted\" \\ App\nSecond line".to_string();
-    want.class_name = "my cool app!".to_string();
-    want.win_width = 1024;
-    want.win_height = 768;
-    want.background = "#102030".to_string();
-    want.menubar = "File: New | Open | - | Quit\nHelp: About".to_string();
+    let mut want = Project {
+        title: "My \"Quoted\" \\ App\nSecond line".to_string(),
+        class_name: "my cool app!".to_string(),
+        win_width: 1024,
+        win_height: 768,
+        background: "#102030".to_string(),
+        menubar: "File: New | Open | - | Quit\nHelp: About".to_string(),
+        ..Project::default()
+    };
     let mut b = Widget::new("Button_001", "Button", 10, 10);
-    b.props.insert("label".into(), "Click \"me\" \\ 100% %s %d".into());
+    b.props
+        .insert("label".into(), "Click \"me\" \\ 100% %s %d".into());
     b.props.insert("background".into(), "#336699".into());
-    b.props.insert("tooltip-text".into(), "tip with \"quotes\" and \\ slash".into());
+    b.props.insert(
+        "tooltip-text".into(),
+        "tip with \"quotes\" and \\ slash".into(),
+    );
     b.signals = vec!["clicked".to_string()];
     want.widgets.push(b);
     let mut l = Widget::new("Label_001", "Label", 10, 60);
@@ -55,7 +63,8 @@ fn hostile_fixture_round_trips() {
     e.width = 160;
     e.height = 28;
     e.props.insert("text".into(), "a\"b\\c\nd".into());
-    e.props.insert("placeholder-text".into(), "type \"here\"".into());
+    e.props
+        .insert("placeholder-text".into(), "type \"here\"".into());
     e.signals = vec!["changed".to_string(), "activate".to_string()];
     want.widgets.push(e);
     assert_eq!(p, want);
@@ -66,8 +75,10 @@ fn hostile_fixture_round_trips() {
 fn control_fixture_round_trips() {
     let text = read_fixture("control.fdj");
     let p = load_project_file(&fixtures().join("control.fdj")).unwrap();
-    let mut want = Project::default();
-    want.title = "ctrl\u{1}\u{8}\u{c}\u{1f}".to_string();
+    let mut want = Project {
+        title: "ctrl\u{1}\u{8}\u{c}\u{1f}".to_string(),
+        ..Project::default()
+    };
     let mut w = Widget::new("Canvas_001", "Canvas", 0, 0);
     w.width = 200;
     w.height = 140;
@@ -80,8 +91,10 @@ fn control_fixture_round_trips() {
 fn save_then_load_is_identity() {
     // A project built in Rust survives a save/load cycle unchanged,
     // including a widget with no props/signals and odd geometry.
-    let mut p = Project::default();
-    p.background = "red".to_string();
+    let mut p = Project {
+        background: "red".to_string(),
+        ..Project::default()
+    };
     let w = Widget::new("Scale_001", "Scale", -5, 7);
     p.widgets.push(w);
     let dir = std::env::temp_dir().join("lightgui-core-test");

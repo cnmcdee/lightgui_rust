@@ -11,11 +11,19 @@ pub fn fmt_g(v: f64) -> String {
         return "nan".to_string();
     }
     if v.is_infinite() {
-        return if v > 0.0 { "inf".to_string() } else { "-inf".to_string() };
+        return if v > 0.0 {
+            "inf".to_string()
+        } else {
+            "-inf".to_string()
+        };
     }
     if v == 0.0 {
         // C prints "-0" for negative zero.
-        return if v.is_sign_negative() { "-0".to_string() } else { "0".to_string() };
+        return if v.is_sign_negative() {
+            "-0".to_string()
+        } else {
+            "0".to_string()
+        };
     }
     // Rust's {:.5e} rounds to 6 significant digits, exactly like %g's
     // default precision; parse that and re-lay it out per %g's rules.
@@ -92,7 +100,11 @@ fn parse_c_float_prefix(s: &str) -> Option<(f64, usize)> {
     }
     let rest = &s[i..];
     let lower = rest.to_ascii_lowercase();
-    for (word, val) in [("infinity", f64::INFINITY), ("inf", f64::INFINITY), ("nan", f64::NAN)] {
+    for (word, val) in [
+        ("infinity", f64::INFINITY),
+        ("inf", f64::INFINITY),
+        ("nan", f64::NAN),
+    ] {
         if lower.starts_with(word) {
             let mut n = i + word.len();
             // C strtod accepts nan(...) — consume the parenthesised part.
@@ -292,7 +304,7 @@ mod tests {
             (123456.0, "123456"),
             (1234567.8, "1.23457e+06"),
             (-42.5, "-42.5"),
-            (3.14159265358979, "3.14159"),
+            (12345.6789, "12345.7"),
             (1000.0, "1000"),
             (0.000123456, "0.000123456"),
             (f64::NAN, "nan"),

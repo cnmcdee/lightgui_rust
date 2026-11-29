@@ -12,12 +12,16 @@
 //! independent of where the C++ fixtures were generated.
 
 use lightgui_core::cnum::fmt_g;
-use lightgui_core::{common_props, find_prop, find_type, props_for, Project, PropKind, Widget, KTYPES};
+use lightgui_core::{
+    common_props, find_prop, find_type, props_for, Project, PropKind, Widget, KTYPES,
+};
 use lightgui_gen::generate_project;
 use std::path::{Path, PathBuf};
 
 fn fixtures_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests").join("fixtures")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tests")
+        .join("fixtures")
 }
 
 /// Mirror of `mk()` in gen_matrix.cpp: default size + default props.
@@ -47,7 +51,9 @@ fn mk(type_: &str, name: &str, x: i32, y: i32) -> Widget {
 /// `add_compare("...")` from an expected fixture file.
 fn extract_call_arg(text: &str, call: &str) -> String {
     let pat = format!("{call}(\"");
-    let start = text.find(&pat).unwrap_or_else(|| panic!("{call} not in fixture"));
+    let start = text
+        .find(&pat)
+        .unwrap_or_else(|| panic!("{call} not in fixture"));
     let rest = &text[start + pat.len()..];
     let end = rest.find('"').unwrap();
     rest[..end].to_string()
@@ -64,7 +70,12 @@ fn build_cases() -> Vec<(String, Project)> {
         let mut p = Project::default();
         for (i, t) in KTYPES.iter().enumerate() {
             let name = format!("{}_001", t.key);
-            p.widgets.push(mk(t.key, &name, 10 + (i % 4) as i32 * 190, 10 + (i / 4) as i32 * 130));
+            p.widgets.push(mk(
+                t.key,
+                &name,
+                10 + (i % 4) as i32 * 190,
+                10 + (i / 4) as i32 * 130,
+            ));
         }
         cases.push(("02_all_types".to_string(), p));
     }
@@ -85,7 +96,11 @@ fn build_cases() -> Vec<(String, Project)> {
                 let v = match d.kind {
                     PropKind::Str => "Test value".to_string(),
                     PropKind::Bool => {
-                        if d.def == "true" { "false".to_string() } else { "true".to_string() }
+                        if d.def == "true" {
+                            "false".to_string()
+                        } else {
+                            "true".to_string()
+                        }
                     }
                     PropKind::Int => d.def.to_string(),
                     PropKind::Double => {
@@ -109,11 +124,17 @@ fn build_cases() -> Vec<(String, Project)> {
                 w.props.insert(d.name.to_string(), v);
             }
             if find_prop(t.key, "label").is_some() {
-                w.props.insert("label".to_string(), "Test value".to_string());
+                w.props
+                    .insert("label".to_string(), "Test value".to_string());
             }
-            w.props.insert("background".to_string(), "#336699".to_string());
-            w.props.insert("foreground".to_string(), "white".to_string());
-            w.props.insert("tooltip-text".to_string(), "tip with \"quotes\" and \\ slash".to_string());
+            w.props
+                .insert("background".to_string(), "#336699".to_string());
+            w.props
+                .insert("foreground".to_string(), "white".to_string());
+            w.props.insert(
+                "tooltip-text".to_string(),
+                "tip with \"quotes\" and \\ slash".to_string(),
+            );
             p.widgets.push(w);
         }
         cases.push(("03_all_props".to_string(), p));
@@ -130,19 +151,49 @@ fn build_cases() -> Vec<(String, Project)> {
             x += 130;
         };
         for v in 0..=2 {
-            add(&mut p, "Button", format!("Btn_relief_{v}"), "relief", &v.to_string());
+            add(
+                &mut p,
+                "Button",
+                format!("Btn_relief_{v}"),
+                "relief",
+                &v.to_string(),
+            );
         }
         for v in 0..=4 {
-            add(&mut p, "Frame", format!("Frm_shadow_{v}"), "shadow-type", &v.to_string());
+            add(
+                &mut p,
+                "Frame",
+                format!("Frm_shadow_{v}"),
+                "shadow-type",
+                &v.to_string(),
+            );
         }
         for v in 0..=3 {
-            add(&mut p, "Listbox", format!("Lst_sel_{v}"), "selection-mode", &v.to_string());
+            add(
+                &mut p,
+                "Listbox",
+                format!("Lst_sel_{v}"),
+                "selection-mode",
+                &v.to_string(),
+            );
         }
         for v in 0..=4 {
-            add(&mut p, "Menubutton", format!("Mnu_dir_{v}"), "direction", &v.to_string());
+            add(
+                &mut p,
+                "Menubutton",
+                format!("Mnu_dir_{v}"),
+                "direction",
+                &v.to_string(),
+            );
         }
         for v in 0..=3 {
-            add(&mut p, "Text", format!("Txt_wrap_{v}"), "wrap-mode", &v.to_string());
+            add(
+                &mut p,
+                "Text",
+                format!("Txt_wrap_{v}"),
+                "wrap-mode",
+                &v.to_string(),
+            );
         }
         cases.push(("04_enum_values".to_string(), p));
     }
@@ -150,13 +201,15 @@ fn build_cases() -> Vec<(String, Project)> {
     // 5. Menus: several menus, separators, spaces and symbols in labels,
     //    plus junk lines that must be ignored.
     {
-        let mut p = Project::default();
-        p.menubar = "File: New | Open | Save As | - | Quit\n\
+        let mut p = Project {
+            menubar: "File: New | Open | Save As | - | Quit\n\
                       Edit: Cut | Copy & Paste | Select All\n\
                       this line has no colon and is ignored\n\
                       : empty menu label ignored\n\
                       Help: About LightGUI\n"
-            .to_string();
+                .to_string(),
+            ..Project::default()
+        };
         p.widgets.push(mk("Button", "Button_001", 10, 10));
         cases.push(("05_menus".to_string(), p));
     }
@@ -164,18 +217,25 @@ fn build_cases() -> Vec<(String, Project)> {
     // 6. Hostile strings: quotes, backslashes, newline, tab, UTF-8,
     //    format-specifier lookalikes.
     {
-        let mut p = Project::default();
-        p.title = "My \"Quoted\" \\ App\nSecond line".to_string();
-        p.background = "#102030".to_string();
+        let mut p = Project {
+            title: "My \"Quoted\" \\ App\nSecond line".to_string(),
+            background: "#102030".to_string(),
+            ..Project::default()
+        };
         let mut b = mk("Button", "Button_001", 10, 10);
-        b.props.insert("label".to_string(), "Click \"me\" \\ 100% %s %d".to_string());
+        b.props.insert(
+            "label".to_string(),
+            "Click \"me\" \\ 100% %s %d".to_string(),
+        );
         p.widgets.push(b);
         let mut l = mk("Label", "Label_001", 10, 60);
-        l.props.insert("label".to_string(), "café — ☕\t tabbed".to_string());
+        l.props
+            .insert("label".to_string(), "café — ☕\t tabbed".to_string());
         p.widgets.push(l);
         let mut e = mk("Entry", "Entry_001", 10, 110);
         e.props.insert("text".to_string(), "a\"b\\c\nd".to_string());
-        e.props.insert("placeholder-text".to_string(), "type \"here\"".to_string());
+        e.props
+            .insert("placeholder-text".to_string(), "type \"here\"".to_string());
         p.widgets.push(e);
         cases.push(("06_hostile_strings".to_string(), p));
     }
@@ -183,20 +243,26 @@ fn build_cases() -> Vec<(String, Project)> {
     // 7. Class-name sanitization: spaces/punctuation, leading digit,
     //    empty (falls back to MyWindow).
     {
-        let mut p = Project::default();
-        p.class_name = "my cool app!".to_string();
+        let mut p = Project {
+            class_name: "my cool app!".to_string(),
+            ..Project::default()
+        };
         p.widgets.push(mk("Button", "Button_001", 10, 10));
         cases.push(("07_class_spaces".to_string(), p));
     }
     {
-        let mut p = Project::default();
-        p.class_name = "9lives".to_string();
+        let mut p = Project {
+            class_name: "9lives".to_string(),
+            ..Project::default()
+        };
         p.widgets.push(mk("Label", "Label_001", 10, 10));
         cases.push(("08_class_digit".to_string(), p));
     }
     {
-        let mut p = Project::default();
-        p.class_name = String::new();
+        let mut p = Project {
+            class_name: String::new(),
+            ..Project::default()
+        };
         p.widgets.push(mk("Entry", "Entry_001", 10, 10));
         cases.push(("09_class_empty".to_string(), p));
     }
@@ -217,7 +283,10 @@ fn build_cases() -> Vec<(String, Project)> {
         for i in 1..=3 {
             let mut t = mk("Toplevel", &format!("Toplevel_00{i}"), 100 * i, 100 * i);
             t.props.insert("title".to_string(), format!("Window {i}"));
-            t.props.insert("resizable".to_string(), if i == 2 { "false" } else { "true" }.to_string());
+            t.props.insert(
+                "resizable".to_string(),
+                if i == 2 { "false" } else { "true" }.to_string(),
+            );
             p.widgets.push(t);
         }
         cases.push(("10_spreadsheet_toplevels".to_string(), p));
@@ -226,28 +295,46 @@ fn build_cases() -> Vec<(String, Project)> {
     // 9. Forty mixed widgets.
     {
         let mut p = Project::default();
-        let types = ["Button", "Label", "Entry", "Checkbutton", "Frame", "Combobox", "Scale", "Text"];
+        let types = [
+            "Button",
+            "Label",
+            "Entry",
+            "Checkbutton",
+            "Frame",
+            "Combobox",
+            "Scale",
+            "Text",
+        ];
         for i in 0..40 {
             let type_ = types[i % 8];
             let name = format!("{}_{:03}", type_, i + 1);
-            p.widgets.push(mk(type_, &name, 10 + (i % 5) as i32 * 170, 10 + (i / 5) as i32 * 70));
+            p.widgets.push(mk(
+                type_,
+                &name,
+                10 + (i % 5) as i32 * 170,
+                10 + (i / 5) as i32 * 70,
+            ));
         }
         cases.push(("11_forty_widgets".to_string(), p));
     }
 
     // 10. Window variations: no background, huge size, tiny size.
     {
-        let mut p = Project::default();
-        p.win_width = 3840;
-        p.win_height = 2160;
+        let mut p = Project {
+            win_width: 3840,
+            win_height: 2160,
+            ..Project::default()
+        };
         p.widgets.push(mk("Label", "Label_001", 10, 10));
         cases.push(("12_window_huge".to_string(), p));
     }
     {
-        let mut p = Project::default();
-        p.win_width = 50;
-        p.win_height = 50;
-        p.background = "red".to_string();
+        let mut p = Project {
+            win_width: 50,
+            win_height: 50,
+            background: "red".to_string(),
+            ..Project::default()
+        };
         cases.push(("13_window_tiny".to_string(), p));
     }
 
@@ -278,10 +365,13 @@ fn build_cases() -> Vec<(String, Project)> {
         chart.width = 900;
         chart.height = 500;
         chart.props.insert("data-file".to_string(), csv15);
-        chart.props.insert("max-candles".to_string(), "400".to_string());
         chart
             .props
-            .insert("indicators".to_string(), "SMA(20), EMA(50), Bollinger Bands, RSI, MACD, Engulfing".to_string());
+            .insert("max-candles".to_string(), "400".to_string());
+        chart.props.insert(
+            "indicators".to_string(),
+            "SMA(20), EMA(50), Bollinger Bands, RSI, MACD, Engulfing".to_string(),
+        );
         p.widgets.push(chart);
         cases.push(("15_stockchart_indicators".to_string(), p));
     }
@@ -289,16 +379,24 @@ fn build_cases() -> Vec<(String, Project)> {
     let csv16 = extract_call_arg(&chart16, "load_csv");
     let qqq16 = extract_call_arg(&chart16, "add_compare");
     {
-        let mut p = Project::default();
-        p.win_width = 1024;
-        p.win_height = 768;
+        let mut p = Project {
+            win_width: 1024,
+            win_height: 768,
+            ..Project::default()
+        };
         let mut chart = mk("StockChart", "StockChart_001", 10, 10);
         chart.width = 1004;
         chart.height = 748;
         chart.props.insert("data-file".to_string(), csv16);
-        chart.props.insert("max-candles".to_string(), "400".to_string());
-        chart.props.insert("indicators".to_string(), "SMA(20), RSI".to_string());
-        chart.props.insert("scale-mode".to_string(), "1".to_string());
+        chart
+            .props
+            .insert("max-candles".to_string(), "400".to_string());
+        chart
+            .props
+            .insert("indicators".to_string(), "SMA(20), RSI".to_string());
+        chart
+            .props
+            .insert("scale-mode".to_string(), "1".to_string());
         chart.props.insert("compare-files".to_string(), qqq16);
         chart.props.insert(
             "drawings".to_string(),

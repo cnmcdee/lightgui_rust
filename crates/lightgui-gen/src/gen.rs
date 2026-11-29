@@ -7,8 +7,8 @@
 
 use crate::chart_template::chart_methods;
 use crate::cmake::cmake_lists_text;
-use lightgui_core::cnum::{atoi_c, atof_c, fmt_g};
 use lightgui_core::canonicalize::trim_c;
+use lightgui_core::cnum::{atof_c, atoi_c, fmt_g};
 use lightgui_core::events::{find_event, EventDef, EventKind};
 use lightgui_core::model::{Project, Widget};
 use lightgui_core::props::{find_prop, PropKind};
@@ -179,12 +179,17 @@ pub struct MenuDef {
 fn parse_menus(spec: &str) -> Vec<MenuDef> {
     let mut out = Vec::new();
     for line in spec.split('\n') {
-        let Some(colon) = line.find(':') else { continue };
+        let Some(colon) = line.find(':') else {
+            continue;
+        };
         let label = trim_c(&line[..colon]);
         if label.is_empty() {
             continue;
         }
-        let mut m = MenuDef { label: label.to_string(), items: Vec::new() };
+        let mut m = MenuDef {
+            label: label.to_string(),
+            items: Vec::new(),
+        };
         for item in line[colon + 1..].split('|') {
             let item = trim_c(item);
             if !item.is_empty() {
@@ -235,7 +240,11 @@ struct StubNames {
     release: &'static str,
 }
 
-const K_WIDGET_STUBS: StubNames = StubNames { prefix: "", press: "on_press", release: "on_release" };
+const K_WIDGET_STUBS: StubNames = StubNames {
+    prefix: "",
+    press: "on_press",
+    release: "on_release",
+};
 const K_ROOT_STUBS: StubNames = StubNames {
     prefix: "Root_001_",
     press: "on_Root_001_press",
@@ -244,13 +253,22 @@ const K_ROOT_STUBS: StubNames = StubNames {
 
 fn stub_decls(o: &mut String, n: &StubNames) {
     for h in K_PRESS {
-        o.push_str(&format!("    void {}{}(GdkEventButton* event);\n", n.prefix, h));
+        o.push_str(&format!(
+            "    void {}{}(GdkEventButton* event);\n",
+            n.prefix, h
+        ));
     }
     for h in K_DBL {
-        o.push_str(&format!("    void {}{}(GdkEventButton* event);\n", n.prefix, h));
+        o.push_str(&format!(
+            "    void {}{}(GdkEventButton* event);\n",
+            n.prefix, h
+        ));
     }
     for h in K_REL {
-        o.push_str(&format!("    void {}{}(GdkEventButton* event);\n", n.prefix, h));
+        o.push_str(&format!(
+            "    void {}{}(GdkEventButton* event);\n",
+            n.prefix, h
+        ));
     }
     o.push_str(&format!(
         "    static gboolean {}(GtkWidget*, GdkEventButton*, gpointer self);\n",
@@ -349,7 +367,9 @@ fn connected_events(w: &Widget) -> Vec<&'static EventDef> {
     let mut out = Vec::new();
     let mut seen = BTreeSet::new();
     for s in &w.signals {
-        let Some(d) = find_event(&w.widget_type, s) else { continue };
+        let Some(d) = find_event(&w.widget_type, s) else {
+            continue;
+        };
         if d.builtin {
             continue;
         }
@@ -371,7 +391,10 @@ fn event_item_ids(w: &Widget) -> Vec<String> {
     } else {
         return Vec::new();
     };
-    split_on('|', spec).iter().map(|name| menu_id_part(name)).collect()
+    split_on('|', spec)
+        .iter()
+        .map(|name| menu_id_part(name))
+        .collect()
 }
 
 fn event_connected(w: &Widget, signal: &str) -> bool {
@@ -407,7 +430,10 @@ fn event_connect_line(w: &Widget, d: &EventDef, target: &str) -> String {
 fn event_connect_lines(w: &Widget, target: &str) -> String {
     let mut o = String::new();
     for d in connected_events(w) {
-        if matches!(d.kind, EventKind::ItemClicked | EventKind::ItemActivate | EventKind::CellChanged) {
+        if matches!(
+            d.kind,
+            EventKind::ItemClicked | EventKind::ItemActivate | EventKind::CellChanged
+        ) {
             continue;
         }
         o.push_str(&event_connect_line(w, d, target));
@@ -426,7 +452,10 @@ fn event_handler_decls(o: &mut String, w: &Widget) {
         match d.kind {
             EventKind::Simple | EventKind::BufferChanged | EventKind::CellChanged => {
                 o.push_str(&format!("    void {}();\n", d.handler));
-                o.push_str(&format!("    static void {}_cb(GtkWidget*, gpointer);\n", d.handler));
+                o.push_str(&format!(
+                    "    static void {}_cb(GtkWidget*, gpointer);\n",
+                    d.handler
+                ));
             }
             EventKind::SwitchPage => {
                 o.push_str(&format!("    void {}(guint page);\n", d.handler));
@@ -590,7 +619,9 @@ fn prop_lines(w: &Widget, target: &str, skip: &BTreeSet<&str>) -> String {
         if skip.contains(name.as_str()) {
             continue;
         }
-        let Some(def) = find_prop(&w.widget_type, name) else { continue };
+        let Some(def) = find_prop(&w.widget_type, name) else {
+            continue;
+        };
         if (w.widget_type == "Scale" || w.widget_type == "TrackBar") && name == "value" {
             o.push_str(&format!(
                 "    gtk_range_set_value(GTK_RANGE({target}), {});\n",
@@ -601,17 +632,27 @@ fn prop_lines(w: &Widget, target: &str, skip: &BTreeSet<&str>) -> String {
         let v = match def.kind {
             PropKind::Str => format!("\"{}\"", esc_c(value)),
             PropKind::Bool => {
-                if value == "true" { "TRUE".to_string() } else { "FALSE".to_string() }
+                if value == "true" {
+                    "TRUE".to_string()
+                } else {
+                    "FALSE".to_string()
+                }
             }
             PropKind::Int => value.clone(),
             PropKind::Double => fmt_double(value),
             PropKind::Enum => {
                 let c = enum_const(name, atoi_c(value));
-                if c.is_empty() { value.clone() } else { c.to_string() }
+                if c.is_empty() {
+                    value.clone()
+                } else {
+                    c.to_string()
+                }
             }
             PropKind::Color => continue,
         };
-        o.push_str(&format!("    g_object_set({target}, \"{name}\", {v}, nullptr);\n"));
+        o.push_str(&format!(
+            "    g_object_set({target}, \"{name}\", {v}, nullptr);\n"
+        ));
     }
     o
 }
@@ -761,13 +802,18 @@ fn emit_listview_setup(w: &Widget, m: &str) -> String {
         rows.push(split_on(',', &row));
     }
     let mut o = String::new();
-    o.push_str(&format!("    GtkListStore* store = gtk_list_store_new({}", cols.len()));
+    o.push_str(&format!(
+        "    GtkListStore* store = gtk_list_store_new({}",
+        cols.len()
+    ));
     for _ in &cols {
         o.push_str(", G_TYPE_STRING");
     }
     o.push_str(");\n");
     for row in &rows {
-        o.push_str("    {\n        GtkTreeIter iter;\n        gtk_list_store_append(store, &iter);\n");
+        o.push_str(
+            "    {\n        GtkTreeIter iter;\n        gtk_list_store_append(store, &iter);\n",
+        );
         for (c, cell) in row.iter().enumerate().take(cols.len()) {
             o.push_str(&format!(
                 "        gtk_list_store_set(store, &iter, {c}, \"{}\", -1);\n",
@@ -836,7 +882,9 @@ fn emit_stringgrid_setup(w: &Widget, m: &str) -> String {
         cols = 1;
     }
     let mut o = String::new();
-    o.push_str(&format!("    GtkListStore* store = gtk_list_store_new({cols}"));
+    o.push_str(&format!(
+        "    GtkListStore* store = gtk_list_store_new({cols}"
+    ));
     for _ in 0..cols {
         o.push_str(", G_TYPE_STRING");
     }
@@ -897,7 +945,10 @@ fn emit_widget_header(w: &Widget) -> String {
     if w.widget_type == "Toplevel" {
         o.push_str(&format!("    {name}();\n", name = w.name));
     } else {
-        o.push_str(&format!("    explicit {name}(GtkWidget* fixed);\n", name = w.name));
+        o.push_str(&format!(
+            "    explicit {name}(GtkWidget* fixed);\n",
+            name = w.name
+        ));
     }
     o.push_str(&format!(
         "    ~{name}();\n    GtkWidget* widget() const {{ return widget_; }}\n",
@@ -955,7 +1006,11 @@ fn emit_widget_cpp(w: &Widget) -> String {
         if title.is_empty() {
             title = w.name.clone();
         }
-        let resizable = if w.prop_or("resizable", "true") == "true" { "TRUE" } else { "FALSE" };
+        let resizable = if w.prop_or("resizable", "true") == "true" {
+            "TRUE"
+        } else {
+            "FALSE"
+        };
         o.push_str(&format!(
             "{name}::{name}() {{\n    // #region {name}\n    widget_ = gtk_window_new(GTK_WINDOW_TOPLEVEL);\n    if (!widget_) {{\n        util_error_print(\"{name} creation error\");\n        return;\n    }}\n    gtk_widget_set_name(widget_, \"{name}\");\n    gtk_window_set_title(GTK_WINDOW(widget_), \"{title}\");\n    gtk_window_set_default_size(GTK_WINDOW(widget_), {width}, {height});\n    gtk_window_set_resizable(GTK_WINDOW(widget_), {resizable});\n    GtkWidget* inner_fixed = gtk_fixed_new();\n    gtk_container_add(GTK_CONTAINER(widget_), inner_fixed);\n",
             name = w.name,
@@ -975,7 +1030,10 @@ fn emit_widget_cpp(w: &Widget) -> String {
         let mut creation: String;
         match t {
             "Button" => {
-                creation = format!("    {m} = gtk_button_new_with_label(\"{}\");\n", esc_c(&label));
+                creation = format!(
+                    "    {m} = gtk_button_new_with_label(\"{}\");\n",
+                    esc_c(&label)
+                );
                 skip = ["label"].into_iter().collect();
             }
             "Label" => {
@@ -984,7 +1042,10 @@ fn emit_widget_cpp(w: &Widget) -> String {
             }
             "Entry" => creation = format!("    {m} = gtk_entry_new();\n"),
             "Checkbutton" => {
-                creation = format!("    {m} = gtk_check_button_new_with_label(\"{}\");\n", esc_c(&label));
+                creation = format!(
+                    "    {m} = gtk_check_button_new_with_label(\"{}\");\n",
+                    esc_c(&label)
+                );
                 skip = ["label"].into_iter().collect();
             }
             "Radiobutton" => {
@@ -1101,7 +1162,9 @@ fn emit_widget_cpp(w: &Widget) -> String {
                     "    GtkWidget* frame = gtk_frame_new(nullptr);\n    gtk_frame_set_shadow_type(GTK_FRAME(frame), GTK_SHADOW_IN);\n    {m} = gtk_drawing_area_new();\n    gtk_container_add(GTK_CONTAINER(frame), {m});\n"
                 );
                 place_target = "frame".to_string();
-                skip = ["shape", "fill-color", "title", "line-color"].into_iter().collect();
+                skip = ["shape", "fill-color", "title", "line-color"]
+                    .into_iter()
+                    .collect();
             }
             "ScrollBox" => {
                 creation = format!(
@@ -1382,7 +1445,10 @@ fn emit_window_header(cls: &str, widgets: &[Widget], menus: &[MenuDef]) -> Strin
     for m in menus {
         for item in &m.items {
             if item != "-" {
-                o.push_str(&format!("    GtkWidget* {}_ = nullptr;\n", menu_item_id(m, item)));
+                o.push_str(&format!(
+                    "    GtkWidget* {}_ = nullptr;\n",
+                    menu_item_id(m, item)
+                ));
             }
         }
     }
@@ -1572,7 +1638,11 @@ fn write_file(path: &Path, content: &str, r: &mut GenResult) -> bool {
 /// Writes the project into `out_dir` (created if needed).
 /// Mirrors `generate_project()` in generator.h.
 pub fn generate_project(project: &Project, widgets: &[Widget], out_dir: &Path) -> GenResult {
-    let mut r = GenResult { ok: false, error: String::new(), files: Vec::new() };
+    let mut r = GenResult {
+        ok: false,
+        error: String::new(),
+        files: Vec::new(),
+    };
     if let Err(e) = std::fs::create_dir_all(out_dir) {
         r.error = format!("cannot create {}: {e}", out_dir.display());
         return r;
@@ -1580,25 +1650,53 @@ pub fn generate_project(project: &Project, widgets: &[Widget], out_dir: &Path) -
     let cls = sanitize_class(&project.class_name);
     let menus = parse_menus(&project.menubar);
 
-    if !write_file(&out_dir.join(format!("{cls}.h")), &emit_window_header(&cls, widgets, &menus), &mut r) {
+    if !write_file(
+        &out_dir.join(format!("{cls}.h")),
+        &emit_window_header(&cls, widgets, &menus),
+        &mut r,
+    ) {
         return r;
     }
-    if !write_file(&out_dir.join(format!("{cls}.cpp")), &emit_window_cpp(&cls, project, widgets, &menus), &mut r) {
+    if !write_file(
+        &out_dir.join(format!("{cls}.cpp")),
+        &emit_window_cpp(&cls, project, widgets, &menus),
+        &mut r,
+    ) {
         return r;
     }
     for w in widgets {
-        if !write_file(&out_dir.join(format!("{}.h", w.name)), &emit_widget_header(w), &mut r) {
+        if !write_file(
+            &out_dir.join(format!("{}.h", w.name)),
+            &emit_widget_header(w),
+            &mut r,
+        ) {
             return r;
         }
-        if !write_file(&out_dir.join(format!("{}.cpp", w.name)), &emit_widget_cpp(w), &mut r) {
+        if !write_file(
+            &out_dir.join(format!("{}.cpp", w.name)),
+            &emit_widget_cpp(w),
+            &mut r,
+        ) {
             return r;
         }
     }
     let has_chart = widgets.iter().any(|w| w.widget_type == "StockChart");
-    if has_chart && !write_file(&out_dir.join("indicators.h"), include_str!("embedded/indicators.h"), &mut r) {
+    if has_chart
+        && !write_file(
+            &out_dir.join("indicators.h"),
+            include_str!("embedded/indicators.h"),
+            &mut r,
+        )
+    {
         return r;
     }
-    if has_chart && !write_file(&out_dir.join("drawings.h"), include_str!("embedded/drawings.h"), &mut r) {
+    if has_chart
+        && !write_file(
+            &out_dir.join("drawings.h"),
+            include_str!("embedded/drawings.h"),
+            &mut r,
+        )
+    {
         return r;
     }
     if !write_file(&out_dir.join("main.cpp"), &emit_main(&cls), &mut r) {
@@ -1607,7 +1705,11 @@ pub fn generate_project(project: &Project, widgets: &[Widget], out_dir: &Path) -
     if !write_file(&out_dir.join("Makefile"), &emit_makefile(&cls), &mut r) {
         return r;
     }
-    if !write_file(&out_dir.join("CMakeLists.txt"), &emit_cmake_lists(&cls, widgets), &mut r) {
+    if !write_file(
+        &out_dir.join("CMakeLists.txt"),
+        &emit_cmake_lists(&cls, widgets),
+        &mut r,
+    ) {
         return r;
     }
     r.ok = true;

@@ -52,18 +52,30 @@ pub fn save_to_string(p: &Project) -> String {
     o.push_str("  \"version\": 1,\n");
     o.push_str("  \"window\": {\n");
     o.push_str(&format!("    \"title\": \"{}\",\n", json_escape(&p.title)));
-    o.push_str(&format!("    \"class_name\": \"{}\",\n", json_escape(&p.class_name)));
+    o.push_str(&format!(
+        "    \"class_name\": \"{}\",\n",
+        json_escape(&p.class_name)
+    ));
     o.push_str(&format!("    \"width\": {},\n", p.win_width));
     o.push_str(&format!("    \"height\": {},\n", p.win_height));
-    o.push_str(&format!("    \"background\": \"{}\",\n", json_escape(&p.background)));
-    o.push_str(&format!("    \"menubar\": \"{}\"\n", json_escape(&p.menubar)));
+    o.push_str(&format!(
+        "    \"background\": \"{}\",\n",
+        json_escape(&p.background)
+    ));
+    o.push_str(&format!(
+        "    \"menubar\": \"{}\"\n",
+        json_escape(&p.menubar)
+    ));
     o.push_str("  },\n");
     o.push_str("  \"widgets\": [");
     for (i, w) in p.widgets.iter().enumerate() {
         o.push_str(if i == 0 { "\n" } else { ",\n" });
         o.push_str("    {\n");
         o.push_str(&format!("      \"name\": \"{}\",\n", json_escape(&w.name)));
-        o.push_str(&format!("      \"type\": \"{}\",\n", json_escape(&w.widget_type)));
+        o.push_str(&format!(
+            "      \"type\": \"{}\",\n",
+            json_escape(&w.widget_type)
+        ));
         o.push_str(&format!(
             "      \"x\": {}, \"y\": {}, \"width\": {}, \"height\": {},\n",
             w.x, w.y, w.width, w.height
@@ -72,7 +84,11 @@ pub fn save_to_string(p: &Project) -> String {
         let mut first = true;
         for (k, v) in &w.props {
             o.push_str(if first { "" } else { "," });
-            o.push_str(&format!("\n        \"{}\": \"{}\"", json_escape(k), json_escape(v)));
+            o.push_str(&format!(
+                "\n        \"{}\": \"{}\"",
+                json_escape(k),
+                json_escape(v)
+            ));
             first = false;
         }
         o.push_str(if w.props.is_empty() { "" } else { "\n      " });
@@ -111,8 +127,8 @@ fn jint(j: Option<&serde_json::Value>, dflt: i32) -> i32 {
 /// Parse `.fdj` text with the C++ loader's semantics. `path` is used
 /// only in error messages, mirroring the C++ strings.
 pub fn load_from_str(text: &str, path: &str) -> Result<Project, String> {
-    let root: serde_json::Value = serde_json::from_str(text)
-        .map_err(|e| format!("invalid JSON in {path}: {e}"))?;
+    let root: serde_json::Value =
+        serde_json::from_str(text).map_err(|e| format!("invalid JSON in {path}: {e}"))?;
     if jstr(root.get("format"), "") != "lightgui" {
         return Err(format!("{path} is not an lightgui project file"));
     }
@@ -186,8 +202,8 @@ pub fn save_project_file(path: &Path, project: &Project) -> Result<(), String> {
 
 /// Load a project file. Mirrors `load_project_file()`.
 pub fn load_project_file(path: &Path) -> Result<Project, String> {
-    let text = std::fs::read_to_string(path)
-        .map_err(|_| format!("cannot open {}", path.display()))?;
+    let text =
+        std::fs::read_to_string(path).map_err(|_| format!("cannot open {}", path.display()))?;
     load_from_str(&text, &path.display().to_string())
 }
 
@@ -198,7 +214,10 @@ mod tests {
     #[test]
     fn escape_matches_cpp() {
         assert_eq!(json_escape("a\"b\\c\nd"), "a\\\"b\\\\c\\nd");
-        assert_eq!(json_escape("\u{1}\u{8}\u{c}\u{1f}"), "\\u0001\\u0008\\u000c\\u001f");
+        assert_eq!(
+            json_escape("\u{1}\u{8}\u{c}\u{1f}"),
+            "\\u0001\\u0008\\u000c\\u001f"
+        );
         assert_eq!(json_escape("café — ☕"), "café — ☕");
         assert_eq!(json_escape("\t\r"), "\\t\\r");
     }
