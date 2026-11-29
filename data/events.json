@@ -1,0 +1,331 @@
+{
+  "_provenance": {
+    "source_repo": "https://github.com/cnmcdee/lightgui",
+    "source_head": "eb0b5fc91a3eaafd9a8d1cc0ddd1a94165822a9b",
+    "source_files": [
+      "src/events.h",
+      "src/model.h"
+    ],
+    "generated_by": "python3 tools/extract_events.py",
+    "regenerate": "make regen   (or: python3 tools/extract_events.py)",
+    "note": "Generated from the C++ sources \u2014 do not edit by hand."
+  },
+  "event_kinds": [
+    "Simple",
+    "SwitchPage",
+    "RowActivated",
+    "RowSelected",
+    "BufferChanged",
+    "DeleteEvent",
+    "Draw",
+    "ItemClicked",
+    "ItemActivate",
+    "CellChanged"
+  ],
+  "event_kind_count": 10,
+  "kind_notes": {
+    "Simple": "void on_x(); trampoline (GtkWidget*, gpointer)",
+    "SwitchPage": "void on_x(guint page); notebook \"switch-page\"",
+    "RowActivated": "void on_x(GtkTreePath* path); tree \"row-activated\"",
+    "RowSelected": "void on_x(); trampoline (GtkListBox*, GtkListBoxRow*, gpointer)",
+    "BufferChanged": "void on_x(); connected to the TextView's GtkTextBuffer",
+    "DeleteEvent": "bool on_x(); trampoline (GtkWidget*, GdkEvent*, gpointer)",
+    "Draw": "static gboolean on_draw(GtkWidget*, cairo_t*, gpointer)",
+    "ItemClicked": "ToolBar: one void on_<item>_clicked() per tool button",
+    "ItemActivate": "MenuBar: one void on_<item>_activate() per menu item",
+    "CellChanged": "Spreadsheet: void on_x() on every cell entry"
+  },
+  "types": {
+    "Button": [
+      {
+        "signal": "clicked",
+        "handler": "on_clicked",
+        "label": "Clicked",
+        "kind": "Simple",
+        "builtin": false
+      }
+    ],
+    "Entry": [
+      {
+        "signal": "changed",
+        "handler": "on_changed",
+        "label": "Text changed",
+        "kind": "Simple",
+        "builtin": false
+      },
+      {
+        "signal": "activate",
+        "handler": "on_activate",
+        "label": "Enter pressed (activate)",
+        "kind": "Simple",
+        "builtin": false
+      }
+    ],
+    "Checkbutton": [
+      {
+        "signal": "toggled",
+        "handler": "on_toggled",
+        "label": "Toggled",
+        "kind": "Simple",
+        "builtin": false
+      }
+    ],
+    "Radiobutton": [
+      {
+        "signal": "toggled",
+        "handler": "on_toggled",
+        "label": "Toggled",
+        "kind": "Simple",
+        "builtin": false
+      }
+    ],
+    "Combobox": [
+      {
+        "signal": "changed",
+        "handler": "on_changed",
+        "label": "Selection changed",
+        "kind": "Simple",
+        "builtin": false
+      }
+    ],
+    "Listbox": [
+      {
+        "signal": "row-selected",
+        "handler": "on_row_selected",
+        "label": "Row selected",
+        "kind": "RowSelected",
+        "builtin": false
+      }
+    ],
+    "Menubutton": [
+      {
+        "signal": "clicked",
+        "handler": "on_clicked",
+        "label": "Clicked",
+        "kind": "Simple",
+        "builtin": false
+      }
+    ],
+    "Canvas": [
+      {
+        "signal": "draw",
+        "handler": "on_draw",
+        "label": "Draw (redraw)",
+        "kind": "Draw",
+        "builtin": false
+      }
+    ],
+    "Scale": [
+      {
+        "signal": "value-changed",
+        "handler": "on_value_changed",
+        "label": "Value changed",
+        "kind": "Simple",
+        "builtin": false
+      }
+    ],
+    "Scrollbar": [
+      {
+        "signal": "value-changed",
+        "handler": "on_value_changed",
+        "label": "Value changed",
+        "kind": "Simple",
+        "builtin": false
+      }
+    ],
+    "Text": [
+      {
+        "signal": "changed",
+        "handler": "on_changed",
+        "label": "Text changed",
+        "kind": "BufferChanged",
+        "builtin": false
+      }
+    ],
+    "Toplevel": [
+      {
+        "signal": "delete-event",
+        "handler": "on_delete_event",
+        "label": "Window close (delete-event)",
+        "kind": "DeleteEvent",
+        "builtin": false
+      }
+    ],
+    "Spreadsheet": [
+      {
+        "signal": "changed",
+        "handler": "on_cell_changed",
+        "label": "Cell text changed",
+        "kind": "CellChanged",
+        "builtin": false
+      }
+    ],
+    "StockChart": [
+      {
+        "signal": "draw",
+        "handler": "on_draw",
+        "label": "Draw (redraw)",
+        "kind": "Draw",
+        "builtin": true
+      }
+    ],
+    "Memo": [
+      {
+        "signal": "changed",
+        "handler": "on_changed",
+        "label": "Text changed",
+        "kind": "BufferChanged",
+        "builtin": false
+      }
+    ],
+    "Shape": [
+      {
+        "signal": "draw",
+        "handler": "on_draw",
+        "label": "Draw (redraw)",
+        "kind": "Draw",
+        "builtin": true
+      }
+    ],
+    "Notebook": [
+      {
+        "signal": "switch-page",
+        "handler": "on_switch_page",
+        "label": "Page switched",
+        "kind": "SwitchPage",
+        "builtin": false
+      }
+    ],
+    "ToolBar": [
+      {
+        "signal": "clicked",
+        "handler": "on_clicked",
+        "label": "Tool button clicked",
+        "kind": "ItemClicked",
+        "builtin": false
+      }
+    ],
+    "MenuBar": [
+      {
+        "signal": "activate",
+        "handler": "on_activate",
+        "label": "Menu item activated",
+        "kind": "ItemActivate",
+        "builtin": false
+      }
+    ],
+    "SpinEdit": [
+      {
+        "signal": "value-changed",
+        "handler": "on_value_changed",
+        "label": "Value changed",
+        "kind": "Simple",
+        "builtin": false
+      }
+    ],
+    "TrackBar": [
+      {
+        "signal": "value-changed",
+        "handler": "on_value_changed",
+        "label": "Value changed",
+        "kind": "Simple",
+        "builtin": false
+      }
+    ],
+    "DateTimePicker": [
+      {
+        "signal": "day-selected",
+        "handler": "on_day_selected",
+        "label": "Day selected",
+        "kind": "Simple",
+        "builtin": false
+      },
+      {
+        "signal": "month-changed",
+        "handler": "on_month_changed",
+        "label": "Month changed",
+        "kind": "Simple",
+        "builtin": false
+      }
+    ],
+    "ColorBox": [
+      {
+        "signal": "color-set",
+        "handler": "on_color_set",
+        "label": "Colour chosen",
+        "kind": "Simple",
+        "builtin": false
+      }
+    ],
+    "ListView": [
+      {
+        "signal": "row-activated",
+        "handler": "on_row_activated",
+        "label": "Row activated (double-click)",
+        "kind": "RowActivated",
+        "builtin": false
+      },
+      {
+        "signal": "cursor-changed",
+        "handler": "on_cursor_changed",
+        "label": "Cursor moved",
+        "kind": "Simple",
+        "builtin": false
+      }
+    ],
+    "TreeView": [
+      {
+        "signal": "row-activated",
+        "handler": "on_row_activated",
+        "label": "Row activated (double-click)",
+        "kind": "RowActivated",
+        "builtin": false
+      },
+      {
+        "signal": "cursor-changed",
+        "handler": "on_cursor_changed",
+        "label": "Cursor moved",
+        "kind": "Simple",
+        "builtin": false
+      }
+    ],
+    "StringGrid": [
+      {
+        "signal": "row-activated",
+        "handler": "on_row_activated",
+        "label": "Row activated (double-click)",
+        "kind": "RowActivated",
+        "builtin": false
+      },
+      {
+        "signal": "cursor-changed",
+        "handler": "on_cursor_changed",
+        "label": "Cursor moved",
+        "kind": "Simple",
+        "builtin": false
+      }
+    ],
+    "Plot": [
+      {
+        "signal": "draw",
+        "handler": "on_draw",
+        "label": "Draw (redraw)",
+        "kind": "Draw",
+        "builtin": true
+      }
+    ]
+  },
+  "types_with_events": 27,
+  "types_without_events": {
+    "Label": "Display-only: no widget-specific signal (mouse handlers still apply).",
+    "Frame": "Container: no widget-specific signal \u2014 connect the signals of the widgets placed inside it.",
+    "GroupBox": "Container: no widget-specific signal \u2014 connect the signals of the widgets placed inside it.",
+    "Panel": "Container: no widget-specific signal \u2014 connect the signals of the widgets placed inside it.",
+    "Image": "Display-only: no widget-specific signal (mouse handlers still apply).",
+    "ScrollBox": "Container: no widget-specific signal \u2014 connect the signals of the widgets placed inside it.",
+    "Splitter": "GTK 3 GtkPaned exposes no position signal: no widget-specific signal.",
+    "StatusBar": "Display-only: no widget-specific signal.",
+    "ProgressBar": "Display-only: no widget-specific signal \u2014 set its fraction from another widget's handler."
+  },
+  "type_count": 36
+}

@@ -1,0 +1,3054 @@
+{
+  "_provenance": {
+    "source_repo": "https://github.com/cnmcdee/lightgui",
+    "source_head": "eb0b5fc91a3eaafd9a8d1cc0ddd1a94165822a9b",
+    "source_files": [
+      "data/registry.json",
+      "src/model.h",
+      "src/xframe_palette.h"
+    ],
+    "generated_by": "python3 tools/extract_palette.py",
+    "regenerate": "make regen   (or: python3 tools/extract_palette.py)",
+    "note": "Generated from the C++ sources \u2014 do not edit by hand."
+  },
+  "total": 583,
+  "lightgui_count": 36,
+  "xframe_count": 547,
+  "sections": [
+    {
+      "name": "Windows & Dialogs",
+      "count": 28
+    },
+    {
+      "name": "Containers & Layout",
+      "count": 34
+    },
+    {
+      "name": "Buttons",
+      "count": 24
+    },
+    {
+      "name": "Display",
+      "count": 33
+    },
+    {
+      "name": "Text & Entry",
+      "count": 28
+    },
+    {
+      "name": "Choosers",
+      "count": 10
+    },
+    {
+      "name": "Views & Lists",
+      "count": 17
+    },
+    {
+      "name": "Menus & Toolbars",
+      "count": 16
+    },
+    {
+      "name": "Misc / X",
+      "count": 4
+    },
+    {
+      "name": "Stock Market",
+      "count": 287
+    },
+    {
+      "name": "Instrumentation",
+      "count": 66
+    }
+  ],
+  "lightgui": [
+    {
+      "key": "Button",
+      "palette_id": "pal_button",
+      "default_w": 100,
+      "default_h": 30,
+      "phase1": true
+    },
+    {
+      "key": "Label",
+      "palette_id": "pal_label",
+      "default_w": 100,
+      "default_h": 24,
+      "phase1": true
+    },
+    {
+      "key": "Entry",
+      "palette_id": "pal_entry",
+      "default_w": 160,
+      "default_h": 28,
+      "phase1": true
+    },
+    {
+      "key": "Checkbutton",
+      "palette_id": "pal_checkbutton",
+      "default_w": 120,
+      "default_h": 26,
+      "phase1": true
+    },
+    {
+      "key": "Radiobutton",
+      "palette_id": "pal_radiobutton",
+      "default_w": 120,
+      "default_h": 26,
+      "phase1": true
+    },
+    {
+      "key": "Frame",
+      "palette_id": "pal_frame",
+      "default_w": 200,
+      "default_h": 120,
+      "phase1": true
+    },
+    {
+      "key": "Combobox",
+      "palette_id": "pal_combobox",
+      "default_w": 160,
+      "default_h": 28,
+      "phase1": true
+    },
+    {
+      "key": "Listbox",
+      "palette_id": "pal_listbox",
+      "default_w": 180,
+      "default_h": 110,
+      "phase1": true
+    },
+    {
+      "key": "Menubutton",
+      "palette_id": "pal_menubutton",
+      "default_w": 110,
+      "default_h": 30,
+      "phase1": true
+    },
+    {
+      "key": "Canvas",
+      "palette_id": "pal_canvas",
+      "default_w": 200,
+      "default_h": 140,
+      "phase1": true
+    },
+    {
+      "key": "Scale",
+      "palette_id": "pal_scale",
+      "default_w": 160,
+      "default_h": 28,
+      "phase1": true
+    },
+    {
+      "key": "Scrollbar",
+      "palette_id": "pal_scrollbar",
+      "default_w": 160,
+      "default_h": 18,
+      "phase1": true
+    },
+    {
+      "key": "Text",
+      "palette_id": "pal_text",
+      "default_w": 220,
+      "default_h": 120,
+      "phase1": true
+    },
+    {
+      "key": "Toplevel",
+      "palette_id": "pal_toplevel",
+      "default_w": 300,
+      "default_h": 200,
+      "phase1": true
+    },
+    {
+      "key": "Spreadsheet",
+      "palette_id": "pal_spreadsheet",
+      "default_w": 320,
+      "default_h": 180,
+      "phase1": true
+    },
+    {
+      "key": "StockChart",
+      "palette_id": "pal_stockchart",
+      "default_w": 320,
+      "default_h": 200,
+      "phase1": true
+    },
+    {
+      "key": "Memo",
+      "palette_id": "pal_memo",
+      "default_w": 220,
+      "default_h": 120,
+      "phase1": true
+    },
+    {
+      "key": "GroupBox",
+      "palette_id": "pal_groupbox",
+      "default_w": 200,
+      "default_h": 120,
+      "phase1": true
+    },
+    {
+      "key": "Panel",
+      "palette_id": "pal_panel",
+      "default_w": 200,
+      "default_h": 120,
+      "phase1": true
+    },
+    {
+      "key": "Image",
+      "palette_id": "pal_image",
+      "default_w": 160,
+      "default_h": 120,
+      "phase1": true
+    },
+    {
+      "key": "Shape",
+      "palette_id": "pal_shape",
+      "default_w": 160,
+      "default_h": 120,
+      "phase1": true
+    },
+    {
+      "key": "Notebook",
+      "palette_id": "pal_notebook",
+      "default_w": 320,
+      "default_h": 200,
+      "phase1": true
+    },
+    {
+      "key": "ScrollBox",
+      "palette_id": "pal_scrollbox",
+      "default_w": 240,
+      "default_h": 160,
+      "phase1": true
+    },
+    {
+      "key": "Splitter",
+      "palette_id": "pal_splitter",
+      "default_w": 280,
+      "default_h": 160,
+      "phase1": true
+    },
+    {
+      "key": "StatusBar",
+      "palette_id": "pal_statusbar",
+      "default_w": 320,
+      "default_h": 24,
+      "phase1": true
+    },
+    {
+      "key": "ToolBar",
+      "palette_id": "pal_toolbar",
+      "default_w": 320,
+      "default_h": 36,
+      "phase1": true
+    },
+    {
+      "key": "MenuBar",
+      "palette_id": "pal_menubar",
+      "default_w": 320,
+      "default_h": 28,
+      "phase1": true
+    },
+    {
+      "key": "SpinEdit",
+      "palette_id": "pal_spinedit",
+      "default_w": 120,
+      "default_h": 28,
+      "phase1": true
+    },
+    {
+      "key": "TrackBar",
+      "palette_id": "pal_trackbar",
+      "default_w": 160,
+      "default_h": 28,
+      "phase1": true
+    },
+    {
+      "key": "ProgressBar",
+      "palette_id": "pal_progressbar",
+      "default_w": 200,
+      "default_h": 24,
+      "phase1": true
+    },
+    {
+      "key": "DateTimePicker",
+      "palette_id": "pal_datetimepicker",
+      "default_w": 240,
+      "default_h": 200,
+      "phase1": true
+    },
+    {
+      "key": "ColorBox",
+      "palette_id": "pal_colorbox",
+      "default_w": 120,
+      "default_h": 28,
+      "phase1": true
+    },
+    {
+      "key": "ListView",
+      "palette_id": "pal_listview",
+      "default_w": 240,
+      "default_h": 140,
+      "phase1": true
+    },
+    {
+      "key": "TreeView",
+      "palette_id": "pal_treeview",
+      "default_w": 240,
+      "default_h": 140,
+      "phase1": true
+    },
+    {
+      "key": "StringGrid",
+      "palette_id": "pal_stringgrid",
+      "default_w": 280,
+      "default_h": 160,
+      "phase1": true
+    },
+    {
+      "key": "Plot",
+      "palette_id": "pal_plot",
+      "default_w": 280,
+      "default_h": 180,
+      "phase1": true
+    }
+  ],
+  "xframe": [
+    {
+      "name": "GtkAboutDialog",
+      "section": "Windows & Dialogs",
+      "registry_index": 0
+    },
+    {
+      "name": "GtkAppChooserDialog",
+      "section": "Windows & Dialogs",
+      "registry_index": 4
+    },
+    {
+      "name": "GtkApplicationWindow",
+      "section": "Windows & Dialogs",
+      "registry_index": 6
+    },
+    {
+      "name": "GtkAssistant",
+      "section": "Windows & Dialogs",
+      "registry_index": 8
+    },
+    {
+      "name": "GtkColorChooserDialog",
+      "section": "Windows & Dialogs",
+      "registry_index": 18
+    },
+    {
+      "name": "GtkDialog",
+      "section": "Windows & Dialogs",
+      "registry_index": 24
+    },
+    {
+      "name": "GtkFileChooserDialog",
+      "section": "Windows & Dialogs",
+      "registry_index": 33
+    },
+    {
+      "name": "GtkFontChooserDialog",
+      "section": "Windows & Dialogs",
+      "registry_index": 38
+    },
+    {
+      "name": "GtkMessageDialog",
+      "section": "Windows & Dialogs",
+      "registry_index": 62
+    },
+    {
+      "name": "GtkPrintUnixDialog",
+      "section": "Windows & Dialogs",
+      "registry_index": 71
+    },
+    {
+      "name": "GtkShortcutsWindow",
+      "section": "Windows & Dialogs",
+      "registry_index": 84
+    },
+    {
+      "name": "GtkWindow",
+      "section": "Windows & Dialogs",
+      "registry_index": 101
+    },
+    {
+      "name": "TCalculatorDialog",
+      "section": "Windows & Dialogs",
+      "registry_index": 463
+    },
+    {
+      "name": "TCalendarDialog",
+      "section": "Windows & Dialogs",
+      "registry_index": 465
+    },
+    {
+      "name": "TColorDialog",
+      "section": "Windows & Dialogs",
+      "registry_index": 472
+    },
+    {
+      "name": "TFindDialog",
+      "section": "Windows & Dialogs",
+      "registry_index": 487
+    },
+    {
+      "name": "TFontDialog",
+      "section": "Windows & Dialogs",
+      "registry_index": 490
+    },
+    {
+      "name": "TForm",
+      "section": "Windows & Dialogs",
+      "registry_index": 491
+    },
+    {
+      "name": "TOpenDialog",
+      "section": "Windows & Dialogs",
+      "registry_index": 505
+    },
+    {
+      "name": "TOpenPictureDialog",
+      "section": "Windows & Dialogs",
+      "registry_index": 506
+    },
+    {
+      "name": "TPageSetupDialog",
+      "section": "Windows & Dialogs",
+      "registry_index": 508
+    },
+    {
+      "name": "TPrintDialog",
+      "section": "Windows & Dialogs",
+      "registry_index": 514
+    },
+    {
+      "name": "TPrinterSetupDialog",
+      "section": "Windows & Dialogs",
+      "registry_index": 515
+    },
+    {
+      "name": "TReplaceDialog",
+      "section": "Windows & Dialogs",
+      "registry_index": 519
+    },
+    {
+      "name": "TSaveDialog",
+      "section": "Windows & Dialogs",
+      "registry_index": 520
+    },
+    {
+      "name": "TSavePictureDialog",
+      "section": "Windows & Dialogs",
+      "registry_index": 521
+    },
+    {
+      "name": "TSelectDirectoryDialog",
+      "section": "Windows & Dialogs",
+      "registry_index": 524
+    },
+    {
+      "name": "TTaskDialog",
+      "section": "Windows & Dialogs",
+      "registry_index": 535
+    },
+    {
+      "name": "GtkAspectFrame",
+      "section": "Containers & Layout",
+      "registry_index": 7
+    },
+    {
+      "name": "GtkBox",
+      "section": "Containers & Layout",
+      "registry_index": 9
+    },
+    {
+      "name": "GtkButtonBox",
+      "section": "Containers & Layout",
+      "registry_index": 11
+    },
+    {
+      "name": "GtkCenterBox",
+      "section": "Containers & Layout",
+      "registry_index": 14
+    },
+    {
+      "name": "GtkExpander",
+      "section": "Containers & Layout",
+      "registry_index": 31
+    },
+    {
+      "name": "GtkFixed",
+      "section": "Containers & Layout",
+      "registry_index": 35
+    },
+    {
+      "name": "GtkFlowBox",
+      "section": "Containers & Layout",
+      "registry_index": 36
+    },
+    {
+      "name": "GtkFrame",
+      "section": "Containers & Layout",
+      "registry_index": 40
+    },
+    {
+      "name": "GtkGrid",
+      "section": "Containers & Layout",
+      "registry_index": 42
+    },
+    {
+      "name": "GtkLayout",
+      "section": "Containers & Layout",
+      "registry_index": 51
+    },
+    {
+      "name": "GtkNotebook",
+      "section": "Containers & Layout",
+      "registry_index": 64
+    },
+    {
+      "name": "GtkOverlay",
+      "section": "Containers & Layout",
+      "registry_index": 65
+    },
+    {
+      "name": "GtkPaned",
+      "section": "Containers & Layout",
+      "registry_index": 66
+    },
+    {
+      "name": "GtkRevealer",
+      "section": "Containers & Layout",
+      "registry_index": 75
+    },
+    {
+      "name": "GtkScrolledWindow",
+      "section": "Containers & Layout",
+      "registry_index": 79
+    },
+    {
+      "name": "GtkScrollbar",
+      "section": "Containers & Layout",
+      "registry_index": 78
+    },
+    {
+      "name": "GtkSeparator",
+      "section": "Containers & Layout",
+      "registry_index": 82
+    },
+    {
+      "name": "GtkStack",
+      "section": "Containers & Layout",
+      "registry_index": 87
+    },
+    {
+      "name": "GtkStackSidebar",
+      "section": "Containers & Layout",
+      "registry_index": 88
+    },
+    {
+      "name": "GtkStackSwitcher",
+      "section": "Containers & Layout",
+      "registry_index": 89
+    },
+    {
+      "name": "GtkViewport",
+      "section": "Containers & Layout",
+      "registry_index": 99
+    },
+    {
+      "name": "TControlBar",
+      "section": "Containers & Layout",
+      "registry_index": 476
+    },
+    {
+      "name": "TCoolBar",
+      "section": "Containers & Layout",
+      "registry_index": 477
+    },
+    {
+      "name": "TFlowPanel",
+      "section": "Containers & Layout",
+      "registry_index": 489
+    },
+    {
+      "name": "TFrame",
+      "section": "Containers & Layout",
+      "registry_index": 492
+    },
+    {
+      "name": "TGroupBox",
+      "section": "Containers & Layout",
+      "registry_index": 493
+    },
+    {
+      "name": "TNotebook",
+      "section": "Containers & Layout",
+      "registry_index": 504
+    },
+    {
+      "name": "TPageControl",
+      "section": "Containers & Layout",
+      "registry_index": 507
+    },
+    {
+      "name": "TPairSplitter",
+      "section": "Containers & Layout",
+      "registry_index": 510
+    },
+    {
+      "name": "TPanel",
+      "section": "Containers & Layout",
+      "registry_index": 511
+    },
+    {
+      "name": "TScrollBar",
+      "section": "Containers & Layout",
+      "registry_index": 522
+    },
+    {
+      "name": "TScrollBox",
+      "section": "Containers & Layout",
+      "registry_index": 523
+    },
+    {
+      "name": "TSplitter",
+      "section": "Containers & Layout",
+      "registry_index": 530
+    },
+    {
+      "name": "TTabControl",
+      "section": "Containers & Layout",
+      "registry_index": 534
+    },
+    {
+      "name": "GtkButton",
+      "section": "Buttons",
+      "registry_index": 10
+    },
+    {
+      "name": "GtkCheckButton",
+      "section": "Buttons",
+      "registry_index": 15
+    },
+    {
+      "name": "GtkColorButton",
+      "section": "Buttons",
+      "registry_index": 17
+    },
+    {
+      "name": "GtkColorDialogButton",
+      "section": "Buttons",
+      "registry_index": 20
+    },
+    {
+      "name": "GtkFileChooserButton",
+      "section": "Buttons",
+      "registry_index": 32
+    },
+    {
+      "name": "GtkFontButton",
+      "section": "Buttons",
+      "registry_index": 37
+    },
+    {
+      "name": "GtkLinkButton",
+      "section": "Buttons",
+      "registry_index": 53
+    },
+    {
+      "name": "GtkLockButton",
+      "section": "Buttons",
+      "registry_index": 56
+    },
+    {
+      "name": "GtkModelButton",
+      "section": "Buttons",
+      "registry_index": 63
+    },
+    {
+      "name": "GtkRadioButton",
+      "section": "Buttons",
+      "registry_index": 73
+    },
+    {
+      "name": "GtkSwitch",
+      "section": "Buttons",
+      "registry_index": 91
+    },
+    {
+      "name": "GtkToggleButton",
+      "section": "Buttons",
+      "registry_index": 93
+    },
+    {
+      "name": "GtkToggleToolButton",
+      "section": "Buttons",
+      "registry_index": 94
+    },
+    {
+      "name": "GtkToolButton",
+      "section": "Buttons",
+      "registry_index": 95
+    },
+    {
+      "name": "GtkVolumeButton",
+      "section": "Buttons",
+      "registry_index": 100
+    },
+    {
+      "name": "TBitBtn",
+      "section": "Buttons",
+      "registry_index": 459
+    },
+    {
+      "name": "TButton",
+      "section": "Buttons",
+      "registry_index": 460
+    },
+    {
+      "name": "TButtonPanel",
+      "section": "Buttons",
+      "registry_index": 461
+    },
+    {
+      "name": "TCheckBox",
+      "section": "Buttons",
+      "registry_index": 466
+    },
+    {
+      "name": "TCheckComboBox",
+      "section": "Buttons",
+      "registry_index": 467
+    },
+    {
+      "name": "TRadioButton",
+      "section": "Buttons",
+      "registry_index": 517
+    },
+    {
+      "name": "TSpeedButton",
+      "section": "Buttons",
+      "registry_index": 528
+    },
+    {
+      "name": "TToggleBox",
+      "section": "Buttons",
+      "registry_index": 538
+    },
+    {
+      "name": "TUpDown",
+      "section": "Buttons",
+      "registry_index": 543
+    },
+    {
+      "name": "GtkAccelLabel",
+      "section": "Display",
+      "registry_index": 1
+    },
+    {
+      "name": "GtkCalendar",
+      "section": "Display",
+      "registry_index": 12
+    },
+    {
+      "name": "GtkCellView",
+      "section": "Display",
+      "registry_index": 13
+    },
+    {
+      "name": "GtkDrawingArea",
+      "section": "Display",
+      "registry_index": 25
+    },
+    {
+      "name": "GtkGLArea",
+      "section": "Display",
+      "registry_index": 41
+    },
+    {
+      "name": "GtkImage",
+      "section": "Display",
+      "registry_index": 46
+    },
+    {
+      "name": "GtkInfoBar",
+      "section": "Display",
+      "registry_index": 47
+    },
+    {
+      "name": "GtkInscription",
+      "section": "Display",
+      "registry_index": 48
+    },
+    {
+      "name": "GtkInvisible",
+      "section": "Display",
+      "registry_index": 49
+    },
+    {
+      "name": "GtkLabel",
+      "section": "Display",
+      "registry_index": 50
+    },
+    {
+      "name": "GtkLevelBar",
+      "section": "Display",
+      "registry_index": 52
+    },
+    {
+      "name": "GtkMediaControls",
+      "section": "Display",
+      "registry_index": 57
+    },
+    {
+      "name": "GtkPicture",
+      "section": "Display",
+      "registry_index": 68
+    },
+    {
+      "name": "GtkProgressBar",
+      "section": "Display",
+      "registry_index": 72
+    },
+    {
+      "name": "GtkSpinner",
+      "section": "Display",
+      "registry_index": 86
+    },
+    {
+      "name": "GtkStatusbar",
+      "section": "Display",
+      "registry_index": 90
+    },
+    {
+      "name": "GtkVideo",
+      "section": "Display",
+      "registry_index": 98
+    },
+    {
+      "name": "TArrow",
+      "section": "Display",
+      "registry_index": 457
+    },
+    {
+      "name": "TBevel",
+      "section": "Display",
+      "registry_index": 458
+    },
+    {
+      "name": "TCalendar",
+      "section": "Display",
+      "registry_index": 464
+    },
+    {
+      "name": "TDateTimePicker",
+      "section": "Display",
+      "registry_index": 479
+    },
+    {
+      "name": "TImage",
+      "section": "Display",
+      "registry_index": 495
+    },
+    {
+      "name": "TImageList",
+      "section": "Display",
+      "registry_index": 496
+    },
+    {
+      "name": "TLabel",
+      "section": "Display",
+      "registry_index": 497
+    },
+    {
+      "name": "TPaintBox",
+      "section": "Display",
+      "registry_index": 509
+    },
+    {
+      "name": "TProgressBar",
+      "section": "Display",
+      "registry_index": 516
+    },
+    {
+      "name": "TShape",
+      "section": "Display",
+      "registry_index": 525
+    },
+    {
+      "name": "TStaticText",
+      "section": "Display",
+      "registry_index": 531
+    },
+    {
+      "name": "TStatusBar",
+      "section": "Display",
+      "registry_index": 532
+    },
+    {
+      "name": "TTimeEdit",
+      "section": "Display",
+      "registry_index": 536
+    },
+    {
+      "name": "TTimer",
+      "section": "Display",
+      "registry_index": 537
+    },
+    {
+      "name": "TTrayIcon",
+      "section": "Display",
+      "registry_index": 541
+    },
+    {
+      "name": "TTrackBar",
+      "section": "Display",
+      "registry_index": 540
+    },
+    {
+      "name": "GtkComboBox",
+      "section": "Text & Entry",
+      "registry_index": 22
+    },
+    {
+      "name": "GtkComboBoxText",
+      "section": "Text & Entry",
+      "registry_index": 23
+    },
+    {
+      "name": "GtkDropDown",
+      "section": "Text & Entry",
+      "registry_index": 26
+    },
+    {
+      "name": "GtkEditableLabel",
+      "section": "Text & Entry",
+      "registry_index": 27
+    },
+    {
+      "name": "GtkEntry",
+      "section": "Text & Entry",
+      "registry_index": 28
+    },
+    {
+      "name": "GtkEntryCompletion",
+      "section": "Text & Entry",
+      "registry_index": 29
+    },
+    {
+      "name": "GtkPasswordEntry",
+      "section": "Text & Entry",
+      "registry_index": 67
+    },
+    {
+      "name": "GtkScale",
+      "section": "Text & Entry",
+      "registry_index": 76
+    },
+    {
+      "name": "GtkScaleButton",
+      "section": "Text & Entry",
+      "registry_index": 77
+    },
+    {
+      "name": "GtkSearchBar",
+      "section": "Text & Entry",
+      "registry_index": 80
+    },
+    {
+      "name": "GtkSearchEntry",
+      "section": "Text & Entry",
+      "registry_index": 81
+    },
+    {
+      "name": "GtkSpinButton",
+      "section": "Text & Entry",
+      "registry_index": 85
+    },
+    {
+      "name": "GtkTextView",
+      "section": "Text & Entry",
+      "registry_index": 92
+    },
+    {
+      "name": "TCalcEdit",
+      "section": "Text & Entry",
+      "registry_index": 462
+    },
+    {
+      "name": "TComboBox",
+      "section": "Text & Entry",
+      "registry_index": 474
+    },
+    {
+      "name": "TComboBoxEx",
+      "section": "Text & Entry",
+      "registry_index": 475
+    },
+    {
+      "name": "TDateEdit",
+      "section": "Text & Entry",
+      "registry_index": 478
+    },
+    {
+      "name": "TDirectoryEdit",
+      "section": "Text & Entry",
+      "registry_index": 480
+    },
+    {
+      "name": "TEdit",
+      "section": "Text & Entry",
+      "registry_index": 482
+    },
+    {
+      "name": "TEditButton",
+      "section": "Text & Entry",
+      "registry_index": 483
+    },
+    {
+      "name": "TFileNameEdit",
+      "section": "Text & Entry",
+      "registry_index": 485
+    },
+    {
+      "name": "TFilterComboBox",
+      "section": "Text & Entry",
+      "registry_index": 486
+    },
+    {
+      "name": "TFloatSpinEdit",
+      "section": "Text & Entry",
+      "registry_index": 488
+    },
+    {
+      "name": "TLabeledEdit",
+      "section": "Text & Entry",
+      "registry_index": 498
+    },
+    {
+      "name": "TMaskEdit",
+      "section": "Text & Entry",
+      "registry_index": 502
+    },
+    {
+      "name": "TMemo",
+      "section": "Text & Entry",
+      "registry_index": 503
+    },
+    {
+      "name": "TSpinEdit",
+      "section": "Text & Entry",
+      "registry_index": 529
+    },
+    {
+      "name": "TValueListEditor",
+      "section": "Text & Entry",
+      "registry_index": 544
+    },
+    {
+      "name": "GtkAppChooserButton",
+      "section": "Choosers",
+      "registry_index": 3
+    },
+    {
+      "name": "GtkAppChooserWidget",
+      "section": "Choosers",
+      "registry_index": 5
+    },
+    {
+      "name": "GtkColorChooserWidget",
+      "section": "Choosers",
+      "registry_index": 19
+    },
+    {
+      "name": "GtkFileChooserWidget",
+      "section": "Choosers",
+      "registry_index": 34
+    },
+    {
+      "name": "GtkFontChooserWidget",
+      "section": "Choosers",
+      "registry_index": 39
+    },
+    {
+      "name": "GtkPlacesSidebar",
+      "section": "Choosers",
+      "registry_index": 69
+    },
+    {
+      "name": "TColorBox",
+      "section": "Choosers",
+      "registry_index": 470
+    },
+    {
+      "name": "TColorButton",
+      "section": "Choosers",
+      "registry_index": 471
+    },
+    {
+      "name": "TColorListBox",
+      "section": "Choosers",
+      "registry_index": 473
+    },
+    {
+      "name": "TFileListBox",
+      "section": "Choosers",
+      "registry_index": 484
+    },
+    {
+      "name": "GtkColumnView",
+      "section": "Views & Lists",
+      "registry_index": 21
+    },
+    {
+      "name": "GtkGridView",
+      "section": "Views & Lists",
+      "registry_index": 43
+    },
+    {
+      "name": "GtkIconView",
+      "section": "Views & Lists",
+      "registry_index": 45
+    },
+    {
+      "name": "GtkListBox",
+      "section": "Views & Lists",
+      "registry_index": 54
+    },
+    {
+      "name": "GtkListView",
+      "section": "Views & Lists",
+      "registry_index": 55
+    },
+    {
+      "name": "GtkTreeView",
+      "section": "Views & Lists",
+      "registry_index": 97
+    },
+    {
+      "name": "TCheckGroup",
+      "section": "Views & Lists",
+      "registry_index": 468
+    },
+    {
+      "name": "TCheckListBox",
+      "section": "Views & Lists",
+      "registry_index": 469
+    },
+    {
+      "name": "TDrawGrid",
+      "section": "Views & Lists",
+      "registry_index": 481
+    },
+    {
+      "name": "THeaderControl",
+      "section": "Views & Lists",
+      "registry_index": 494
+    },
+    {
+      "name": "TListBox",
+      "section": "Views & Lists",
+      "registry_index": 499
+    },
+    {
+      "name": "TListView",
+      "section": "Views & Lists",
+      "registry_index": 500
+    },
+    {
+      "name": "TRadioGroup",
+      "section": "Views & Lists",
+      "registry_index": 518
+    },
+    {
+      "name": "TShellListView",
+      "section": "Views & Lists",
+      "registry_index": 526
+    },
+    {
+      "name": "TShellTreeView",
+      "section": "Views & Lists",
+      "registry_index": 527
+    },
+    {
+      "name": "TStringGrid",
+      "section": "Views & Lists",
+      "registry_index": 533
+    },
+    {
+      "name": "TTreeView",
+      "section": "Views & Lists",
+      "registry_index": 542
+    },
+    {
+      "name": "GtkActionBar",
+      "section": "Menus & Toolbars",
+      "registry_index": 2
+    },
+    {
+      "name": "GtkCheckMenuItem",
+      "section": "Menus & Toolbars",
+      "registry_index": 16
+    },
+    {
+      "name": "GtkHeaderBar",
+      "section": "Menus & Toolbars",
+      "registry_index": 44
+    },
+    {
+      "name": "GtkMenu",
+      "section": "Menus & Toolbars",
+      "registry_index": 58
+    },
+    {
+      "name": "GtkMenuBar",
+      "section": "Menus & Toolbars",
+      "registry_index": 59
+    },
+    {
+      "name": "GtkMenuButton",
+      "section": "Menus & Toolbars",
+      "registry_index": 60
+    },
+    {
+      "name": "GtkMenuItem",
+      "section": "Menus & Toolbars",
+      "registry_index": 61
+    },
+    {
+      "name": "GtkPopover",
+      "section": "Menus & Toolbars",
+      "registry_index": 70
+    },
+    {
+      "name": "GtkRadioMenuItem",
+      "section": "Menus & Toolbars",
+      "registry_index": 74
+    },
+    {
+      "name": "GtkSeparatorMenuItem",
+      "section": "Menus & Toolbars",
+      "registry_index": 83
+    },
+    {
+      "name": "GtkToolbar",
+      "section": "Menus & Toolbars",
+      "registry_index": 96
+    },
+    {
+      "name": "TActionList",
+      "section": "Menus & Toolbars",
+      "registry_index": 455
+    },
+    {
+      "name": "TMainMenu",
+      "section": "Menus & Toolbars",
+      "registry_index": 501
+    },
+    {
+      "name": "TPopupMenu",
+      "section": "Menus & Toolbars",
+      "registry_index": 512
+    },
+    {
+      "name": "TPopupNotifier",
+      "section": "Menus & Toolbars",
+      "registry_index": 513
+    },
+    {
+      "name": "TToolBar",
+      "section": "Menus & Toolbars",
+      "registry_index": 539
+    },
+    {
+      "name": "GtkEventBox",
+      "section": "Misc / X",
+      "registry_index": 30
+    },
+    {
+      "name": "TApplicationProperties",
+      "section": "Misc / X",
+      "registry_index": 456
+    },
+    {
+      "name": "XGraph",
+      "section": "Misc / X",
+      "registry_index": 545
+    },
+    {
+      "name": "XSpreadsheet",
+      "section": "Misc / X",
+      "registry_index": 546
+    },
+    {
+      "name": "IndADX",
+      "section": "Stock Market",
+      "registry_index": 102
+    },
+    {
+      "name": "IndADXR",
+      "section": "Stock Market",
+      "registry_index": 103
+    },
+    {
+      "name": "IndALMA",
+      "section": "Stock Market",
+      "registry_index": 104
+    },
+    {
+      "name": "IndAPO",
+      "section": "Stock Market",
+      "registry_index": 105
+    },
+    {
+      "name": "IndATR",
+      "section": "Stock Market",
+      "registry_index": 106
+    },
+    {
+      "name": "IndAcceleratorOscillator",
+      "section": "Stock Market",
+      "registry_index": 107
+    },
+    {
+      "name": "IndAccumulationDistributionLine",
+      "section": "Stock Market",
+      "registry_index": 108
+    },
+    {
+      "name": "IndAccumulativeSwingIndex",
+      "section": "Stock Market",
+      "registry_index": 109
+    },
+    {
+      "name": "IndAdaptiveCyberCycle",
+      "section": "Stock Market",
+      "registry_index": 110
+    },
+    {
+      "name": "IndAdaptiveRSI",
+      "section": "Stock Market",
+      "registry_index": 111
+    },
+    {
+      "name": "IndAlligatorJaw",
+      "section": "Stock Market",
+      "registry_index": 112
+    },
+    {
+      "name": "IndAlligatorLips",
+      "section": "Stock Market",
+      "registry_index": 113
+    },
+    {
+      "name": "IndAlligatorTeeth",
+      "section": "Stock Market",
+      "registry_index": 114
+    },
+    {
+      "name": "IndAnchoredVWAP",
+      "section": "Stock Market",
+      "registry_index": 115
+    },
+    {
+      "name": "IndAroonDown",
+      "section": "Stock Market",
+      "registry_index": 116
+    },
+    {
+      "name": "IndAroonOscillator",
+      "section": "Stock Market",
+      "registry_index": 117
+    },
+    {
+      "name": "IndAroonUp",
+      "section": "Stock Market",
+      "registry_index": 118
+    },
+    {
+      "name": "IndAutocorrelation",
+      "section": "Stock Market",
+      "registry_index": 119
+    },
+    {
+      "name": "IndAwesomeOscillator",
+      "section": "Stock Market",
+      "registry_index": 120
+    },
+    {
+      "name": "IndBalanceOfPower",
+      "section": "Stock Market",
+      "registry_index": 121
+    },
+    {
+      "name": "IndBearPower",
+      "section": "Stock Market",
+      "registry_index": 122
+    },
+    {
+      "name": "IndBollingerBands",
+      "section": "Stock Market",
+      "registry_index": 123
+    },
+    {
+      "name": "IndBollingerBandwidth",
+      "section": "Stock Market",
+      "registry_index": 124
+    },
+    {
+      "name": "IndBollingerPercentB",
+      "section": "Stock Market",
+      "registry_index": 125
+    },
+    {
+      "name": "IndBullPower",
+      "section": "Stock Market",
+      "registry_index": 126
+    },
+    {
+      "name": "IndCCI",
+      "section": "Stock Market",
+      "registry_index": 127
+    },
+    {
+      "name": "IndCamarillaPivotPoints",
+      "section": "Stock Market",
+      "registry_index": 128
+    },
+    {
+      "name": "IndCenterOfGravity",
+      "section": "Stock Market",
+      "registry_index": 129
+    },
+    {
+      "name": "IndChaikinMoneyFlow",
+      "section": "Stock Market",
+      "registry_index": 130
+    },
+    {
+      "name": "IndChaikinOscillator",
+      "section": "Stock Market",
+      "registry_index": 131
+    },
+    {
+      "name": "IndChaikinVolatility",
+      "section": "Stock Market",
+      "registry_index": 132
+    },
+    {
+      "name": "IndChandeForecastOscillator",
+      "section": "Stock Market",
+      "registry_index": 133
+    },
+    {
+      "name": "IndChandeKrollStop",
+      "section": "Stock Market",
+      "registry_index": 134
+    },
+    {
+      "name": "IndChandeMomentumOscillator",
+      "section": "Stock Market",
+      "registry_index": 135
+    },
+    {
+      "name": "IndChandelierExit",
+      "section": "Stock Market",
+      "registry_index": 136
+    },
+    {
+      "name": "IndChandelierExitLong",
+      "section": "Stock Market",
+      "registry_index": 137
+    },
+    {
+      "name": "IndChandelierExitShort",
+      "section": "Stock Market",
+      "registry_index": 138
+    },
+    {
+      "name": "IndChikouSpan",
+      "section": "Stock Market",
+      "registry_index": 139
+    },
+    {
+      "name": "IndChoppinessIndex",
+      "section": "Stock Market",
+      "registry_index": 140
+    },
+    {
+      "name": "IndCloseVolatility",
+      "section": "Stock Market",
+      "registry_index": 141
+    },
+    {
+      "name": "IndConnorsRSI",
+      "section": "Stock Market",
+      "registry_index": 142
+    },
+    {
+      "name": "IndCoppockCurve",
+      "section": "Stock Market",
+      "registry_index": 143
+    },
+    {
+      "name": "IndCorrelation",
+      "section": "Stock Market",
+      "registry_index": 144
+    },
+    {
+      "name": "IndCorrelationCoefficient",
+      "section": "Stock Market",
+      "registry_index": 145
+    },
+    {
+      "name": "IndCovariance",
+      "section": "Stock Market",
+      "registry_index": 146
+    },
+    {
+      "name": "IndCumulativeVolumeDelta",
+      "section": "Stock Market",
+      "registry_index": 147
+    },
+    {
+      "name": "IndCutlerRSI",
+      "section": "Stock Market",
+      "registry_index": 148
+    },
+    {
+      "name": "IndCyberCycle",
+      "section": "Stock Market",
+      "registry_index": 149
+    },
+    {
+      "name": "IndDEMA",
+      "section": "Stock Market",
+      "registry_index": 150
+    },
+    {
+      "name": "IndDPO",
+      "section": "Stock Market",
+      "registry_index": 151
+    },
+    {
+      "name": "IndDSS",
+      "section": "Stock Market",
+      "registry_index": 152
+    },
+    {
+      "name": "IndDX",
+      "section": "Stock Market",
+      "registry_index": 153
+    },
+    {
+      "name": "IndDeMarker",
+      "section": "Stock Market",
+      "registry_index": 154
+    },
+    {
+      "name": "IndDecycler",
+      "section": "Stock Market",
+      "registry_index": 155
+    },
+    {
+      "name": "IndDemandIndex",
+      "section": "Stock Market",
+      "registry_index": 156
+    },
+    {
+      "name": "IndDetrendedPriceOscillator",
+      "section": "Stock Market",
+      "registry_index": 157
+    },
+    {
+      "name": "IndDisparityIndex",
+      "section": "Stock Market",
+      "registry_index": 158
+    },
+    {
+      "name": "IndDominantCycle",
+      "section": "Stock Market",
+      "registry_index": 159
+    },
+    {
+      "name": "IndDominantCyclePeriod",
+      "section": "Stock Market",
+      "registry_index": 160
+    },
+    {
+      "name": "IndDonchianChannels",
+      "section": "Stock Market",
+      "registry_index": 161
+    },
+    {
+      "name": "IndDonchianLower",
+      "section": "Stock Market",
+      "registry_index": 162
+    },
+    {
+      "name": "IndDonchianMiddle",
+      "section": "Stock Market",
+      "registry_index": 163
+    },
+    {
+      "name": "IndDonchianUpper",
+      "section": "Stock Market",
+      "registry_index": 164
+    },
+    {
+      "name": "IndDoubleStochastic",
+      "section": "Stock Market",
+      "registry_index": 165
+    },
+    {
+      "name": "IndDynamicMomentumIndex",
+      "section": "Stock Market",
+      "registry_index": 166
+    },
+    {
+      "name": "IndEMA",
+      "section": "Stock Market",
+      "registry_index": 167
+    },
+    {
+      "name": "IndEaseOfMovement",
+      "section": "Stock Market",
+      "registry_index": 168
+    },
+    {
+      "name": "IndEfficiencyRatio",
+      "section": "Stock Market",
+      "registry_index": 169
+    },
+    {
+      "name": "IndEhlersDecycler",
+      "section": "Stock Market",
+      "registry_index": 170
+    },
+    {
+      "name": "IndEhlersSmoothedRSI",
+      "section": "Stock Market",
+      "registry_index": 171
+    },
+    {
+      "name": "IndEhlersSuperSmoother",
+      "section": "Stock Market",
+      "registry_index": 172
+    },
+    {
+      "name": "IndEhlersTrendline",
+      "section": "Stock Market",
+      "registry_index": 173
+    },
+    {
+      "name": "IndElderForceIndex",
+      "section": "Stock Market",
+      "registry_index": 174
+    },
+    {
+      "name": "IndElderImpulse",
+      "section": "Stock Market",
+      "registry_index": 175
+    },
+    {
+      "name": "IndElderRayBear",
+      "section": "Stock Market",
+      "registry_index": 176
+    },
+    {
+      "name": "IndElderRayBull",
+      "section": "Stock Market",
+      "registry_index": 177
+    },
+    {
+      "name": "IndElderSafeZone",
+      "section": "Stock Market",
+      "registry_index": 178
+    },
+    {
+      "name": "IndErgodicOscillator",
+      "section": "Stock Market",
+      "registry_index": 179
+    },
+    {
+      "name": "IndEvenBetterSineWave",
+      "section": "Stock Market",
+      "registry_index": 180
+    },
+    {
+      "name": "IndFAMA",
+      "section": "Stock Market",
+      "registry_index": 181
+    },
+    {
+      "name": "IndFRAMA",
+      "section": "Stock Market",
+      "registry_index": 182
+    },
+    {
+      "name": "IndFibonacciPivotPoints",
+      "section": "Stock Market",
+      "registry_index": 183
+    },
+    {
+      "name": "IndFisherTransform",
+      "section": "Stock Market",
+      "registry_index": 184
+    },
+    {
+      "name": "IndFractalDimension",
+      "section": "Stock Market",
+      "registry_index": 185
+    },
+    {
+      "name": "IndFractalDimensionIndex",
+      "section": "Stock Market",
+      "registry_index": 186
+    },
+    {
+      "name": "IndFractalDown",
+      "section": "Stock Market",
+      "registry_index": 187
+    },
+    {
+      "name": "IndFractalUp",
+      "section": "Stock Market",
+      "registry_index": 188
+    },
+    {
+      "name": "IndGannHiLoActivator",
+      "section": "Stock Market",
+      "registry_index": 189
+    },
+    {
+      "name": "IndGannSwingOscillator",
+      "section": "Stock Market",
+      "registry_index": 190
+    },
+    {
+      "name": "IndGarmanKlassVolatility",
+      "section": "Stock Market",
+      "registry_index": 191
+    },
+    {
+      "name": "IndGatorOscillator",
+      "section": "Stock Market",
+      "registry_index": 192
+    },
+    {
+      "name": "IndGaussianMA",
+      "section": "Stock Market",
+      "registry_index": 193
+    },
+    {
+      "name": "IndGopalakrishnanRangeIndex",
+      "section": "Stock Market",
+      "registry_index": 194
+    },
+    {
+      "name": "IndGuppyMMA",
+      "section": "Stock Market",
+      "registry_index": 195
+    },
+    {
+      "name": "IndHMA",
+      "section": "Stock Market",
+      "registry_index": 196
+    },
+    {
+      "name": "IndHalfTrend",
+      "section": "Stock Market",
+      "registry_index": 197
+    },
+    {
+      "name": "IndHighLowRange",
+      "section": "Stock Market",
+      "registry_index": 198
+    },
+    {
+      "name": "IndHistoricalVolatility",
+      "section": "Stock Market",
+      "registry_index": 199
+    },
+    {
+      "name": "IndHurstExponent",
+      "section": "Stock Market",
+      "registry_index": 200
+    },
+    {
+      "name": "IndInertia",
+      "section": "Stock Market",
+      "registry_index": 201
+    },
+    {
+      "name": "IndIntradayIntensityIndex",
+      "section": "Stock Market",
+      "registry_index": 202
+    },
+    {
+      "name": "IndIntradayMomentumIndex",
+      "section": "Stock Market",
+      "registry_index": 203
+    },
+    {
+      "name": "IndInverseFisherTransform",
+      "section": "Stock Market",
+      "registry_index": 204
+    },
+    {
+      "name": "IndJurikMovingAverage",
+      "section": "Stock Market",
+      "registry_index": 205
+    },
+    {
+      "name": "IndJurikVelocity",
+      "section": "Stock Market",
+      "registry_index": 206
+    },
+    {
+      "name": "IndKAMA",
+      "section": "Stock Market",
+      "registry_index": 207
+    },
+    {
+      "name": "IndKDJ",
+      "section": "Stock Market",
+      "registry_index": 208
+    },
+    {
+      "name": "IndKST",
+      "section": "Stock Market",
+      "registry_index": 209
+    },
+    {
+      "name": "IndKairi",
+      "section": "Stock Market",
+      "registry_index": 210
+    },
+    {
+      "name": "IndKeltnerBandwidth",
+      "section": "Stock Market",
+      "registry_index": 211
+    },
+    {
+      "name": "IndKeltnerChannels",
+      "section": "Stock Market",
+      "registry_index": 212
+    },
+    {
+      "name": "IndKijunSen",
+      "section": "Stock Market",
+      "registry_index": 213
+    },
+    {
+      "name": "IndKlingerVolumeOscillator",
+      "section": "Stock Market",
+      "registry_index": 214
+    },
+    {
+      "name": "IndKurtosis",
+      "section": "Stock Market",
+      "registry_index": 215
+    },
+    {
+      "name": "IndLSMA",
+      "section": "Stock Market",
+      "registry_index": 216
+    },
+    {
+      "name": "IndLaguerreFilter",
+      "section": "Stock Market",
+      "registry_index": 217
+    },
+    {
+      "name": "IndLaguerreRSI",
+      "section": "Stock Market",
+      "registry_index": 218
+    },
+    {
+      "name": "IndLinReg",
+      "section": "Stock Market",
+      "registry_index": 219
+    },
+    {
+      "name": "IndLinRegAngle",
+      "section": "Stock Market",
+      "registry_index": 220
+    },
+    {
+      "name": "IndLinRegIntercept",
+      "section": "Stock Market",
+      "registry_index": 221
+    },
+    {
+      "name": "IndLinRegSlope",
+      "section": "Stock Market",
+      "registry_index": 222
+    },
+    {
+      "name": "IndLinearRegressionForecast",
+      "section": "Stock Market",
+      "registry_index": 223
+    },
+    {
+      "name": "IndLinearRegressionIntercept",
+      "section": "Stock Market",
+      "registry_index": 224
+    },
+    {
+      "name": "IndLinearRegressionOscillator",
+      "section": "Stock Market",
+      "registry_index": 225
+    },
+    {
+      "name": "IndLinearRegressionSlope",
+      "section": "Stock Market",
+      "registry_index": 226
+    },
+    {
+      "name": "IndMACD",
+      "section": "Stock Market",
+      "registry_index": 227
+    },
+    {
+      "name": "IndMACDHistogram",
+      "section": "Stock Market",
+      "registry_index": 228
+    },
+    {
+      "name": "IndMACDofRSI",
+      "section": "Stock Market",
+      "registry_index": 229
+    },
+    {
+      "name": "IndMAEnvelopeLower",
+      "section": "Stock Market",
+      "registry_index": 230
+    },
+    {
+      "name": "IndMAEnvelopeUpper",
+      "section": "Stock Market",
+      "registry_index": 231
+    },
+    {
+      "name": "IndMAMA",
+      "section": "Stock Market",
+      "registry_index": 232
+    },
+    {
+      "name": "IndMassIndex",
+      "section": "Stock Market",
+      "registry_index": 233
+    },
+    {
+      "name": "IndMcGinley",
+      "section": "Stock Market",
+      "registry_index": 234
+    },
+    {
+      "name": "IndMedianMA",
+      "section": "Stock Market",
+      "registry_index": 235
+    },
+    {
+      "name": "IndMedianPrice",
+      "section": "Stock Market",
+      "registry_index": 236
+    },
+    {
+      "name": "IndMinusDI",
+      "section": "Stock Market",
+      "registry_index": 237
+    },
+    {
+      "name": "IndMomentum",
+      "section": "Stock Market",
+      "registry_index": 238
+    },
+    {
+      "name": "IndMoneyFlowIndex",
+      "section": "Stock Market",
+      "registry_index": 239
+    },
+    {
+      "name": "IndMoneyFlowVolume",
+      "section": "Stock Market",
+      "registry_index": 240
+    },
+    {
+      "name": "IndMovingAverageRibbon",
+      "section": "Stock Market",
+      "registry_index": 241
+    },
+    {
+      "name": "IndNATR",
+      "section": "Stock Market",
+      "registry_index": 242
+    },
+    {
+      "name": "IndNegativeVolumeIndex",
+      "section": "Stock Market",
+      "registry_index": 243
+    },
+    {
+      "name": "IndNormalizedROC",
+      "section": "Stock Market",
+      "registry_index": 244
+    },
+    {
+      "name": "IndOBV",
+      "section": "Stock Market",
+      "registry_index": 245
+    },
+    {
+      "name": "IndPPO",
+      "section": "Stock Market",
+      "registry_index": 246
+    },
+    {
+      "name": "IndPSAR",
+      "section": "Stock Market",
+      "registry_index": 247
+    },
+    {
+      "name": "IndParkinsonVolatility",
+      "section": "Stock Market",
+      "registry_index": 248
+    },
+    {
+      "name": "IndPercentRank",
+      "section": "Stock Market",
+      "registry_index": 249
+    },
+    {
+      "name": "IndPercentageVolumeOscillator",
+      "section": "Stock Market",
+      "registry_index": 250
+    },
+    {
+      "name": "IndPercentileRank",
+      "section": "Stock Market",
+      "registry_index": 251
+    },
+    {
+      "name": "IndPivotPoint",
+      "section": "Stock Market",
+      "registry_index": 252
+    },
+    {
+      "name": "IndPlusDI",
+      "section": "Stock Market",
+      "registry_index": 253
+    },
+    {
+      "name": "IndPositiveVolumeIndex",
+      "section": "Stock Market",
+      "registry_index": 254
+    },
+    {
+      "name": "IndPrettyGoodOscillator",
+      "section": "Stock Market",
+      "registry_index": 255
+    },
+    {
+      "name": "IndPriceMomentumOscillator",
+      "section": "Stock Market",
+      "registry_index": 256
+    },
+    {
+      "name": "IndQStick",
+      "section": "Stock Market",
+      "registry_index": 257
+    },
+    {
+      "name": "IndRMA",
+      "section": "Stock Market",
+      "registry_index": 258
+    },
+    {
+      "name": "IndROC",
+      "section": "Stock Market",
+      "registry_index": 259
+    },
+    {
+      "name": "IndROCR",
+      "section": "Stock Market",
+      "registry_index": 260
+    },
+    {
+      "name": "IndRSI",
+      "section": "Stock Market",
+      "registry_index": 261
+    },
+    {
+      "name": "IndRSX",
+      "section": "Stock Market",
+      "registry_index": 262
+    },
+    {
+      "name": "IndRSquared",
+      "section": "Stock Market",
+      "registry_index": 263
+    },
+    {
+      "name": "IndRWIHigh",
+      "section": "Stock Market",
+      "registry_index": 264
+    },
+    {
+      "name": "IndRWILow",
+      "section": "Stock Market",
+      "registry_index": 265
+    },
+    {
+      "name": "IndRainbowOscillator",
+      "section": "Stock Market",
+      "registry_index": 266
+    },
+    {
+      "name": "IndRangeExpansionIndex",
+      "section": "Stock Market",
+      "registry_index": 267
+    },
+    {
+      "name": "IndReflex",
+      "section": "Stock Market",
+      "registry_index": 268
+    },
+    {
+      "name": "IndRegressionChannel",
+      "section": "Stock Market",
+      "registry_index": 269
+    },
+    {
+      "name": "IndRelativeMomentumIndex",
+      "section": "Stock Market",
+      "registry_index": 270
+    },
+    {
+      "name": "IndRelativeVigorIndex",
+      "section": "Stock Market",
+      "registry_index": 271
+    },
+    {
+      "name": "IndRelativeVolatilityIndex",
+      "section": "Stock Market",
+      "registry_index": 272
+    },
+    {
+      "name": "IndRelativeVolume",
+      "section": "Stock Market",
+      "registry_index": 273
+    },
+    {
+      "name": "IndRogersSatchellVolatility",
+      "section": "Stock Market",
+      "registry_index": 274
+    },
+    {
+      "name": "IndRoofingFilter",
+      "section": "Stock Market",
+      "registry_index": 275
+    },
+    {
+      "name": "IndSMA",
+      "section": "Stock Market",
+      "registry_index": 276
+    },
+    {
+      "name": "IndSMI",
+      "section": "Stock Market",
+      "registry_index": 277
+    },
+    {
+      "name": "IndSMMA",
+      "section": "Stock Market",
+      "registry_index": 278
+    },
+    {
+      "name": "IndSSLChannel",
+      "section": "Stock Market",
+      "registry_index": 279
+    },
+    {
+      "name": "IndSchaffTrendCycle",
+      "section": "Stock Market",
+      "registry_index": 280
+    },
+    {
+      "name": "IndSenkouSpanA",
+      "section": "Stock Market",
+      "registry_index": 281
+    },
+    {
+      "name": "IndSenkouSpanB",
+      "section": "Stock Market",
+      "registry_index": 282
+    },
+    {
+      "name": "IndShannonEntropy",
+      "section": "Stock Market",
+      "registry_index": 283
+    },
+    {
+      "name": "IndSineWMA",
+      "section": "Stock Market",
+      "registry_index": 284
+    },
+    {
+      "name": "IndSineWave",
+      "section": "Stock Market",
+      "registry_index": 285
+    },
+    {
+      "name": "IndSkewness",
+      "section": "Stock Market",
+      "registry_index": 286
+    },
+    {
+      "name": "IndSmoothedROC",
+      "section": "Stock Market",
+      "registry_index": 287
+    },
+    {
+      "name": "IndSpearmanRank",
+      "section": "Stock Market",
+      "registry_index": 288
+    },
+    {
+      "name": "IndSpecialK",
+      "section": "Stock Market",
+      "registry_index": 289
+    },
+    {
+      "name": "IndStandardError",
+      "section": "Stock Market",
+      "registry_index": 290
+    },
+    {
+      "name": "IndStandardPivotPoints",
+      "section": "Stock Market",
+      "registry_index": 291
+    },
+    {
+      "name": "IndStdDev",
+      "section": "Stock Market",
+      "registry_index": 292
+    },
+    {
+      "name": "IndStochRSI",
+      "section": "Stock Market",
+      "registry_index": 293
+    },
+    {
+      "name": "IndStochasticFast",
+      "section": "Stock Market",
+      "registry_index": 294
+    },
+    {
+      "name": "IndStochasticFull",
+      "section": "Stock Market",
+      "registry_index": 295
+    },
+    {
+      "name": "IndStochasticPop",
+      "section": "Stock Market",
+      "registry_index": 296
+    },
+    {
+      "name": "IndStochasticSlow",
+      "section": "Stock Market",
+      "registry_index": 297
+    },
+    {
+      "name": "IndSuperSmoother",
+      "section": "Stock Market",
+      "registry_index": 298
+    },
+    {
+      "name": "IndSupertrend",
+      "section": "Stock Market",
+      "registry_index": 299
+    },
+    {
+      "name": "IndSwenlinTradingOscillator",
+      "section": "Stock Market",
+      "registry_index": 300
+    },
+    {
+      "name": "IndSwingIndex",
+      "section": "Stock Market",
+      "registry_index": 301
+    },
+    {
+      "name": "IndT3",
+      "section": "Stock Market",
+      "registry_index": 302
+    },
+    {
+      "name": "IndTDSequential",
+      "section": "Stock Market",
+      "registry_index": 303
+    },
+    {
+      "name": "IndTEMA",
+      "section": "Stock Market",
+      "registry_index": 304
+    },
+    {
+      "name": "IndTRIMA",
+      "section": "Stock Market",
+      "registry_index": 305
+    },
+    {
+      "name": "IndTRIX",
+      "section": "Stock Market",
+      "registry_index": 306
+    },
+    {
+      "name": "IndTSF",
+      "section": "Stock Market",
+      "registry_index": 307
+    },
+    {
+      "name": "IndTSI",
+      "section": "Stock Market",
+      "registry_index": 308
+    },
+    {
+      "name": "IndTSMA",
+      "section": "Stock Market",
+      "registry_index": 309
+    },
+    {
+      "name": "IndTTMSqueeze",
+      "section": "Stock Market",
+      "registry_index": 310
+    },
+    {
+      "name": "IndTenkanSen",
+      "section": "Stock Market",
+      "registry_index": 311
+    },
+    {
+      "name": "IndTrendFlex",
+      "section": "Stock Market",
+      "registry_index": 312
+    },
+    {
+      "name": "IndTrendIntensityIndex",
+      "section": "Stock Market",
+      "registry_index": 313
+    },
+    {
+      "name": "IndTrueRange",
+      "section": "Stock Market",
+      "registry_index": 314
+    },
+    {
+      "name": "IndTwiggsMoneyFlow",
+      "section": "Stock Market",
+      "registry_index": 315
+    },
+    {
+      "name": "IndTypicalPrice",
+      "section": "Stock Market",
+      "registry_index": 316
+    },
+    {
+      "name": "IndUTBot",
+      "section": "Stock Market",
+      "registry_index": 317
+    },
+    {
+      "name": "IndUlcerIndex",
+      "section": "Stock Market",
+      "registry_index": 318
+    },
+    {
+      "name": "IndUltimateOscillator",
+      "section": "Stock Market",
+      "registry_index": 319
+    },
+    {
+      "name": "IndUpDownRatio",
+      "section": "Stock Market",
+      "registry_index": 320
+    },
+    {
+      "name": "IndUpDownVolumeRatio",
+      "section": "Stock Market",
+      "registry_index": 321
+    },
+    {
+      "name": "IndVHF",
+      "section": "Stock Market",
+      "registry_index": 322
+    },
+    {
+      "name": "IndVIDYA",
+      "section": "Stock Market",
+      "registry_index": 323
+    },
+    {
+      "name": "IndVWAP",
+      "section": "Stock Market",
+      "registry_index": 324
+    },
+    {
+      "name": "IndVWAPBands",
+      "section": "Stock Market",
+      "registry_index": 325
+    },
+    {
+      "name": "IndVWEMA",
+      "section": "Stock Market",
+      "registry_index": 326
+    },
+    {
+      "name": "IndVWMA",
+      "section": "Stock Market",
+      "registry_index": 327
+    },
+    {
+      "name": "IndVariance",
+      "section": "Stock Market",
+      "registry_index": 328
+    },
+    {
+      "name": "IndVolatilityRatio",
+      "section": "Stock Market",
+      "registry_index": 329
+    },
+    {
+      "name": "IndVolatilityStop",
+      "section": "Stock Market",
+      "registry_index": 330
+    },
+    {
+      "name": "IndVolumeAverage",
+      "section": "Stock Market",
+      "registry_index": 331
+    },
+    {
+      "name": "IndVolumeDelta",
+      "section": "Stock Market",
+      "registry_index": 332
+    },
+    {
+      "name": "IndVolumeOscillator",
+      "section": "Stock Market",
+      "registry_index": 333
+    },
+    {
+      "name": "IndVolumePriceTrend",
+      "section": "Stock Market",
+      "registry_index": 334
+    },
+    {
+      "name": "IndVolumeRateOfChange",
+      "section": "Stock Market",
+      "registry_index": 335
+    },
+    {
+      "name": "IndVolumeWeightedMovingAverage",
+      "section": "Stock Market",
+      "registry_index": 336
+    },
+    {
+      "name": "IndVolumeZoneOscillator",
+      "section": "Stock Market",
+      "registry_index": 337
+    },
+    {
+      "name": "IndVortex",
+      "section": "Stock Market",
+      "registry_index": 338
+    },
+    {
+      "name": "IndWMA",
+      "section": "Stock Market",
+      "registry_index": 339
+    },
+    {
+      "name": "IndWaveTrend",
+      "section": "Stock Market",
+      "registry_index": 340
+    },
+    {
+      "name": "IndWeightedClose",
+      "section": "Stock Market",
+      "registry_index": 341
+    },
+    {
+      "name": "IndWilderVolatilitySystem",
+      "section": "Stock Market",
+      "registry_index": 342
+    },
+    {
+      "name": "IndWildersMA",
+      "section": "Stock Market",
+      "registry_index": 343
+    },
+    {
+      "name": "IndWilliamsAccumulationDistribution",
+      "section": "Stock Market",
+      "registry_index": 344
+    },
+    {
+      "name": "IndWilliamsR",
+      "section": "Stock Market",
+      "registry_index": 345
+    },
+    {
+      "name": "IndWoodiePivotPoints",
+      "section": "Stock Market",
+      "registry_index": 346
+    },
+    {
+      "name": "IndYangZhangVolatility",
+      "section": "Stock Market",
+      "registry_index": 347
+    },
+    {
+      "name": "IndZLEMA",
+      "section": "Stock Market",
+      "registry_index": 348
+    },
+    {
+      "name": "IndZScore",
+      "section": "Stock Market",
+      "registry_index": 349
+    },
+    {
+      "name": "IndZeroLagMACD",
+      "section": "Stock Market",
+      "registry_index": 350
+    },
+    {
+      "name": "IndZigZag",
+      "section": "Stock Market",
+      "registry_index": 351
+    },
+    {
+      "name": "StockAccumulationDistribution",
+      "section": "Stock Market",
+      "registry_index": 418
+    },
+    {
+      "name": "StockAreaChart",
+      "section": "Stock Market",
+      "registry_index": 419
+    },
+    {
+      "name": "StockArrow",
+      "section": "Stock Market",
+      "registry_index": 420
+    },
+    {
+      "name": "StockBaselineChart",
+      "section": "Stock Market",
+      "registry_index": 421
+    },
+    {
+      "name": "StockBrush",
+      "section": "Stock Market",
+      "registry_index": 422
+    },
+    {
+      "name": "StockCandlestickChart",
+      "section": "Stock Market",
+      "registry_index": 423
+    },
+    {
+      "name": "StockCorrelationView",
+      "section": "Stock Market",
+      "registry_index": 424
+    },
+    {
+      "name": "StockEllipse",
+      "section": "Stock Market",
+      "registry_index": 425
+    },
+    {
+      "name": "StockFibExtension",
+      "section": "Stock Market",
+      "registry_index": 426
+    },
+    {
+      "name": "StockFibRetracement",
+      "section": "Stock Market",
+      "registry_index": 427
+    },
+    {
+      "name": "StockHeikinAshi",
+      "section": "Stock Market",
+      "registry_index": 428
+    },
+    {
+      "name": "StockHollowCandles",
+      "section": "Stock Market",
+      "registry_index": 429
+    },
+    {
+      "name": "StockHorizontalLine",
+      "section": "Stock Market",
+      "registry_index": 430
+    },
+    {
+      "name": "StockIndexedComparison",
+      "section": "Stock Market",
+      "registry_index": 431
+    },
+    {
+      "name": "StockLineChart",
+      "section": "Stock Market",
+      "registry_index": 432
+    },
+    {
+      "name": "StockMeasureTool",
+      "section": "Stock Market",
+      "registry_index": 433
+    },
+    {
+      "name": "StockMoneyFlowChart",
+      "section": "Stock Market",
+      "registry_index": 434
+    },
+    {
+      "name": "StockMultiSymbolChart",
+      "section": "Stock Market",
+      "registry_index": 435
+    },
+    {
+      "name": "StockOBVChart",
+      "section": "Stock Market",
+      "registry_index": 436
+    },
+    {
+      "name": "StockOHLCBarChart",
+      "section": "Stock Market",
+      "registry_index": 437
+    },
+    {
+      "name": "StockOverlayChart",
+      "section": "Stock Market",
+      "registry_index": 438
+    },
+    {
+      "name": "StockParallelChannel",
+      "section": "Stock Market",
+      "registry_index": 439
+    },
+    {
+      "name": "StockPitchfork",
+      "section": "Stock Market",
+      "registry_index": 440
+    },
+    {
+      "name": "StockPriceLabel",
+      "section": "Stock Market",
+      "registry_index": 441
+    },
+    {
+      "name": "StockRatioChart",
+      "section": "Stock Market",
+      "registry_index": 442
+    },
+    {
+      "name": "StockRectangle",
+      "section": "Stock Market",
+      "registry_index": 443
+    },
+    {
+      "name": "StockRelativePerformance",
+      "section": "Stock Market",
+      "registry_index": 444
+    },
+    {
+      "name": "StockRenko",
+      "section": "Stock Market",
+      "registry_index": 445
+    },
+    {
+      "name": "StockSectorComparison",
+      "section": "Stock Market",
+      "registry_index": 446
+    },
+    {
+      "name": "StockSpreadChart",
+      "section": "Stock Market",
+      "registry_index": 447
+    },
+    {
+      "name": "StockTextAnnotation",
+      "section": "Stock Market",
+      "registry_index": 448
+    },
+    {
+      "name": "StockTrendline",
+      "section": "Stock Market",
+      "registry_index": 449
+    },
+    {
+      "name": "StockVWAP",
+      "section": "Stock Market",
+      "registry_index": 450
+    },
+    {
+      "name": "StockVerticalLine",
+      "section": "Stock Market",
+      "registry_index": 451
+    },
+    {
+      "name": "StockVolumeBars",
+      "section": "Stock Market",
+      "registry_index": 452
+    },
+    {
+      "name": "StockVolumeCandles",
+      "section": "Stock Market",
+      "registry_index": 453
+    },
+    {
+      "name": "StockVolumeProfile",
+      "section": "Stock Market",
+      "registry_index": 454
+    },
+    {
+      "name": "InstAnalogGauge",
+      "section": "Instrumentation",
+      "registry_index": 352
+    },
+    {
+      "name": "InstBarMeter",
+      "section": "Instrumentation",
+      "registry_index": 353
+    },
+    {
+      "name": "InstBeacon",
+      "section": "Instrumentation",
+      "registry_index": 354
+    },
+    {
+      "name": "InstBezel",
+      "section": "Instrumentation",
+      "registry_index": 355
+    },
+    {
+      "name": "InstCircuitBreaker",
+      "section": "Instrumentation",
+      "registry_index": 356
+    },
+    {
+      "name": "InstControlPanel",
+      "section": "Instrumentation",
+      "registry_index": 357
+    },
+    {
+      "name": "InstDigitalReadout",
+      "section": "Instrumentation",
+      "registry_index": 358
+    },
+    {
+      "name": "InstEmergencyStop",
+      "section": "Instrumentation",
+      "registry_index": 359
+    },
+    {
+      "name": "InstFlowMeter",
+      "section": "Instrumentation",
+      "registry_index": 360
+    },
+    {
+      "name": "InstHorizontalTankLevel",
+      "section": "Instrumentation",
+      "registry_index": 361
+    },
+    {
+      "name": "InstKeySwitch",
+      "section": "Instrumentation",
+      "registry_index": 362
+    },
+    {
+      "name": "InstLampTestButton",
+      "section": "Instrumentation",
+      "registry_index": 363
+    },
+    {
+      "name": "InstLedBlue",
+      "section": "Instrumentation",
+      "registry_index": 364
+    },
+    {
+      "name": "InstLedDigits1",
+      "section": "Instrumentation",
+      "registry_index": 365
+    },
+    {
+      "name": "InstLedDigits2",
+      "section": "Instrumentation",
+      "registry_index": 366
+    },
+    {
+      "name": "InstLedDigits3",
+      "section": "Instrumentation",
+      "registry_index": 367
+    },
+    {
+      "name": "InstLedDigits4",
+      "section": "Instrumentation",
+      "registry_index": 368
+    },
+    {
+      "name": "InstLedDigits5",
+      "section": "Instrumentation",
+      "registry_index": 369
+    },
+    {
+      "name": "InstLedDigits6",
+      "section": "Instrumentation",
+      "registry_index": 370
+    },
+    {
+      "name": "InstLedGreen",
+      "section": "Instrumentation",
+      "registry_index": 371
+    },
+    {
+      "name": "InstLedRed",
+      "section": "Instrumentation",
+      "registry_index": 372
+    },
+    {
+      "name": "InstLevelColumnGauge",
+      "section": "Instrumentation",
+      "registry_index": 373
+    },
+    {
+      "name": "InstLevelTransmitter",
+      "section": "Instrumentation",
+      "registry_index": 374
+    },
+    {
+      "name": "InstManometer",
+      "section": "Instrumentation",
+      "registry_index": 375
+    },
+    {
+      "name": "InstNameplate",
+      "section": "Instrumentation",
+      "registry_index": 376
+    },
+    {
+      "name": "InstNeedleEdgewise",
+      "section": "Instrumentation",
+      "registry_index": 377
+    },
+    {
+      "name": "InstNeedleKnifeEdge",
+      "section": "Instrumentation",
+      "registry_index": 378
+    },
+    {
+      "name": "InstNeedleTapered",
+      "section": "Instrumentation",
+      "registry_index": 379
+    },
+    {
+      "name": "InstNeedleVu",
+      "section": "Instrumentation",
+      "registry_index": 380
+    },
+    {
+      "name": "InstOpenChannelLevel",
+      "section": "Instrumentation",
+      "registry_index": 381
+    },
+    {
+      "name": "InstPanelLampAmber",
+      "section": "Instrumentation",
+      "registry_index": 382
+    },
+    {
+      "name": "InstPanelLampBlue",
+      "section": "Instrumentation",
+      "registry_index": 383
+    },
+    {
+      "name": "InstPanelLampGreen",
+      "section": "Instrumentation",
+      "registry_index": 384
+    },
+    {
+      "name": "InstPanelLampRed",
+      "section": "Instrumentation",
+      "registry_index": 385
+    },
+    {
+      "name": "InstPanelLampWhite",
+      "section": "Instrumentation",
+      "registry_index": 386
+    },
+    {
+      "name": "InstPanelPlate",
+      "section": "Instrumentation",
+      "registry_index": 387
+    },
+    {
+      "name": "InstPressureGauge",
+      "section": "Instrumentation",
+      "registry_index": 388
+    },
+    {
+      "name": "InstPushButton",
+      "section": "Instrumentation",
+      "registry_index": 389
+    },
+    {
+      "name": "InstPushButtonLatching",
+      "section": "Instrumentation",
+      "registry_index": 390
+    },
+    {
+      "name": "InstRgbStatusLed",
+      "section": "Instrumentation",
+      "registry_index": 391
+    },
+    {
+      "name": "InstRockerSwitch",
+      "section": "Instrumentation",
+      "registry_index": 392
+    },
+    {
+      "name": "InstRockerSwitchDouble",
+      "section": "Instrumentation",
+      "registry_index": 393
+    },
+    {
+      "name": "InstRockerSwitchIlluminated",
+      "section": "Instrumentation",
+      "registry_index": 394
+    },
+    {
+      "name": "InstRotarySelector",
+      "section": "Instrumentation",
+      "registry_index": 395
+    },
+    {
+      "name": "InstSeg14Display1",
+      "section": "Instrumentation",
+      "registry_index": 396
+    },
+    {
+      "name": "InstSeg14Display2",
+      "section": "Instrumentation",
+      "registry_index": 397
+    },
+    {
+      "name": "InstSeg14Display3",
+      "section": "Instrumentation",
+      "registry_index": 398
+    },
+    {
+      "name": "InstSeg14Display4",
+      "section": "Instrumentation",
+      "registry_index": 399
+    },
+    {
+      "name": "InstSeg14Display5",
+      "section": "Instrumentation",
+      "registry_index": 400
+    },
+    {
+      "name": "InstSeg14Display6",
+      "section": "Instrumentation",
+      "registry_index": 401
+    },
+    {
+      "name": "InstSeg16Display1",
+      "section": "Instrumentation",
+      "registry_index": 402
+    },
+    {
+      "name": "InstSeg16Display2",
+      "section": "Instrumentation",
+      "registry_index": 403
+    },
+    {
+      "name": "InstSeg16Display3",
+      "section": "Instrumentation",
+      "registry_index": 404
+    },
+    {
+      "name": "InstSeg16Display4",
+      "section": "Instrumentation",
+      "registry_index": 405
+    },
+    {
+      "name": "InstSeg16Display5",
+      "section": "Instrumentation",
+      "registry_index": 406
+    },
+    {
+      "name": "InstSeg16Display6",
+      "section": "Instrumentation",
+      "registry_index": 407
+    },
+    {
+      "name": "InstSightGlassLevel",
+      "section": "Instrumentation",
+      "registry_index": 408
+    },
+    {
+      "name": "InstSlideSwitch",
+      "section": "Instrumentation",
+      "registry_index": 409
+    },
+    {
+      "name": "InstSphericalTankLevel",
+      "section": "Instrumentation",
+      "registry_index": 410
+    },
+    {
+      "name": "InstStackLight",
+      "section": "Instrumentation",
+      "registry_index": 411
+    },
+    {
+      "name": "InstTankLevelAlarms",
+      "section": "Instrumentation",
+      "registry_index": 412
+    },
+    {
+      "name": "InstTemperatureGauge",
+      "section": "Instrumentation",
+      "registry_index": 413
+    },
+    {
+      "name": "InstToggleSwitch",
+      "section": "Instrumentation",
+      "registry_index": 414
+    },
+    {
+      "name": "InstToggleSwitchIlluminated",
+      "section": "Instrumentation",
+      "registry_index": 415
+    },
+    {
+      "name": "InstVerticalTankLevel",
+      "section": "Instrumentation",
+      "registry_index": 416
+    },
+    {
+      "name": "InstVuMeter",
+      "section": "Instrumentation",
+      "registry_index": 417
+    }
+  ]
+}
