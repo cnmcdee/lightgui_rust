@@ -1,0 +1,5609 @@
+{
+  "_provenance": {
+    "source_repo": "https://github.com/cnmcdee/lightgui",
+    "source_head": "eb0b5fc91a3eaafd9a8d1cc0ddd1a94165822a9b",
+    "source_files": [
+      "widgets/common/registry.h",
+      "widgets/tools/gen_registry.py",
+      "widgets/tools/sections.py",
+      "widgets/tools/widget_count.py"
+    ],
+    "generated_by": "python3 tools/extract_registry.py",
+    "regenerate": "make regen   (or: python3 tools/extract_registry.py)",
+    "note": "Generated from the C++ sources \u2014 do not edit by hand."
+  },
+  "widget_count": 547,
+  "section_count": 11,
+  "sections": [
+    {
+      "index": 0,
+      "name": "Windows & Dialogs",
+      "color_rgb": [
+        37,
+        99,
+        235
+      ],
+      "count": 28
+    },
+    {
+      "index": 1,
+      "name": "Containers & Layout",
+      "color_rgb": [
+        8,
+        145,
+        178
+      ],
+      "count": 34
+    },
+    {
+      "index": 2,
+      "name": "Buttons",
+      "color_rgb": [
+        22,
+        163,
+        74
+      ],
+      "count": 24
+    },
+    {
+      "index": 3,
+      "name": "Display",
+      "color_rgb": [
+        147,
+        51,
+        234
+      ],
+      "count": 33
+    },
+    {
+      "index": 4,
+      "name": "Text & Entry",
+      "color_rgb": [
+        234,
+        88,
+        12
+      ],
+      "count": 28
+    },
+    {
+      "index": 5,
+      "name": "Choosers",
+      "color_rgb": [
+        219,
+        39,
+        119
+      ],
+      "count": 10
+    },
+    {
+      "index": 6,
+      "name": "Views & Lists",
+      "color_rgb": [
+        77,
+        124,
+        15
+      ],
+      "count": 17
+    },
+    {
+      "index": 7,
+      "name": "Menus & Toolbars",
+      "color_rgb": [
+        180,
+        83,
+        9
+      ],
+      "count": 16
+    },
+    {
+      "index": 8,
+      "name": "Misc / X",
+      "color_rgb": [
+        220,
+        38,
+        38
+      ],
+      "count": 4
+    },
+    {
+      "index": 9,
+      "name": "Stock Market",
+      "color_rgb": [
+        13,
+        148,
+        136
+      ],
+      "count": 287
+    },
+    {
+      "index": 10,
+      "name": "Instrumentation",
+      "color_rgb": [
+        245,
+        158,
+        11
+      ],
+      "count": 66
+    }
+  ],
+  "families": {
+    "Gtk": 102,
+    "Ind": 250,
+    "Inst": 66,
+    "Stock": 37,
+    "T": 90,
+    "X": 2
+  },
+  "widgets": [
+    {
+      "index": 0,
+      "name": "GtkAboutDialog",
+      "family": "Gtk",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/GtkAboutDialog/GtkAboutDialog.h"
+    },
+    {
+      "index": 1,
+      "name": "GtkAccelLabel",
+      "family": "Gtk",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/GtkAccelLabel/GtkAccelLabel.h"
+    },
+    {
+      "index": 2,
+      "name": "GtkActionBar",
+      "family": "Gtk",
+      "section": "Menus & Toolbars",
+      "section_index": 7,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkActionBar/GtkActionBar.h"
+    },
+    {
+      "index": 3,
+      "name": "GtkAppChooserButton",
+      "family": "Gtk",
+      "section": "Choosers",
+      "section_index": 5,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/GtkAppChooserButton/GtkAppChooserButton.h"
+    },
+    {
+      "index": 4,
+      "name": "GtkAppChooserDialog",
+      "family": "Gtk",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/GtkAppChooserDialog/GtkAppChooserDialog.h"
+    },
+    {
+      "index": 5,
+      "name": "GtkAppChooserWidget",
+      "family": "Gtk",
+      "section": "Choosers",
+      "section_index": 5,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkAppChooserWidget/GtkAppChooserWidget.h"
+    },
+    {
+      "index": 6,
+      "name": "GtkApplicationWindow",
+      "family": "Gtk",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/GtkApplicationWindow/GtkApplicationWindow.h"
+    },
+    {
+      "index": 7,
+      "name": "GtkAspectFrame",
+      "family": "Gtk",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkAspectFrame/GtkAspectFrame.h"
+    },
+    {
+      "index": 8,
+      "name": "GtkAssistant",
+      "family": "Gtk",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/GtkAssistant/GtkAssistant.h"
+    },
+    {
+      "index": 9,
+      "name": "GtkBox",
+      "family": "Gtk",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkBox/GtkBox.h"
+    },
+    {
+      "index": 10,
+      "name": "GtkButton",
+      "family": "Gtk",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/GtkButton/GtkButton.h"
+    },
+    {
+      "index": 11,
+      "name": "GtkButtonBox",
+      "family": "Gtk",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/GtkButtonBox/GtkButtonBox.h"
+    },
+    {
+      "index": 12,
+      "name": "GtkCalendar",
+      "family": "Gtk",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkCalendar/GtkCalendar.h"
+    },
+    {
+      "index": 13,
+      "name": "GtkCellView",
+      "family": "Gtk",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkCellView/GtkCellView.h"
+    },
+    {
+      "index": 14,
+      "name": "GtkCenterBox",
+      "family": "Gtk",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkCenterBox/GtkCenterBox.h"
+    },
+    {
+      "index": 15,
+      "name": "GtkCheckButton",
+      "family": "Gtk",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/GtkCheckButton/GtkCheckButton.h"
+    },
+    {
+      "index": 16,
+      "name": "GtkCheckMenuItem",
+      "family": "Gtk",
+      "section": "Menus & Toolbars",
+      "section_index": 7,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/GtkCheckMenuItem/GtkCheckMenuItem.h"
+    },
+    {
+      "index": 17,
+      "name": "GtkColorButton",
+      "family": "Gtk",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/GtkColorButton/GtkColorButton.h"
+    },
+    {
+      "index": 18,
+      "name": "GtkColorChooserDialog",
+      "family": "Gtk",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/GtkColorChooserDialog/GtkColorChooserDialog.h"
+    },
+    {
+      "index": 19,
+      "name": "GtkColorChooserWidget",
+      "family": "Gtk",
+      "section": "Choosers",
+      "section_index": 5,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkColorChooserWidget/GtkColorChooserWidget.h"
+    },
+    {
+      "index": 20,
+      "name": "GtkColorDialogButton",
+      "family": "Gtk",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/GtkColorDialogButton/GtkColorDialogButton.h"
+    },
+    {
+      "index": 21,
+      "name": "GtkColumnView",
+      "family": "Gtk",
+      "section": "Views & Lists",
+      "section_index": 6,
+      "default_w": 260,
+      "default_h": 180,
+      "header": "widgets/components/GtkColumnView/GtkColumnView.h"
+    },
+    {
+      "index": 22,
+      "name": "GtkComboBox",
+      "family": "Gtk",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/GtkComboBox/GtkComboBox.h"
+    },
+    {
+      "index": 23,
+      "name": "GtkComboBoxText",
+      "family": "Gtk",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/GtkComboBoxText/GtkComboBoxText.h"
+    },
+    {
+      "index": 24,
+      "name": "GtkDialog",
+      "family": "Gtk",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/GtkDialog/GtkDialog.h"
+    },
+    {
+      "index": 25,
+      "name": "GtkDrawingArea",
+      "family": "Gtk",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkDrawingArea/GtkDrawingArea.h"
+    },
+    {
+      "index": 26,
+      "name": "GtkDropDown",
+      "family": "Gtk",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkDropDown/GtkDropDown.h"
+    },
+    {
+      "index": 27,
+      "name": "GtkEditableLabel",
+      "family": "Gtk",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/GtkEditableLabel/GtkEditableLabel.h"
+    },
+    {
+      "index": 28,
+      "name": "GtkEntry",
+      "family": "Gtk",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/GtkEntry/GtkEntry.h"
+    },
+    {
+      "index": 29,
+      "name": "GtkEntryCompletion",
+      "family": "Gtk",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/GtkEntryCompletion/GtkEntryCompletion.h"
+    },
+    {
+      "index": 30,
+      "name": "GtkEventBox",
+      "family": "Gtk",
+      "section": "Misc / X",
+      "section_index": 8,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkEventBox/GtkEventBox.h"
+    },
+    {
+      "index": 31,
+      "name": "GtkExpander",
+      "family": "Gtk",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkExpander/GtkExpander.h"
+    },
+    {
+      "index": 32,
+      "name": "GtkFileChooserButton",
+      "family": "Gtk",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/GtkFileChooserButton/GtkFileChooserButton.h"
+    },
+    {
+      "index": 33,
+      "name": "GtkFileChooserDialog",
+      "family": "Gtk",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/GtkFileChooserDialog/GtkFileChooserDialog.h"
+    },
+    {
+      "index": 34,
+      "name": "GtkFileChooserWidget",
+      "family": "Gtk",
+      "section": "Choosers",
+      "section_index": 5,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkFileChooserWidget/GtkFileChooserWidget.h"
+    },
+    {
+      "index": 35,
+      "name": "GtkFixed",
+      "family": "Gtk",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkFixed/GtkFixed.h"
+    },
+    {
+      "index": 36,
+      "name": "GtkFlowBox",
+      "family": "Gtk",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkFlowBox/GtkFlowBox.h"
+    },
+    {
+      "index": 37,
+      "name": "GtkFontButton",
+      "family": "Gtk",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/GtkFontButton/GtkFontButton.h"
+    },
+    {
+      "index": 38,
+      "name": "GtkFontChooserDialog",
+      "family": "Gtk",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/GtkFontChooserDialog/GtkFontChooserDialog.h"
+    },
+    {
+      "index": 39,
+      "name": "GtkFontChooserWidget",
+      "family": "Gtk",
+      "section": "Choosers",
+      "section_index": 5,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkFontChooserWidget/GtkFontChooserWidget.h"
+    },
+    {
+      "index": 40,
+      "name": "GtkFrame",
+      "family": "Gtk",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkFrame/GtkFrame.h"
+    },
+    {
+      "index": 41,
+      "name": "GtkGLArea",
+      "family": "Gtk",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkGLArea/GtkGLArea.h"
+    },
+    {
+      "index": 42,
+      "name": "GtkGrid",
+      "family": "Gtk",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 260,
+      "default_h": 180,
+      "header": "widgets/components/GtkGrid/GtkGrid.h"
+    },
+    {
+      "index": 43,
+      "name": "GtkGridView",
+      "family": "Gtk",
+      "section": "Views & Lists",
+      "section_index": 6,
+      "default_w": 260,
+      "default_h": 180,
+      "header": "widgets/components/GtkGridView/GtkGridView.h"
+    },
+    {
+      "index": 44,
+      "name": "GtkHeaderBar",
+      "family": "Gtk",
+      "section": "Menus & Toolbars",
+      "section_index": 7,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkHeaderBar/GtkHeaderBar.h"
+    },
+    {
+      "index": 45,
+      "name": "GtkIconView",
+      "family": "Gtk",
+      "section": "Views & Lists",
+      "section_index": 6,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkIconView/GtkIconView.h"
+    },
+    {
+      "index": 46,
+      "name": "GtkImage",
+      "family": "Gtk",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkImage/GtkImage.h"
+    },
+    {
+      "index": 47,
+      "name": "GtkInfoBar",
+      "family": "Gtk",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkInfoBar/GtkInfoBar.h"
+    },
+    {
+      "index": 48,
+      "name": "GtkInscription",
+      "family": "Gtk",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkInscription/GtkInscription.h"
+    },
+    {
+      "index": 49,
+      "name": "GtkInvisible",
+      "family": "Gtk",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkInvisible/GtkInvisible.h"
+    },
+    {
+      "index": 50,
+      "name": "GtkLabel",
+      "family": "Gtk",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/GtkLabel/GtkLabel.h"
+    },
+    {
+      "index": 51,
+      "name": "GtkLayout",
+      "family": "Gtk",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkLayout/GtkLayout.h"
+    },
+    {
+      "index": 52,
+      "name": "GtkLevelBar",
+      "family": "Gtk",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/GtkLevelBar/GtkLevelBar.h"
+    },
+    {
+      "index": 53,
+      "name": "GtkLinkButton",
+      "family": "Gtk",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/GtkLinkButton/GtkLinkButton.h"
+    },
+    {
+      "index": 54,
+      "name": "GtkListBox",
+      "family": "Gtk",
+      "section": "Views & Lists",
+      "section_index": 6,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkListBox/GtkListBox.h"
+    },
+    {
+      "index": 55,
+      "name": "GtkListView",
+      "family": "Gtk",
+      "section": "Views & Lists",
+      "section_index": 6,
+      "default_w": 260,
+      "default_h": 180,
+      "header": "widgets/components/GtkListView/GtkListView.h"
+    },
+    {
+      "index": 56,
+      "name": "GtkLockButton",
+      "family": "Gtk",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/GtkLockButton/GtkLockButton.h"
+    },
+    {
+      "index": 57,
+      "name": "GtkMediaControls",
+      "family": "Gtk",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkMediaControls/GtkMediaControls.h"
+    },
+    {
+      "index": 58,
+      "name": "GtkMenu",
+      "family": "Gtk",
+      "section": "Menus & Toolbars",
+      "section_index": 7,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkMenu/GtkMenu.h"
+    },
+    {
+      "index": 59,
+      "name": "GtkMenuBar",
+      "family": "Gtk",
+      "section": "Menus & Toolbars",
+      "section_index": 7,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkMenuBar/GtkMenuBar.h"
+    },
+    {
+      "index": 60,
+      "name": "GtkMenuButton",
+      "family": "Gtk",
+      "section": "Menus & Toolbars",
+      "section_index": 7,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/GtkMenuButton/GtkMenuButton.h"
+    },
+    {
+      "index": 61,
+      "name": "GtkMenuItem",
+      "family": "Gtk",
+      "section": "Menus & Toolbars",
+      "section_index": 7,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkMenuItem/GtkMenuItem.h"
+    },
+    {
+      "index": 62,
+      "name": "GtkMessageDialog",
+      "family": "Gtk",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/GtkMessageDialog/GtkMessageDialog.h"
+    },
+    {
+      "index": 63,
+      "name": "GtkModelButton",
+      "family": "Gtk",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/GtkModelButton/GtkModelButton.h"
+    },
+    {
+      "index": 64,
+      "name": "GtkNotebook",
+      "family": "Gtk",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 260,
+      "default_h": 180,
+      "header": "widgets/components/GtkNotebook/GtkNotebook.h"
+    },
+    {
+      "index": 65,
+      "name": "GtkOverlay",
+      "family": "Gtk",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkOverlay/GtkOverlay.h"
+    },
+    {
+      "index": 66,
+      "name": "GtkPaned",
+      "family": "Gtk",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkPaned/GtkPaned.h"
+    },
+    {
+      "index": 67,
+      "name": "GtkPasswordEntry",
+      "family": "Gtk",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/GtkPasswordEntry/GtkPasswordEntry.h"
+    },
+    {
+      "index": 68,
+      "name": "GtkPicture",
+      "family": "Gtk",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkPicture/GtkPicture.h"
+    },
+    {
+      "index": 69,
+      "name": "GtkPlacesSidebar",
+      "family": "Gtk",
+      "section": "Choosers",
+      "section_index": 5,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkPlacesSidebar/GtkPlacesSidebar.h"
+    },
+    {
+      "index": 70,
+      "name": "GtkPopover",
+      "family": "Gtk",
+      "section": "Menus & Toolbars",
+      "section_index": 7,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkPopover/GtkPopover.h"
+    },
+    {
+      "index": 71,
+      "name": "GtkPrintUnixDialog",
+      "family": "Gtk",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/GtkPrintUnixDialog/GtkPrintUnixDialog.h"
+    },
+    {
+      "index": 72,
+      "name": "GtkProgressBar",
+      "family": "Gtk",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/GtkProgressBar/GtkProgressBar.h"
+    },
+    {
+      "index": 73,
+      "name": "GtkRadioButton",
+      "family": "Gtk",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/GtkRadioButton/GtkRadioButton.h"
+    },
+    {
+      "index": 74,
+      "name": "GtkRadioMenuItem",
+      "family": "Gtk",
+      "section": "Menus & Toolbars",
+      "section_index": 7,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/GtkRadioMenuItem/GtkRadioMenuItem.h"
+    },
+    {
+      "index": 75,
+      "name": "GtkRevealer",
+      "family": "Gtk",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkRevealer/GtkRevealer.h"
+    },
+    {
+      "index": 76,
+      "name": "GtkScale",
+      "family": "Gtk",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/GtkScale/GtkScale.h"
+    },
+    {
+      "index": 77,
+      "name": "GtkScaleButton",
+      "family": "Gtk",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/GtkScaleButton/GtkScaleButton.h"
+    },
+    {
+      "index": 78,
+      "name": "GtkScrollbar",
+      "family": "Gtk",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/GtkScrollbar/GtkScrollbar.h"
+    },
+    {
+      "index": 79,
+      "name": "GtkScrolledWindow",
+      "family": "Gtk",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/GtkScrolledWindow/GtkScrolledWindow.h"
+    },
+    {
+      "index": 80,
+      "name": "GtkSearchBar",
+      "family": "Gtk",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/GtkSearchBar/GtkSearchBar.h"
+    },
+    {
+      "index": 81,
+      "name": "GtkSearchEntry",
+      "family": "Gtk",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/GtkSearchEntry/GtkSearchEntry.h"
+    },
+    {
+      "index": 82,
+      "name": "GtkSeparator",
+      "family": "Gtk",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/GtkSeparator/GtkSeparator.h"
+    },
+    {
+      "index": 83,
+      "name": "GtkSeparatorMenuItem",
+      "family": "Gtk",
+      "section": "Menus & Toolbars",
+      "section_index": 7,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/GtkSeparatorMenuItem/GtkSeparatorMenuItem.h"
+    },
+    {
+      "index": 84,
+      "name": "GtkShortcutsWindow",
+      "family": "Gtk",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/GtkShortcutsWindow/GtkShortcutsWindow.h"
+    },
+    {
+      "index": 85,
+      "name": "GtkSpinButton",
+      "family": "Gtk",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/GtkSpinButton/GtkSpinButton.h"
+    },
+    {
+      "index": 86,
+      "name": "GtkSpinner",
+      "family": "Gtk",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/GtkSpinner/GtkSpinner.h"
+    },
+    {
+      "index": 87,
+      "name": "GtkStack",
+      "family": "Gtk",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 260,
+      "default_h": 180,
+      "header": "widgets/components/GtkStack/GtkStack.h"
+    },
+    {
+      "index": 88,
+      "name": "GtkStackSidebar",
+      "family": "Gtk",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 260,
+      "default_h": 180,
+      "header": "widgets/components/GtkStackSidebar/GtkStackSidebar.h"
+    },
+    {
+      "index": 89,
+      "name": "GtkStackSwitcher",
+      "family": "Gtk",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 260,
+      "default_h": 180,
+      "header": "widgets/components/GtkStackSwitcher/GtkStackSwitcher.h"
+    },
+    {
+      "index": 90,
+      "name": "GtkStatusbar",
+      "family": "Gtk",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/GtkStatusbar/GtkStatusbar.h"
+    },
+    {
+      "index": 91,
+      "name": "GtkSwitch",
+      "family": "Gtk",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/GtkSwitch/GtkSwitch.h"
+    },
+    {
+      "index": 92,
+      "name": "GtkTextView",
+      "family": "Gtk",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 260,
+      "default_h": 180,
+      "header": "widgets/components/GtkTextView/GtkTextView.h"
+    },
+    {
+      "index": 93,
+      "name": "GtkToggleButton",
+      "family": "Gtk",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/GtkToggleButton/GtkToggleButton.h"
+    },
+    {
+      "index": 94,
+      "name": "GtkToggleToolButton",
+      "family": "Gtk",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/GtkToggleToolButton/GtkToggleToolButton.h"
+    },
+    {
+      "index": 95,
+      "name": "GtkToolButton",
+      "family": "Gtk",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/GtkToolButton/GtkToolButton.h"
+    },
+    {
+      "index": 96,
+      "name": "GtkToolbar",
+      "family": "Gtk",
+      "section": "Menus & Toolbars",
+      "section_index": 7,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkToolbar/GtkToolbar.h"
+    },
+    {
+      "index": 97,
+      "name": "GtkTreeView",
+      "family": "Gtk",
+      "section": "Views & Lists",
+      "section_index": 6,
+      "default_w": 260,
+      "default_h": 180,
+      "header": "widgets/components/GtkTreeView/GtkTreeView.h"
+    },
+    {
+      "index": 98,
+      "name": "GtkVideo",
+      "family": "Gtk",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkVideo/GtkVideo.h"
+    },
+    {
+      "index": 99,
+      "name": "GtkViewport",
+      "family": "Gtk",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/GtkViewport/GtkViewport.h"
+    },
+    {
+      "index": 100,
+      "name": "GtkVolumeButton",
+      "family": "Gtk",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/GtkVolumeButton/GtkVolumeButton.h"
+    },
+    {
+      "index": 101,
+      "name": "GtkWindow",
+      "family": "Gtk",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/GtkWindow/GtkWindow.h"
+    },
+    {
+      "index": 102,
+      "name": "IndADX",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndADX/IndADX.h"
+    },
+    {
+      "index": 103,
+      "name": "IndADXR",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndADXR/IndADXR.h"
+    },
+    {
+      "index": 104,
+      "name": "IndALMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndALMA/IndALMA.h"
+    },
+    {
+      "index": 105,
+      "name": "IndAPO",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndAPO/IndAPO.h"
+    },
+    {
+      "index": 106,
+      "name": "IndATR",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndATR/IndATR.h"
+    },
+    {
+      "index": 107,
+      "name": "IndAcceleratorOscillator",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndAcceleratorOscillator/IndAcceleratorOscillator.h"
+    },
+    {
+      "index": 108,
+      "name": "IndAccumulationDistributionLine",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndAccumulationDistributionLine/IndAccumulationDistributionLine.h"
+    },
+    {
+      "index": 109,
+      "name": "IndAccumulativeSwingIndex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndAccumulativeSwingIndex/IndAccumulativeSwingIndex.h"
+    },
+    {
+      "index": 110,
+      "name": "IndAdaptiveCyberCycle",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndAdaptiveCyberCycle/IndAdaptiveCyberCycle.h"
+    },
+    {
+      "index": 111,
+      "name": "IndAdaptiveRSI",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndAdaptiveRSI/IndAdaptiveRSI.h"
+    },
+    {
+      "index": 112,
+      "name": "IndAlligatorJaw",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndAlligatorJaw/IndAlligatorJaw.h"
+    },
+    {
+      "index": 113,
+      "name": "IndAlligatorLips",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndAlligatorLips/IndAlligatorLips.h"
+    },
+    {
+      "index": 114,
+      "name": "IndAlligatorTeeth",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndAlligatorTeeth/IndAlligatorTeeth.h"
+    },
+    {
+      "index": 115,
+      "name": "IndAnchoredVWAP",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndAnchoredVWAP/IndAnchoredVWAP.h"
+    },
+    {
+      "index": 116,
+      "name": "IndAroonDown",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndAroonDown/IndAroonDown.h"
+    },
+    {
+      "index": 117,
+      "name": "IndAroonOscillator",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndAroonOscillator/IndAroonOscillator.h"
+    },
+    {
+      "index": 118,
+      "name": "IndAroonUp",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndAroonUp/IndAroonUp.h"
+    },
+    {
+      "index": 119,
+      "name": "IndAutocorrelation",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndAutocorrelation/IndAutocorrelation.h"
+    },
+    {
+      "index": 120,
+      "name": "IndAwesomeOscillator",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndAwesomeOscillator/IndAwesomeOscillator.h"
+    },
+    {
+      "index": 121,
+      "name": "IndBalanceOfPower",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndBalanceOfPower/IndBalanceOfPower.h"
+    },
+    {
+      "index": 122,
+      "name": "IndBearPower",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndBearPower/IndBearPower.h"
+    },
+    {
+      "index": 123,
+      "name": "IndBollingerBands",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndBollingerBands/IndBollingerBands.h"
+    },
+    {
+      "index": 124,
+      "name": "IndBollingerBandwidth",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndBollingerBandwidth/IndBollingerBandwidth.h"
+    },
+    {
+      "index": 125,
+      "name": "IndBollingerPercentB",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndBollingerPercentB/IndBollingerPercentB.h"
+    },
+    {
+      "index": 126,
+      "name": "IndBullPower",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndBullPower/IndBullPower.h"
+    },
+    {
+      "index": 127,
+      "name": "IndCCI",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndCCI/IndCCI.h"
+    },
+    {
+      "index": 128,
+      "name": "IndCamarillaPivotPoints",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndCamarillaPivotPoints/IndCamarillaPivotPoints.h"
+    },
+    {
+      "index": 129,
+      "name": "IndCenterOfGravity",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndCenterOfGravity/IndCenterOfGravity.h"
+    },
+    {
+      "index": 130,
+      "name": "IndChaikinMoneyFlow",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndChaikinMoneyFlow/IndChaikinMoneyFlow.h"
+    },
+    {
+      "index": 131,
+      "name": "IndChaikinOscillator",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndChaikinOscillator/IndChaikinOscillator.h"
+    },
+    {
+      "index": 132,
+      "name": "IndChaikinVolatility",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndChaikinVolatility/IndChaikinVolatility.h"
+    },
+    {
+      "index": 133,
+      "name": "IndChandeForecastOscillator",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndChandeForecastOscillator/IndChandeForecastOscillator.h"
+    },
+    {
+      "index": 134,
+      "name": "IndChandeKrollStop",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndChandeKrollStop/IndChandeKrollStop.h"
+    },
+    {
+      "index": 135,
+      "name": "IndChandeMomentumOscillator",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndChandeMomentumOscillator/IndChandeMomentumOscillator.h"
+    },
+    {
+      "index": 136,
+      "name": "IndChandelierExit",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndChandelierExit/IndChandelierExit.h"
+    },
+    {
+      "index": 137,
+      "name": "IndChandelierExitLong",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndChandelierExitLong/IndChandelierExitLong.h"
+    },
+    {
+      "index": 138,
+      "name": "IndChandelierExitShort",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndChandelierExitShort/IndChandelierExitShort.h"
+    },
+    {
+      "index": 139,
+      "name": "IndChikouSpan",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndChikouSpan/IndChikouSpan.h"
+    },
+    {
+      "index": 140,
+      "name": "IndChoppinessIndex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndChoppinessIndex/IndChoppinessIndex.h"
+    },
+    {
+      "index": 141,
+      "name": "IndCloseVolatility",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndCloseVolatility/IndCloseVolatility.h"
+    },
+    {
+      "index": 142,
+      "name": "IndConnorsRSI",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndConnorsRSI/IndConnorsRSI.h"
+    },
+    {
+      "index": 143,
+      "name": "IndCoppockCurve",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndCoppockCurve/IndCoppockCurve.h"
+    },
+    {
+      "index": 144,
+      "name": "IndCorrelation",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndCorrelation/IndCorrelation.h"
+    },
+    {
+      "index": 145,
+      "name": "IndCorrelationCoefficient",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndCorrelationCoefficient/IndCorrelationCoefficient.h"
+    },
+    {
+      "index": 146,
+      "name": "IndCovariance",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndCovariance/IndCovariance.h"
+    },
+    {
+      "index": 147,
+      "name": "IndCumulativeVolumeDelta",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndCumulativeVolumeDelta/IndCumulativeVolumeDelta.h"
+    },
+    {
+      "index": 148,
+      "name": "IndCutlerRSI",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndCutlerRSI/IndCutlerRSI.h"
+    },
+    {
+      "index": 149,
+      "name": "IndCyberCycle",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndCyberCycle/IndCyberCycle.h"
+    },
+    {
+      "index": 150,
+      "name": "IndDEMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndDEMA/IndDEMA.h"
+    },
+    {
+      "index": 151,
+      "name": "IndDPO",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndDPO/IndDPO.h"
+    },
+    {
+      "index": 152,
+      "name": "IndDSS",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndDSS/IndDSS.h"
+    },
+    {
+      "index": 153,
+      "name": "IndDX",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndDX/IndDX.h"
+    },
+    {
+      "index": 154,
+      "name": "IndDeMarker",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndDeMarker/IndDeMarker.h"
+    },
+    {
+      "index": 155,
+      "name": "IndDecycler",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndDecycler/IndDecycler.h"
+    },
+    {
+      "index": 156,
+      "name": "IndDemandIndex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndDemandIndex/IndDemandIndex.h"
+    },
+    {
+      "index": 157,
+      "name": "IndDetrendedPriceOscillator",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndDetrendedPriceOscillator/IndDetrendedPriceOscillator.h"
+    },
+    {
+      "index": 158,
+      "name": "IndDisparityIndex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndDisparityIndex/IndDisparityIndex.h"
+    },
+    {
+      "index": 159,
+      "name": "IndDominantCycle",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndDominantCycle/IndDominantCycle.h"
+    },
+    {
+      "index": 160,
+      "name": "IndDominantCyclePeriod",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndDominantCyclePeriod/IndDominantCyclePeriod.h"
+    },
+    {
+      "index": 161,
+      "name": "IndDonchianChannels",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndDonchianChannels/IndDonchianChannels.h"
+    },
+    {
+      "index": 162,
+      "name": "IndDonchianLower",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndDonchianLower/IndDonchianLower.h"
+    },
+    {
+      "index": 163,
+      "name": "IndDonchianMiddle",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndDonchianMiddle/IndDonchianMiddle.h"
+    },
+    {
+      "index": 164,
+      "name": "IndDonchianUpper",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndDonchianUpper/IndDonchianUpper.h"
+    },
+    {
+      "index": 165,
+      "name": "IndDoubleStochastic",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndDoubleStochastic/IndDoubleStochastic.h"
+    },
+    {
+      "index": 166,
+      "name": "IndDynamicMomentumIndex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndDynamicMomentumIndex/IndDynamicMomentumIndex.h"
+    },
+    {
+      "index": 167,
+      "name": "IndEMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndEMA/IndEMA.h"
+    },
+    {
+      "index": 168,
+      "name": "IndEaseOfMovement",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndEaseOfMovement/IndEaseOfMovement.h"
+    },
+    {
+      "index": 169,
+      "name": "IndEfficiencyRatio",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndEfficiencyRatio/IndEfficiencyRatio.h"
+    },
+    {
+      "index": 170,
+      "name": "IndEhlersDecycler",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndEhlersDecycler/IndEhlersDecycler.h"
+    },
+    {
+      "index": 171,
+      "name": "IndEhlersSmoothedRSI",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndEhlersSmoothedRSI/IndEhlersSmoothedRSI.h"
+    },
+    {
+      "index": 172,
+      "name": "IndEhlersSuperSmoother",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndEhlersSuperSmoother/IndEhlersSuperSmoother.h"
+    },
+    {
+      "index": 173,
+      "name": "IndEhlersTrendline",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndEhlersTrendline/IndEhlersTrendline.h"
+    },
+    {
+      "index": 174,
+      "name": "IndElderForceIndex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndElderForceIndex/IndElderForceIndex.h"
+    },
+    {
+      "index": 175,
+      "name": "IndElderImpulse",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndElderImpulse/IndElderImpulse.h"
+    },
+    {
+      "index": 176,
+      "name": "IndElderRayBear",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndElderRayBear/IndElderRayBear.h"
+    },
+    {
+      "index": 177,
+      "name": "IndElderRayBull",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndElderRayBull/IndElderRayBull.h"
+    },
+    {
+      "index": 178,
+      "name": "IndElderSafeZone",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndElderSafeZone/IndElderSafeZone.h"
+    },
+    {
+      "index": 179,
+      "name": "IndErgodicOscillator",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndErgodicOscillator/IndErgodicOscillator.h"
+    },
+    {
+      "index": 180,
+      "name": "IndEvenBetterSineWave",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndEvenBetterSineWave/IndEvenBetterSineWave.h"
+    },
+    {
+      "index": 181,
+      "name": "IndFAMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndFAMA/IndFAMA.h"
+    },
+    {
+      "index": 182,
+      "name": "IndFRAMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndFRAMA/IndFRAMA.h"
+    },
+    {
+      "index": 183,
+      "name": "IndFibonacciPivotPoints",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndFibonacciPivotPoints/IndFibonacciPivotPoints.h"
+    },
+    {
+      "index": 184,
+      "name": "IndFisherTransform",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/IndFisherTransform/IndFisherTransform.h"
+    },
+    {
+      "index": 185,
+      "name": "IndFractalDimension",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndFractalDimension/IndFractalDimension.h"
+    },
+    {
+      "index": 186,
+      "name": "IndFractalDimensionIndex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndFractalDimensionIndex/IndFractalDimensionIndex.h"
+    },
+    {
+      "index": 187,
+      "name": "IndFractalDown",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndFractalDown/IndFractalDown.h"
+    },
+    {
+      "index": 188,
+      "name": "IndFractalUp",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndFractalUp/IndFractalUp.h"
+    },
+    {
+      "index": 189,
+      "name": "IndGannHiLoActivator",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndGannHiLoActivator/IndGannHiLoActivator.h"
+    },
+    {
+      "index": 190,
+      "name": "IndGannSwingOscillator",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndGannSwingOscillator/IndGannSwingOscillator.h"
+    },
+    {
+      "index": 191,
+      "name": "IndGarmanKlassVolatility",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndGarmanKlassVolatility/IndGarmanKlassVolatility.h"
+    },
+    {
+      "index": 192,
+      "name": "IndGatorOscillator",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndGatorOscillator/IndGatorOscillator.h"
+    },
+    {
+      "index": 193,
+      "name": "IndGaussianMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndGaussianMA/IndGaussianMA.h"
+    },
+    {
+      "index": 194,
+      "name": "IndGopalakrishnanRangeIndex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndGopalakrishnanRangeIndex/IndGopalakrishnanRangeIndex.h"
+    },
+    {
+      "index": 195,
+      "name": "IndGuppyMMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndGuppyMMA/IndGuppyMMA.h"
+    },
+    {
+      "index": 196,
+      "name": "IndHMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndHMA/IndHMA.h"
+    },
+    {
+      "index": 197,
+      "name": "IndHalfTrend",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndHalfTrend/IndHalfTrend.h"
+    },
+    {
+      "index": 198,
+      "name": "IndHighLowRange",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndHighLowRange/IndHighLowRange.h"
+    },
+    {
+      "index": 199,
+      "name": "IndHistoricalVolatility",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndHistoricalVolatility/IndHistoricalVolatility.h"
+    },
+    {
+      "index": 200,
+      "name": "IndHurstExponent",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndHurstExponent/IndHurstExponent.h"
+    },
+    {
+      "index": 201,
+      "name": "IndInertia",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndInertia/IndInertia.h"
+    },
+    {
+      "index": 202,
+      "name": "IndIntradayIntensityIndex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndIntradayIntensityIndex/IndIntradayIntensityIndex.h"
+    },
+    {
+      "index": 203,
+      "name": "IndIntradayMomentumIndex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndIntradayMomentumIndex/IndIntradayMomentumIndex.h"
+    },
+    {
+      "index": 204,
+      "name": "IndInverseFisherTransform",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/IndInverseFisherTransform/IndInverseFisherTransform.h"
+    },
+    {
+      "index": 205,
+      "name": "IndJurikMovingAverage",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndJurikMovingAverage/IndJurikMovingAverage.h"
+    },
+    {
+      "index": 206,
+      "name": "IndJurikVelocity",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndJurikVelocity/IndJurikVelocity.h"
+    },
+    {
+      "index": 207,
+      "name": "IndKAMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndKAMA/IndKAMA.h"
+    },
+    {
+      "index": 208,
+      "name": "IndKDJ",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndKDJ/IndKDJ.h"
+    },
+    {
+      "index": 209,
+      "name": "IndKST",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndKST/IndKST.h"
+    },
+    {
+      "index": 210,
+      "name": "IndKairi",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndKairi/IndKairi.h"
+    },
+    {
+      "index": 211,
+      "name": "IndKeltnerBandwidth",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndKeltnerBandwidth/IndKeltnerBandwidth.h"
+    },
+    {
+      "index": 212,
+      "name": "IndKeltnerChannels",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndKeltnerChannels/IndKeltnerChannels.h"
+    },
+    {
+      "index": 213,
+      "name": "IndKijunSen",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndKijunSen/IndKijunSen.h"
+    },
+    {
+      "index": 214,
+      "name": "IndKlingerVolumeOscillator",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndKlingerVolumeOscillator/IndKlingerVolumeOscillator.h"
+    },
+    {
+      "index": 215,
+      "name": "IndKurtosis",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndKurtosis/IndKurtosis.h"
+    },
+    {
+      "index": 216,
+      "name": "IndLSMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndLSMA/IndLSMA.h"
+    },
+    {
+      "index": 217,
+      "name": "IndLaguerreFilter",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndLaguerreFilter/IndLaguerreFilter.h"
+    },
+    {
+      "index": 218,
+      "name": "IndLaguerreRSI",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndLaguerreRSI/IndLaguerreRSI.h"
+    },
+    {
+      "index": 219,
+      "name": "IndLinReg",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndLinReg/IndLinReg.h"
+    },
+    {
+      "index": 220,
+      "name": "IndLinRegAngle",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndLinRegAngle/IndLinRegAngle.h"
+    },
+    {
+      "index": 221,
+      "name": "IndLinRegIntercept",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndLinRegIntercept/IndLinRegIntercept.h"
+    },
+    {
+      "index": 222,
+      "name": "IndLinRegSlope",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndLinRegSlope/IndLinRegSlope.h"
+    },
+    {
+      "index": 223,
+      "name": "IndLinearRegressionForecast",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndLinearRegressionForecast/IndLinearRegressionForecast.h"
+    },
+    {
+      "index": 224,
+      "name": "IndLinearRegressionIntercept",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndLinearRegressionIntercept/IndLinearRegressionIntercept.h"
+    },
+    {
+      "index": 225,
+      "name": "IndLinearRegressionOscillator",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndLinearRegressionOscillator/IndLinearRegressionOscillator.h"
+    },
+    {
+      "index": 226,
+      "name": "IndLinearRegressionSlope",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndLinearRegressionSlope/IndLinearRegressionSlope.h"
+    },
+    {
+      "index": 227,
+      "name": "IndMACD",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndMACD/IndMACD.h"
+    },
+    {
+      "index": 228,
+      "name": "IndMACDHistogram",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndMACDHistogram/IndMACDHistogram.h"
+    },
+    {
+      "index": 229,
+      "name": "IndMACDofRSI",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndMACDofRSI/IndMACDofRSI.h"
+    },
+    {
+      "index": 230,
+      "name": "IndMAEnvelopeLower",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndMAEnvelopeLower/IndMAEnvelopeLower.h"
+    },
+    {
+      "index": 231,
+      "name": "IndMAEnvelopeUpper",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndMAEnvelopeUpper/IndMAEnvelopeUpper.h"
+    },
+    {
+      "index": 232,
+      "name": "IndMAMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndMAMA/IndMAMA.h"
+    },
+    {
+      "index": 233,
+      "name": "IndMassIndex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndMassIndex/IndMassIndex.h"
+    },
+    {
+      "index": 234,
+      "name": "IndMcGinley",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndMcGinley/IndMcGinley.h"
+    },
+    {
+      "index": 235,
+      "name": "IndMedianMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndMedianMA/IndMedianMA.h"
+    },
+    {
+      "index": 236,
+      "name": "IndMedianPrice",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndMedianPrice/IndMedianPrice.h"
+    },
+    {
+      "index": 237,
+      "name": "IndMinusDI",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndMinusDI/IndMinusDI.h"
+    },
+    {
+      "index": 238,
+      "name": "IndMomentum",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndMomentum/IndMomentum.h"
+    },
+    {
+      "index": 239,
+      "name": "IndMoneyFlowIndex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndMoneyFlowIndex/IndMoneyFlowIndex.h"
+    },
+    {
+      "index": 240,
+      "name": "IndMoneyFlowVolume",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndMoneyFlowVolume/IndMoneyFlowVolume.h"
+    },
+    {
+      "index": 241,
+      "name": "IndMovingAverageRibbon",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndMovingAverageRibbon/IndMovingAverageRibbon.h"
+    },
+    {
+      "index": 242,
+      "name": "IndNATR",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndNATR/IndNATR.h"
+    },
+    {
+      "index": 243,
+      "name": "IndNegativeVolumeIndex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndNegativeVolumeIndex/IndNegativeVolumeIndex.h"
+    },
+    {
+      "index": 244,
+      "name": "IndNormalizedROC",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndNormalizedROC/IndNormalizedROC.h"
+    },
+    {
+      "index": 245,
+      "name": "IndOBV",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndOBV/IndOBV.h"
+    },
+    {
+      "index": 246,
+      "name": "IndPPO",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndPPO/IndPPO.h"
+    },
+    {
+      "index": 247,
+      "name": "IndPSAR",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndPSAR/IndPSAR.h"
+    },
+    {
+      "index": 248,
+      "name": "IndParkinsonVolatility",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndParkinsonVolatility/IndParkinsonVolatility.h"
+    },
+    {
+      "index": 249,
+      "name": "IndPercentRank",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndPercentRank/IndPercentRank.h"
+    },
+    {
+      "index": 250,
+      "name": "IndPercentageVolumeOscillator",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndPercentageVolumeOscillator/IndPercentageVolumeOscillator.h"
+    },
+    {
+      "index": 251,
+      "name": "IndPercentileRank",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndPercentileRank/IndPercentileRank.h"
+    },
+    {
+      "index": 252,
+      "name": "IndPivotPoint",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndPivotPoint/IndPivotPoint.h"
+    },
+    {
+      "index": 253,
+      "name": "IndPlusDI",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndPlusDI/IndPlusDI.h"
+    },
+    {
+      "index": 254,
+      "name": "IndPositiveVolumeIndex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndPositiveVolumeIndex/IndPositiveVolumeIndex.h"
+    },
+    {
+      "index": 255,
+      "name": "IndPrettyGoodOscillator",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndPrettyGoodOscillator/IndPrettyGoodOscillator.h"
+    },
+    {
+      "index": 256,
+      "name": "IndPriceMomentumOscillator",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndPriceMomentumOscillator/IndPriceMomentumOscillator.h"
+    },
+    {
+      "index": 257,
+      "name": "IndQStick",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndQStick/IndQStick.h"
+    },
+    {
+      "index": 258,
+      "name": "IndRMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndRMA/IndRMA.h"
+    },
+    {
+      "index": 259,
+      "name": "IndROC",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndROC/IndROC.h"
+    },
+    {
+      "index": 260,
+      "name": "IndROCR",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndROCR/IndROCR.h"
+    },
+    {
+      "index": 261,
+      "name": "IndRSI",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndRSI/IndRSI.h"
+    },
+    {
+      "index": 262,
+      "name": "IndRSX",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndRSX/IndRSX.h"
+    },
+    {
+      "index": 263,
+      "name": "IndRSquared",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndRSquared/IndRSquared.h"
+    },
+    {
+      "index": 264,
+      "name": "IndRWIHigh",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndRWIHigh/IndRWIHigh.h"
+    },
+    {
+      "index": 265,
+      "name": "IndRWILow",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndRWILow/IndRWILow.h"
+    },
+    {
+      "index": 266,
+      "name": "IndRainbowOscillator",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndRainbowOscillator/IndRainbowOscillator.h"
+    },
+    {
+      "index": 267,
+      "name": "IndRangeExpansionIndex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndRangeExpansionIndex/IndRangeExpansionIndex.h"
+    },
+    {
+      "index": 268,
+      "name": "IndReflex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndReflex/IndReflex.h"
+    },
+    {
+      "index": 269,
+      "name": "IndRegressionChannel",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndRegressionChannel/IndRegressionChannel.h"
+    },
+    {
+      "index": 270,
+      "name": "IndRelativeMomentumIndex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndRelativeMomentumIndex/IndRelativeMomentumIndex.h"
+    },
+    {
+      "index": 271,
+      "name": "IndRelativeVigorIndex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndRelativeVigorIndex/IndRelativeVigorIndex.h"
+    },
+    {
+      "index": 272,
+      "name": "IndRelativeVolatilityIndex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndRelativeVolatilityIndex/IndRelativeVolatilityIndex.h"
+    },
+    {
+      "index": 273,
+      "name": "IndRelativeVolume",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndRelativeVolume/IndRelativeVolume.h"
+    },
+    {
+      "index": 274,
+      "name": "IndRogersSatchellVolatility",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndRogersSatchellVolatility/IndRogersSatchellVolatility.h"
+    },
+    {
+      "index": 275,
+      "name": "IndRoofingFilter",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndRoofingFilter/IndRoofingFilter.h"
+    },
+    {
+      "index": 276,
+      "name": "IndSMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndSMA/IndSMA.h"
+    },
+    {
+      "index": 277,
+      "name": "IndSMI",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndSMI/IndSMI.h"
+    },
+    {
+      "index": 278,
+      "name": "IndSMMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndSMMA/IndSMMA.h"
+    },
+    {
+      "index": 279,
+      "name": "IndSSLChannel",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndSSLChannel/IndSSLChannel.h"
+    },
+    {
+      "index": 280,
+      "name": "IndSchaffTrendCycle",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndSchaffTrendCycle/IndSchaffTrendCycle.h"
+    },
+    {
+      "index": 281,
+      "name": "IndSenkouSpanA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndSenkouSpanA/IndSenkouSpanA.h"
+    },
+    {
+      "index": 282,
+      "name": "IndSenkouSpanB",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndSenkouSpanB/IndSenkouSpanB.h"
+    },
+    {
+      "index": 283,
+      "name": "IndShannonEntropy",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndShannonEntropy/IndShannonEntropy.h"
+    },
+    {
+      "index": 284,
+      "name": "IndSineWMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndSineWMA/IndSineWMA.h"
+    },
+    {
+      "index": 285,
+      "name": "IndSineWave",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndSineWave/IndSineWave.h"
+    },
+    {
+      "index": 286,
+      "name": "IndSkewness",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndSkewness/IndSkewness.h"
+    },
+    {
+      "index": 287,
+      "name": "IndSmoothedROC",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndSmoothedROC/IndSmoothedROC.h"
+    },
+    {
+      "index": 288,
+      "name": "IndSpearmanRank",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndSpearmanRank/IndSpearmanRank.h"
+    },
+    {
+      "index": 289,
+      "name": "IndSpecialK",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndSpecialK/IndSpecialK.h"
+    },
+    {
+      "index": 290,
+      "name": "IndStandardError",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndStandardError/IndStandardError.h"
+    },
+    {
+      "index": 291,
+      "name": "IndStandardPivotPoints",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndStandardPivotPoints/IndStandardPivotPoints.h"
+    },
+    {
+      "index": 292,
+      "name": "IndStdDev",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndStdDev/IndStdDev.h"
+    },
+    {
+      "index": 293,
+      "name": "IndStochRSI",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndStochRSI/IndStochRSI.h"
+    },
+    {
+      "index": 294,
+      "name": "IndStochasticFast",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndStochasticFast/IndStochasticFast.h"
+    },
+    {
+      "index": 295,
+      "name": "IndStochasticFull",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndStochasticFull/IndStochasticFull.h"
+    },
+    {
+      "index": 296,
+      "name": "IndStochasticPop",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndStochasticPop/IndStochasticPop.h"
+    },
+    {
+      "index": 297,
+      "name": "IndStochasticSlow",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndStochasticSlow/IndStochasticSlow.h"
+    },
+    {
+      "index": 298,
+      "name": "IndSuperSmoother",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndSuperSmoother/IndSuperSmoother.h"
+    },
+    {
+      "index": 299,
+      "name": "IndSupertrend",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndSupertrend/IndSupertrend.h"
+    },
+    {
+      "index": 300,
+      "name": "IndSwenlinTradingOscillator",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndSwenlinTradingOscillator/IndSwenlinTradingOscillator.h"
+    },
+    {
+      "index": 301,
+      "name": "IndSwingIndex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndSwingIndex/IndSwingIndex.h"
+    },
+    {
+      "index": 302,
+      "name": "IndT3",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndT3/IndT3.h"
+    },
+    {
+      "index": 303,
+      "name": "IndTDSequential",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndTDSequential/IndTDSequential.h"
+    },
+    {
+      "index": 304,
+      "name": "IndTEMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndTEMA/IndTEMA.h"
+    },
+    {
+      "index": 305,
+      "name": "IndTRIMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndTRIMA/IndTRIMA.h"
+    },
+    {
+      "index": 306,
+      "name": "IndTRIX",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndTRIX/IndTRIX.h"
+    },
+    {
+      "index": 307,
+      "name": "IndTSF",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndTSF/IndTSF.h"
+    },
+    {
+      "index": 308,
+      "name": "IndTSI",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndTSI/IndTSI.h"
+    },
+    {
+      "index": 309,
+      "name": "IndTSMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndTSMA/IndTSMA.h"
+    },
+    {
+      "index": 310,
+      "name": "IndTTMSqueeze",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndTTMSqueeze/IndTTMSqueeze.h"
+    },
+    {
+      "index": 311,
+      "name": "IndTenkanSen",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndTenkanSen/IndTenkanSen.h"
+    },
+    {
+      "index": 312,
+      "name": "IndTrendFlex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndTrendFlex/IndTrendFlex.h"
+    },
+    {
+      "index": 313,
+      "name": "IndTrendIntensityIndex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndTrendIntensityIndex/IndTrendIntensityIndex.h"
+    },
+    {
+      "index": 314,
+      "name": "IndTrueRange",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndTrueRange/IndTrueRange.h"
+    },
+    {
+      "index": 315,
+      "name": "IndTwiggsMoneyFlow",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndTwiggsMoneyFlow/IndTwiggsMoneyFlow.h"
+    },
+    {
+      "index": 316,
+      "name": "IndTypicalPrice",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndTypicalPrice/IndTypicalPrice.h"
+    },
+    {
+      "index": 317,
+      "name": "IndUTBot",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndUTBot/IndUTBot.h"
+    },
+    {
+      "index": 318,
+      "name": "IndUlcerIndex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndUlcerIndex/IndUlcerIndex.h"
+    },
+    {
+      "index": 319,
+      "name": "IndUltimateOscillator",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndUltimateOscillator/IndUltimateOscillator.h"
+    },
+    {
+      "index": 320,
+      "name": "IndUpDownRatio",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/IndUpDownRatio/IndUpDownRatio.h"
+    },
+    {
+      "index": 321,
+      "name": "IndUpDownVolumeRatio",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/IndUpDownVolumeRatio/IndUpDownVolumeRatio.h"
+    },
+    {
+      "index": 322,
+      "name": "IndVHF",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndVHF/IndVHF.h"
+    },
+    {
+      "index": 323,
+      "name": "IndVIDYA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndVIDYA/IndVIDYA.h"
+    },
+    {
+      "index": 324,
+      "name": "IndVWAP",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndVWAP/IndVWAP.h"
+    },
+    {
+      "index": 325,
+      "name": "IndVWAPBands",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndVWAPBands/IndVWAPBands.h"
+    },
+    {
+      "index": 326,
+      "name": "IndVWEMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndVWEMA/IndVWEMA.h"
+    },
+    {
+      "index": 327,
+      "name": "IndVWMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndVWMA/IndVWMA.h"
+    },
+    {
+      "index": 328,
+      "name": "IndVariance",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndVariance/IndVariance.h"
+    },
+    {
+      "index": 329,
+      "name": "IndVolatilityRatio",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndVolatilityRatio/IndVolatilityRatio.h"
+    },
+    {
+      "index": 330,
+      "name": "IndVolatilityStop",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndVolatilityStop/IndVolatilityStop.h"
+    },
+    {
+      "index": 331,
+      "name": "IndVolumeAverage",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndVolumeAverage/IndVolumeAverage.h"
+    },
+    {
+      "index": 332,
+      "name": "IndVolumeDelta",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndVolumeDelta/IndVolumeDelta.h"
+    },
+    {
+      "index": 333,
+      "name": "IndVolumeOscillator",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndVolumeOscillator/IndVolumeOscillator.h"
+    },
+    {
+      "index": 334,
+      "name": "IndVolumePriceTrend",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndVolumePriceTrend/IndVolumePriceTrend.h"
+    },
+    {
+      "index": 335,
+      "name": "IndVolumeRateOfChange",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndVolumeRateOfChange/IndVolumeRateOfChange.h"
+    },
+    {
+      "index": 336,
+      "name": "IndVolumeWeightedMovingAverage",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndVolumeWeightedMovingAverage/IndVolumeWeightedMovingAverage.h"
+    },
+    {
+      "index": 337,
+      "name": "IndVolumeZoneOscillator",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndVolumeZoneOscillator/IndVolumeZoneOscillator.h"
+    },
+    {
+      "index": 338,
+      "name": "IndVortex",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndVortex/IndVortex.h"
+    },
+    {
+      "index": 339,
+      "name": "IndWMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndWMA/IndWMA.h"
+    },
+    {
+      "index": 340,
+      "name": "IndWaveTrend",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndWaveTrend/IndWaveTrend.h"
+    },
+    {
+      "index": 341,
+      "name": "IndWeightedClose",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndWeightedClose/IndWeightedClose.h"
+    },
+    {
+      "index": 342,
+      "name": "IndWilderVolatilitySystem",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndWilderVolatilitySystem/IndWilderVolatilitySystem.h"
+    },
+    {
+      "index": 343,
+      "name": "IndWildersMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndWildersMA/IndWildersMA.h"
+    },
+    {
+      "index": 344,
+      "name": "IndWilliamsAccumulationDistribution",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndWilliamsAccumulationDistribution/IndWilliamsAccumulationDistribution.h"
+    },
+    {
+      "index": 345,
+      "name": "IndWilliamsR",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndWilliamsR/IndWilliamsR.h"
+    },
+    {
+      "index": 346,
+      "name": "IndWoodiePivotPoints",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndWoodiePivotPoints/IndWoodiePivotPoints.h"
+    },
+    {
+      "index": 347,
+      "name": "IndYangZhangVolatility",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndYangZhangVolatility/IndYangZhangVolatility.h"
+    },
+    {
+      "index": 348,
+      "name": "IndZLEMA",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndZLEMA/IndZLEMA.h"
+    },
+    {
+      "index": 349,
+      "name": "IndZScore",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndZScore/IndZScore.h"
+    },
+    {
+      "index": 350,
+      "name": "IndZeroLagMACD",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndZeroLagMACD/IndZeroLagMACD.h"
+    },
+    {
+      "index": 351,
+      "name": "IndZigZag",
+      "family": "Ind",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/IndZigZag/IndZigZag.h"
+    },
+    {
+      "index": 352,
+      "name": "InstAnalogGauge",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstAnalogGauge/InstAnalogGauge.h"
+    },
+    {
+      "index": 353,
+      "name": "InstBarMeter",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstBarMeter/InstBarMeter.h"
+    },
+    {
+      "index": 354,
+      "name": "InstBeacon",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstBeacon/InstBeacon.h"
+    },
+    {
+      "index": 355,
+      "name": "InstBezel",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstBezel/InstBezel.h"
+    },
+    {
+      "index": 356,
+      "name": "InstCircuitBreaker",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstCircuitBreaker/InstCircuitBreaker.h"
+    },
+    {
+      "index": 357,
+      "name": "InstControlPanel",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstControlPanel/InstControlPanel.h"
+    },
+    {
+      "index": 358,
+      "name": "InstDigitalReadout",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstDigitalReadout/InstDigitalReadout.h"
+    },
+    {
+      "index": 359,
+      "name": "InstEmergencyStop",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstEmergencyStop/InstEmergencyStop.h"
+    },
+    {
+      "index": 360,
+      "name": "InstFlowMeter",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstFlowMeter/InstFlowMeter.h"
+    },
+    {
+      "index": 361,
+      "name": "InstHorizontalTankLevel",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstHorizontalTankLevel/InstHorizontalTankLevel.h"
+    },
+    {
+      "index": 362,
+      "name": "InstKeySwitch",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/InstKeySwitch/InstKeySwitch.h"
+    },
+    {
+      "index": 363,
+      "name": "InstLampTestButton",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/InstLampTestButton/InstLampTestButton.h"
+    },
+    {
+      "index": 364,
+      "name": "InstLedBlue",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstLedBlue/InstLedBlue.h"
+    },
+    {
+      "index": 365,
+      "name": "InstLedDigits1",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstLedDigits1/InstLedDigits1.h"
+    },
+    {
+      "index": 366,
+      "name": "InstLedDigits2",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstLedDigits2/InstLedDigits2.h"
+    },
+    {
+      "index": 367,
+      "name": "InstLedDigits3",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstLedDigits3/InstLedDigits3.h"
+    },
+    {
+      "index": 368,
+      "name": "InstLedDigits4",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstLedDigits4/InstLedDigits4.h"
+    },
+    {
+      "index": 369,
+      "name": "InstLedDigits5",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstLedDigits5/InstLedDigits5.h"
+    },
+    {
+      "index": 370,
+      "name": "InstLedDigits6",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstLedDigits6/InstLedDigits6.h"
+    },
+    {
+      "index": 371,
+      "name": "InstLedGreen",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstLedGreen/InstLedGreen.h"
+    },
+    {
+      "index": 372,
+      "name": "InstLedRed",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstLedRed/InstLedRed.h"
+    },
+    {
+      "index": 373,
+      "name": "InstLevelColumnGauge",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstLevelColumnGauge/InstLevelColumnGauge.h"
+    },
+    {
+      "index": 374,
+      "name": "InstLevelTransmitter",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstLevelTransmitter/InstLevelTransmitter.h"
+    },
+    {
+      "index": 375,
+      "name": "InstManometer",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstManometer/InstManometer.h"
+    },
+    {
+      "index": 376,
+      "name": "InstNameplate",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstNameplate/InstNameplate.h"
+    },
+    {
+      "index": 377,
+      "name": "InstNeedleEdgewise",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstNeedleEdgewise/InstNeedleEdgewise.h"
+    },
+    {
+      "index": 378,
+      "name": "InstNeedleKnifeEdge",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstNeedleKnifeEdge/InstNeedleKnifeEdge.h"
+    },
+    {
+      "index": 379,
+      "name": "InstNeedleTapered",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstNeedleTapered/InstNeedleTapered.h"
+    },
+    {
+      "index": 380,
+      "name": "InstNeedleVu",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstNeedleVu/InstNeedleVu.h"
+    },
+    {
+      "index": 381,
+      "name": "InstOpenChannelLevel",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstOpenChannelLevel/InstOpenChannelLevel.h"
+    },
+    {
+      "index": 382,
+      "name": "InstPanelLampAmber",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstPanelLampAmber/InstPanelLampAmber.h"
+    },
+    {
+      "index": 383,
+      "name": "InstPanelLampBlue",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstPanelLampBlue/InstPanelLampBlue.h"
+    },
+    {
+      "index": 384,
+      "name": "InstPanelLampGreen",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstPanelLampGreen/InstPanelLampGreen.h"
+    },
+    {
+      "index": 385,
+      "name": "InstPanelLampRed",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstPanelLampRed/InstPanelLampRed.h"
+    },
+    {
+      "index": 386,
+      "name": "InstPanelLampWhite",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstPanelLampWhite/InstPanelLampWhite.h"
+    },
+    {
+      "index": 387,
+      "name": "InstPanelPlate",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstPanelPlate/InstPanelPlate.h"
+    },
+    {
+      "index": 388,
+      "name": "InstPressureGauge",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstPressureGauge/InstPressureGauge.h"
+    },
+    {
+      "index": 389,
+      "name": "InstPushButton",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/InstPushButton/InstPushButton.h"
+    },
+    {
+      "index": 390,
+      "name": "InstPushButtonLatching",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/InstPushButtonLatching/InstPushButtonLatching.h"
+    },
+    {
+      "index": 391,
+      "name": "InstRgbStatusLed",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstRgbStatusLed/InstRgbStatusLed.h"
+    },
+    {
+      "index": 392,
+      "name": "InstRockerSwitch",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/InstRockerSwitch/InstRockerSwitch.h"
+    },
+    {
+      "index": 393,
+      "name": "InstRockerSwitchDouble",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/InstRockerSwitchDouble/InstRockerSwitchDouble.h"
+    },
+    {
+      "index": 394,
+      "name": "InstRockerSwitchIlluminated",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/InstRockerSwitchIlluminated/InstRockerSwitchIlluminated.h"
+    },
+    {
+      "index": 395,
+      "name": "InstRotarySelector",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstRotarySelector/InstRotarySelector.h"
+    },
+    {
+      "index": 396,
+      "name": "InstSeg14Display1",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstSeg14Display1/InstSeg14Display1.h"
+    },
+    {
+      "index": 397,
+      "name": "InstSeg14Display2",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstSeg14Display2/InstSeg14Display2.h"
+    },
+    {
+      "index": 398,
+      "name": "InstSeg14Display3",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstSeg14Display3/InstSeg14Display3.h"
+    },
+    {
+      "index": 399,
+      "name": "InstSeg14Display4",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstSeg14Display4/InstSeg14Display4.h"
+    },
+    {
+      "index": 400,
+      "name": "InstSeg14Display5",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstSeg14Display5/InstSeg14Display5.h"
+    },
+    {
+      "index": 401,
+      "name": "InstSeg14Display6",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstSeg14Display6/InstSeg14Display6.h"
+    },
+    {
+      "index": 402,
+      "name": "InstSeg16Display1",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstSeg16Display1/InstSeg16Display1.h"
+    },
+    {
+      "index": 403,
+      "name": "InstSeg16Display2",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstSeg16Display2/InstSeg16Display2.h"
+    },
+    {
+      "index": 404,
+      "name": "InstSeg16Display3",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstSeg16Display3/InstSeg16Display3.h"
+    },
+    {
+      "index": 405,
+      "name": "InstSeg16Display4",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstSeg16Display4/InstSeg16Display4.h"
+    },
+    {
+      "index": 406,
+      "name": "InstSeg16Display5",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstSeg16Display5/InstSeg16Display5.h"
+    },
+    {
+      "index": 407,
+      "name": "InstSeg16Display6",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstSeg16Display6/InstSeg16Display6.h"
+    },
+    {
+      "index": 408,
+      "name": "InstSightGlassLevel",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstSightGlassLevel/InstSightGlassLevel.h"
+    },
+    {
+      "index": 409,
+      "name": "InstSlideSwitch",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/InstSlideSwitch/InstSlideSwitch.h"
+    },
+    {
+      "index": 410,
+      "name": "InstSphericalTankLevel",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstSphericalTankLevel/InstSphericalTankLevel.h"
+    },
+    {
+      "index": 411,
+      "name": "InstStackLight",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 260,
+      "default_h": 180,
+      "header": "widgets/components/InstStackLight/InstStackLight.h"
+    },
+    {
+      "index": 412,
+      "name": "InstTankLevelAlarms",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstTankLevelAlarms/InstTankLevelAlarms.h"
+    },
+    {
+      "index": 413,
+      "name": "InstTemperatureGauge",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstTemperatureGauge/InstTemperatureGauge.h"
+    },
+    {
+      "index": 414,
+      "name": "InstToggleSwitch",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/InstToggleSwitch/InstToggleSwitch.h"
+    },
+    {
+      "index": 415,
+      "name": "InstToggleSwitchIlluminated",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/InstToggleSwitchIlluminated/InstToggleSwitchIlluminated.h"
+    },
+    {
+      "index": 416,
+      "name": "InstVerticalTankLevel",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstVerticalTankLevel/InstVerticalTankLevel.h"
+    },
+    {
+      "index": 417,
+      "name": "InstVuMeter",
+      "family": "Inst",
+      "section": "Instrumentation",
+      "section_index": 10,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/InstVuMeter/InstVuMeter.h"
+    },
+    {
+      "index": 418,
+      "name": "StockAccumulationDistribution",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockAccumulationDistribution/StockAccumulationDistribution.h"
+    },
+    {
+      "index": 419,
+      "name": "StockAreaChart",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockAreaChart/StockAreaChart.h"
+    },
+    {
+      "index": 420,
+      "name": "StockArrow",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockArrow/StockArrow.h"
+    },
+    {
+      "index": 421,
+      "name": "StockBaselineChart",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockBaselineChart/StockBaselineChart.h"
+    },
+    {
+      "index": 422,
+      "name": "StockBrush",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockBrush/StockBrush.h"
+    },
+    {
+      "index": 423,
+      "name": "StockCandlestickChart",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockCandlestickChart/StockCandlestickChart.h"
+    },
+    {
+      "index": 424,
+      "name": "StockCorrelationView",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockCorrelationView/StockCorrelationView.h"
+    },
+    {
+      "index": 425,
+      "name": "StockEllipse",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockEllipse/StockEllipse.h"
+    },
+    {
+      "index": 426,
+      "name": "StockFibExtension",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockFibExtension/StockFibExtension.h"
+    },
+    {
+      "index": 427,
+      "name": "StockFibRetracement",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockFibRetracement/StockFibRetracement.h"
+    },
+    {
+      "index": 428,
+      "name": "StockHeikinAshi",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockHeikinAshi/StockHeikinAshi.h"
+    },
+    {
+      "index": 429,
+      "name": "StockHollowCandles",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockHollowCandles/StockHollowCandles.h"
+    },
+    {
+      "index": 430,
+      "name": "StockHorizontalLine",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockHorizontalLine/StockHorizontalLine.h"
+    },
+    {
+      "index": 431,
+      "name": "StockIndexedComparison",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockIndexedComparison/StockIndexedComparison.h"
+    },
+    {
+      "index": 432,
+      "name": "StockLineChart",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockLineChart/StockLineChart.h"
+    },
+    {
+      "index": 433,
+      "name": "StockMeasureTool",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockMeasureTool/StockMeasureTool.h"
+    },
+    {
+      "index": 434,
+      "name": "StockMoneyFlowChart",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockMoneyFlowChart/StockMoneyFlowChart.h"
+    },
+    {
+      "index": 435,
+      "name": "StockMultiSymbolChart",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockMultiSymbolChart/StockMultiSymbolChart.h"
+    },
+    {
+      "index": 436,
+      "name": "StockOBVChart",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockOBVChart/StockOBVChart.h"
+    },
+    {
+      "index": 437,
+      "name": "StockOHLCBarChart",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockOHLCBarChart/StockOHLCBarChart.h"
+    },
+    {
+      "index": 438,
+      "name": "StockOverlayChart",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockOverlayChart/StockOverlayChart.h"
+    },
+    {
+      "index": 439,
+      "name": "StockParallelChannel",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockParallelChannel/StockParallelChannel.h"
+    },
+    {
+      "index": 440,
+      "name": "StockPitchfork",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockPitchfork/StockPitchfork.h"
+    },
+    {
+      "index": 441,
+      "name": "StockPriceLabel",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/StockPriceLabel/StockPriceLabel.h"
+    },
+    {
+      "index": 442,
+      "name": "StockRatioChart",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockRatioChart/StockRatioChart.h"
+    },
+    {
+      "index": 443,
+      "name": "StockRectangle",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockRectangle/StockRectangle.h"
+    },
+    {
+      "index": 444,
+      "name": "StockRelativePerformance",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockRelativePerformance/StockRelativePerformance.h"
+    },
+    {
+      "index": 445,
+      "name": "StockRenko",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockRenko/StockRenko.h"
+    },
+    {
+      "index": 446,
+      "name": "StockSectorComparison",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockSectorComparison/StockSectorComparison.h"
+    },
+    {
+      "index": 447,
+      "name": "StockSpreadChart",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockSpreadChart/StockSpreadChart.h"
+    },
+    {
+      "index": 448,
+      "name": "StockTextAnnotation",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockTextAnnotation/StockTextAnnotation.h"
+    },
+    {
+      "index": 449,
+      "name": "StockTrendline",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockTrendline/StockTrendline.h"
+    },
+    {
+      "index": 450,
+      "name": "StockVWAP",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockVWAP/StockVWAP.h"
+    },
+    {
+      "index": 451,
+      "name": "StockVerticalLine",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockVerticalLine/StockVerticalLine.h"
+    },
+    {
+      "index": 452,
+      "name": "StockVolumeBars",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockVolumeBars/StockVolumeBars.h"
+    },
+    {
+      "index": 453,
+      "name": "StockVolumeCandles",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockVolumeCandles/StockVolumeCandles.h"
+    },
+    {
+      "index": 454,
+      "name": "StockVolumeProfile",
+      "family": "Stock",
+      "section": "Stock Market",
+      "section_index": 9,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/StockVolumeProfile/StockVolumeProfile.h"
+    },
+    {
+      "index": 455,
+      "name": "TActionList",
+      "family": "T",
+      "section": "Menus & Toolbars",
+      "section_index": 7,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TActionList/TActionList.h"
+    },
+    {
+      "index": 456,
+      "name": "TApplicationProperties",
+      "family": "T",
+      "section": "Misc / X",
+      "section_index": 8,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TApplicationProperties/TApplicationProperties.h"
+    },
+    {
+      "index": 457,
+      "name": "TArrow",
+      "family": "T",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TArrow/TArrow.h"
+    },
+    {
+      "index": 458,
+      "name": "TBevel",
+      "family": "T",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TBevel/TBevel.h"
+    },
+    {
+      "index": 459,
+      "name": "TBitBtn",
+      "family": "T",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TBitBtn/TBitBtn.h"
+    },
+    {
+      "index": 460,
+      "name": "TButton",
+      "family": "T",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/TButton/TButton.h"
+    },
+    {
+      "index": 461,
+      "name": "TButtonPanel",
+      "family": "T",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/TButtonPanel/TButtonPanel.h"
+    },
+    {
+      "index": 462,
+      "name": "TCalcEdit",
+      "family": "T",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/TCalcEdit/TCalcEdit.h"
+    },
+    {
+      "index": 463,
+      "name": "TCalculatorDialog",
+      "family": "T",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/TCalculatorDialog/TCalculatorDialog.h"
+    },
+    {
+      "index": 464,
+      "name": "TCalendar",
+      "family": "T",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TCalendar/TCalendar.h"
+    },
+    {
+      "index": 465,
+      "name": "TCalendarDialog",
+      "family": "T",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/TCalendarDialog/TCalendarDialog.h"
+    },
+    {
+      "index": 466,
+      "name": "TCheckBox",
+      "family": "T",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/TCheckBox/TCheckBox.h"
+    },
+    {
+      "index": 467,
+      "name": "TCheckComboBox",
+      "family": "T",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/TCheckComboBox/TCheckComboBox.h"
+    },
+    {
+      "index": 468,
+      "name": "TCheckGroup",
+      "family": "T",
+      "section": "Views & Lists",
+      "section_index": 6,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/TCheckGroup/TCheckGroup.h"
+    },
+    {
+      "index": 469,
+      "name": "TCheckListBox",
+      "family": "T",
+      "section": "Views & Lists",
+      "section_index": 6,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/TCheckListBox/TCheckListBox.h"
+    },
+    {
+      "index": 470,
+      "name": "TColorBox",
+      "family": "T",
+      "section": "Choosers",
+      "section_index": 5,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TColorBox/TColorBox.h"
+    },
+    {
+      "index": 471,
+      "name": "TColorButton",
+      "family": "T",
+      "section": "Choosers",
+      "section_index": 5,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/TColorButton/TColorButton.h"
+    },
+    {
+      "index": 472,
+      "name": "TColorDialog",
+      "family": "T",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/TColorDialog/TColorDialog.h"
+    },
+    {
+      "index": 473,
+      "name": "TColorListBox",
+      "family": "T",
+      "section": "Choosers",
+      "section_index": 5,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TColorListBox/TColorListBox.h"
+    },
+    {
+      "index": 474,
+      "name": "TComboBox",
+      "family": "T",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/TComboBox/TComboBox.h"
+    },
+    {
+      "index": 475,
+      "name": "TComboBoxEx",
+      "family": "T",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/TComboBoxEx/TComboBoxEx.h"
+    },
+    {
+      "index": 476,
+      "name": "TControlBar",
+      "family": "T",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TControlBar/TControlBar.h"
+    },
+    {
+      "index": 477,
+      "name": "TCoolBar",
+      "family": "T",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TCoolBar/TCoolBar.h"
+    },
+    {
+      "index": 478,
+      "name": "TDateEdit",
+      "family": "T",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/TDateEdit/TDateEdit.h"
+    },
+    {
+      "index": 479,
+      "name": "TDateTimePicker",
+      "family": "T",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TDateTimePicker/TDateTimePicker.h"
+    },
+    {
+      "index": 480,
+      "name": "TDirectoryEdit",
+      "family": "T",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/TDirectoryEdit/TDirectoryEdit.h"
+    },
+    {
+      "index": 481,
+      "name": "TDrawGrid",
+      "family": "T",
+      "section": "Views & Lists",
+      "section_index": 6,
+      "default_w": 260,
+      "default_h": 180,
+      "header": "widgets/components/TDrawGrid/TDrawGrid.h"
+    },
+    {
+      "index": 482,
+      "name": "TEdit",
+      "family": "T",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/TEdit/TEdit.h"
+    },
+    {
+      "index": 483,
+      "name": "TEditButton",
+      "family": "T",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/TEditButton/TEditButton.h"
+    },
+    {
+      "index": 484,
+      "name": "TFileListBox",
+      "family": "T",
+      "section": "Choosers",
+      "section_index": 5,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TFileListBox/TFileListBox.h"
+    },
+    {
+      "index": 485,
+      "name": "TFileNameEdit",
+      "family": "T",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/TFileNameEdit/TFileNameEdit.h"
+    },
+    {
+      "index": 486,
+      "name": "TFilterComboBox",
+      "family": "T",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/TFilterComboBox/TFilterComboBox.h"
+    },
+    {
+      "index": 487,
+      "name": "TFindDialog",
+      "family": "T",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/TFindDialog/TFindDialog.h"
+    },
+    {
+      "index": 488,
+      "name": "TFloatSpinEdit",
+      "family": "T",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/TFloatSpinEdit/TFloatSpinEdit.h"
+    },
+    {
+      "index": 489,
+      "name": "TFlowPanel",
+      "family": "T",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TFlowPanel/TFlowPanel.h"
+    },
+    {
+      "index": 490,
+      "name": "TFontDialog",
+      "family": "T",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/TFontDialog/TFontDialog.h"
+    },
+    {
+      "index": 491,
+      "name": "TForm",
+      "family": "T",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/TForm/TForm.h"
+    },
+    {
+      "index": 492,
+      "name": "TFrame",
+      "family": "T",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TFrame/TFrame.h"
+    },
+    {
+      "index": 493,
+      "name": "TGroupBox",
+      "family": "T",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TGroupBox/TGroupBox.h"
+    },
+    {
+      "index": 494,
+      "name": "THeaderControl",
+      "family": "T",
+      "section": "Views & Lists",
+      "section_index": 6,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/THeaderControl/THeaderControl.h"
+    },
+    {
+      "index": 495,
+      "name": "TImage",
+      "family": "T",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TImage/TImage.h"
+    },
+    {
+      "index": 496,
+      "name": "TImageList",
+      "family": "T",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TImageList/TImageList.h"
+    },
+    {
+      "index": 497,
+      "name": "TLabel",
+      "family": "T",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/TLabel/TLabel.h"
+    },
+    {
+      "index": 498,
+      "name": "TLabeledEdit",
+      "family": "T",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/TLabeledEdit/TLabeledEdit.h"
+    },
+    {
+      "index": 499,
+      "name": "TListBox",
+      "family": "T",
+      "section": "Views & Lists",
+      "section_index": 6,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TListBox/TListBox.h"
+    },
+    {
+      "index": 500,
+      "name": "TListView",
+      "family": "T",
+      "section": "Views & Lists",
+      "section_index": 6,
+      "default_w": 260,
+      "default_h": 180,
+      "header": "widgets/components/TListView/TListView.h"
+    },
+    {
+      "index": 501,
+      "name": "TMainMenu",
+      "family": "T",
+      "section": "Menus & Toolbars",
+      "section_index": 7,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TMainMenu/TMainMenu.h"
+    },
+    {
+      "index": 502,
+      "name": "TMaskEdit",
+      "family": "T",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/TMaskEdit/TMaskEdit.h"
+    },
+    {
+      "index": 503,
+      "name": "TMemo",
+      "family": "T",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 260,
+      "default_h": 180,
+      "header": "widgets/components/TMemo/TMemo.h"
+    },
+    {
+      "index": 504,
+      "name": "TNotebook",
+      "family": "T",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 260,
+      "default_h": 180,
+      "header": "widgets/components/TNotebook/TNotebook.h"
+    },
+    {
+      "index": 505,
+      "name": "TOpenDialog",
+      "family": "T",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/TOpenDialog/TOpenDialog.h"
+    },
+    {
+      "index": 506,
+      "name": "TOpenPictureDialog",
+      "family": "T",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/TOpenPictureDialog/TOpenPictureDialog.h"
+    },
+    {
+      "index": 507,
+      "name": "TPageControl",
+      "family": "T",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 260,
+      "default_h": 180,
+      "header": "widgets/components/TPageControl/TPageControl.h"
+    },
+    {
+      "index": 508,
+      "name": "TPageSetupDialog",
+      "family": "T",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/TPageSetupDialog/TPageSetupDialog.h"
+    },
+    {
+      "index": 509,
+      "name": "TPaintBox",
+      "family": "T",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TPaintBox/TPaintBox.h"
+    },
+    {
+      "index": 510,
+      "name": "TPairSplitter",
+      "family": "T",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TPairSplitter/TPairSplitter.h"
+    },
+    {
+      "index": 511,
+      "name": "TPanel",
+      "family": "T",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TPanel/TPanel.h"
+    },
+    {
+      "index": 512,
+      "name": "TPopupMenu",
+      "family": "T",
+      "section": "Menus & Toolbars",
+      "section_index": 7,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TPopupMenu/TPopupMenu.h"
+    },
+    {
+      "index": 513,
+      "name": "TPopupNotifier",
+      "family": "T",
+      "section": "Menus & Toolbars",
+      "section_index": 7,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TPopupNotifier/TPopupNotifier.h"
+    },
+    {
+      "index": 514,
+      "name": "TPrintDialog",
+      "family": "T",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/TPrintDialog/TPrintDialog.h"
+    },
+    {
+      "index": 515,
+      "name": "TPrinterSetupDialog",
+      "family": "T",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/TPrinterSetupDialog/TPrinterSetupDialog.h"
+    },
+    {
+      "index": 516,
+      "name": "TProgressBar",
+      "family": "T",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/TProgressBar/TProgressBar.h"
+    },
+    {
+      "index": 517,
+      "name": "TRadioButton",
+      "family": "T",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/TRadioButton/TRadioButton.h"
+    },
+    {
+      "index": 518,
+      "name": "TRadioGroup",
+      "family": "T",
+      "section": "Views & Lists",
+      "section_index": 6,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/TRadioGroup/TRadioGroup.h"
+    },
+    {
+      "index": 519,
+      "name": "TReplaceDialog",
+      "family": "T",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/TReplaceDialog/TReplaceDialog.h"
+    },
+    {
+      "index": 520,
+      "name": "TSaveDialog",
+      "family": "T",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/TSaveDialog/TSaveDialog.h"
+    },
+    {
+      "index": 521,
+      "name": "TSavePictureDialog",
+      "family": "T",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/TSavePictureDialog/TSavePictureDialog.h"
+    },
+    {
+      "index": 522,
+      "name": "TScrollBar",
+      "family": "T",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/TScrollBar/TScrollBar.h"
+    },
+    {
+      "index": 523,
+      "name": "TScrollBox",
+      "family": "T",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TScrollBox/TScrollBox.h"
+    },
+    {
+      "index": 524,
+      "name": "TSelectDirectoryDialog",
+      "family": "T",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/TSelectDirectoryDialog/TSelectDirectoryDialog.h"
+    },
+    {
+      "index": 525,
+      "name": "TShape",
+      "family": "T",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TShape/TShape.h"
+    },
+    {
+      "index": 526,
+      "name": "TShellListView",
+      "family": "T",
+      "section": "Views & Lists",
+      "section_index": 6,
+      "default_w": 260,
+      "default_h": 180,
+      "header": "widgets/components/TShellListView/TShellListView.h"
+    },
+    {
+      "index": 527,
+      "name": "TShellTreeView",
+      "family": "T",
+      "section": "Views & Lists",
+      "section_index": 6,
+      "default_w": 260,
+      "default_h": 180,
+      "header": "widgets/components/TShellTreeView/TShellTreeView.h"
+    },
+    {
+      "index": 528,
+      "name": "TSpeedButton",
+      "family": "T",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/TSpeedButton/TSpeedButton.h"
+    },
+    {
+      "index": 529,
+      "name": "TSpinEdit",
+      "family": "T",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/TSpinEdit/TSpinEdit.h"
+    },
+    {
+      "index": 530,
+      "name": "TSplitter",
+      "family": "T",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TSplitter/TSplitter.h"
+    },
+    {
+      "index": 531,
+      "name": "TStaticText",
+      "family": "T",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TStaticText/TStaticText.h"
+    },
+    {
+      "index": 532,
+      "name": "TStatusBar",
+      "family": "T",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/TStatusBar/TStatusBar.h"
+    },
+    {
+      "index": 533,
+      "name": "TStringGrid",
+      "family": "T",
+      "section": "Views & Lists",
+      "section_index": 6,
+      "default_w": 260,
+      "default_h": 180,
+      "header": "widgets/components/TStringGrid/TStringGrid.h"
+    },
+    {
+      "index": 534,
+      "name": "TTabControl",
+      "family": "T",
+      "section": "Containers & Layout",
+      "section_index": 1,
+      "default_w": 260,
+      "default_h": 180,
+      "header": "widgets/components/TTabControl/TTabControl.h"
+    },
+    {
+      "index": 535,
+      "name": "TTaskDialog",
+      "family": "T",
+      "section": "Windows & Dialogs",
+      "section_index": 0,
+      "default_w": 300,
+      "default_h": 220,
+      "header": "widgets/components/TTaskDialog/TTaskDialog.h"
+    },
+    {
+      "index": 536,
+      "name": "TTimeEdit",
+      "family": "T",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/TTimeEdit/TTimeEdit.h"
+    },
+    {
+      "index": 537,
+      "name": "TTimer",
+      "family": "T",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TTimer/TTimer.h"
+    },
+    {
+      "index": 538,
+      "name": "TToggleBox",
+      "family": "T",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/TToggleBox/TToggleBox.h"
+    },
+    {
+      "index": 539,
+      "name": "TToolBar",
+      "family": "T",
+      "section": "Menus & Toolbars",
+      "section_index": 7,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TToolBar/TToolBar.h"
+    },
+    {
+      "index": 540,
+      "name": "TTrackBar",
+      "family": "T",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TTrackBar/TTrackBar.h"
+    },
+    {
+      "index": 541,
+      "name": "TTrayIcon",
+      "family": "T",
+      "section": "Display",
+      "section_index": 3,
+      "default_w": 200,
+      "default_h": 90,
+      "header": "widgets/components/TTrayIcon/TTrayIcon.h"
+    },
+    {
+      "index": 542,
+      "name": "TTreeView",
+      "family": "T",
+      "section": "Views & Lists",
+      "section_index": 6,
+      "default_w": 260,
+      "default_h": 180,
+      "header": "widgets/components/TTreeView/TTreeView.h"
+    },
+    {
+      "index": 543,
+      "name": "TUpDown",
+      "family": "T",
+      "section": "Buttons",
+      "section_index": 2,
+      "default_w": 150,
+      "default_h": 36,
+      "header": "widgets/components/TUpDown/TUpDown.h"
+    },
+    {
+      "index": 544,
+      "name": "TValueListEditor",
+      "family": "T",
+      "section": "Text & Entry",
+      "section_index": 4,
+      "default_w": 180,
+      "default_h": 30,
+      "header": "widgets/components/TValueListEditor/TValueListEditor.h"
+    },
+    {
+      "index": 545,
+      "name": "XGraph",
+      "family": "X",
+      "section": "Misc / X",
+      "section_index": 8,
+      "default_w": 320,
+      "default_h": 200,
+      "header": "widgets/components/XGraph/XGraph.h"
+    },
+    {
+      "index": 546,
+      "name": "XSpreadsheet",
+      "family": "X",
+      "section": "Misc / X",
+      "section_index": 8,
+      "default_w": 320,
+      "default_h": 200,
+      "header": "widgets/components/XSpreadsheet/XSpreadsheet.h"
+    }
+  ]
+}
