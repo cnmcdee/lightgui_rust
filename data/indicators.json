@@ -1,0 +1,2976 @@
+{
+  "_provenance": {
+    "source_repo": "https://github.com/cnmcdee/lightgui",
+    "source_head": "eb0b5fc91a3eaafd9a8d1cc0ddd1a94165822a9b",
+    "source_files": [
+      "src/indicators.h"
+    ],
+    "generated_by": "python3 tools/extract_indicators.py",
+    "regenerate": "make regen   (or: python3 tools/extract_indicators.py)",
+    "note": "Generated from the C++ sources \u2014 do not edit by hand."
+  },
+  "indicator_count": 250,
+  "plot_kinds": [
+    "Overlay",
+    "Pane",
+    "Markers"
+  ],
+  "styles": [
+    "Lines",
+    "Bars"
+  ],
+  "line_palette": [
+    {
+      "rgb": [
+        0.13,
+        0.35,
+        0.85
+      ],
+      "name": "blue"
+    },
+    {
+      "rgb": [
+        0.95,
+        0.55,
+        0.1
+      ],
+      "name": "orange"
+    },
+    {
+      "rgb": [
+        0.55,
+        0.25,
+        0.8
+      ],
+      "name": "purple"
+    },
+    {
+      "rgb": [
+        0.0,
+        0.6,
+        0.6
+      ],
+      "name": "teal"
+    },
+    {
+      "rgb": [
+        0.85,
+        0.2,
+        0.55
+      ],
+      "name": "magenta"
+    },
+    {
+      "rgb": [
+        0.55,
+        0.35,
+        0.15
+      ],
+      "name": "brown"
+    },
+    {
+      "rgb": [
+        0.2,
+        0.65,
+        0.25
+      ],
+      "name": "green"
+    },
+    {
+      "rgb": [
+        0.8,
+        0.15,
+        0.15
+      ],
+      "name": "red"
+    },
+    {
+      "rgb": [
+        0.1,
+        0.55,
+        0.8
+      ],
+      "name": "steel blue"
+    },
+    {
+      "rgb": [
+        0.65,
+        0.65,
+        0.1
+      ],
+      "name": "olive"
+    },
+    {
+      "rgb": [
+        0.35,
+        0.35,
+        0.35
+      ],
+      "name": "grey"
+    },
+    {
+      "rgb": [
+        0.9,
+        0.7,
+        0.1
+      ],
+      "name": "gold"
+    },
+    {
+      "rgb": [
+        0.25,
+        0.25,
+        0.7
+      ],
+      "name": "indigo"
+    },
+    {
+      "rgb": [
+        0.6,
+        0.2,
+        0.2
+      ],
+      "name": "brick"
+    }
+  ],
+  "line_palette_size": 14,
+  "groups": {
+    "averages": 32,
+    "bands": 28,
+    "momentum": 52,
+    "volume": 20,
+    "volatility": 43,
+    "patterns": 66,
+    "final": 9
+  },
+  "indicators": [
+    {
+      "name": "SMA",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 0,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_sma"
+    },
+    {
+      "name": "EMA",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 1,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_ema"
+    },
+    {
+      "name": "WMA",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 2,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_wma"
+    },
+    {
+      "name": "SMMA",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 3,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_smma"
+    },
+    {
+      "name": "DEMA",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 4,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_dema"
+    },
+    {
+      "name": "TEMA",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 5,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_tema"
+    },
+    {
+      "name": "TRIMA",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 6,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_trima"
+    },
+    {
+      "name": "KAMA",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 7,
+      "defaults": "10",
+      "default_params": [
+        10.0
+      ],
+      "function": "f_kama"
+    },
+    {
+      "name": "T3",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 8,
+      "defaults": "10,0.7",
+      "default_params": [
+        10.0,
+        0.7
+      ],
+      "function": "f_t3"
+    },
+    {
+      "name": "HMA",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 9,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_hma"
+    },
+    {
+      "name": "ZLEMA",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 10,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_zlema"
+    },
+    {
+      "name": "VWMA",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 11,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_vwma"
+    },
+    {
+      "name": "LSMA",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 12,
+      "defaults": "25",
+      "default_params": [
+        25.0
+      ],
+      "function": "f_lsma"
+    },
+    {
+      "name": "ALMA",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 13,
+      "defaults": "9,0.85,6",
+      "default_params": [
+        9.0,
+        0.85,
+        6.0
+      ],
+      "function": "f_alma"
+    },
+    {
+      "name": "McGinley Dynamic",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 0,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_mcginley"
+    },
+    {
+      "name": "Geometric MA",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 1,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_gma"
+    },
+    {
+      "name": "Median Price",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 2,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_median_price"
+    },
+    {
+      "name": "Typical Price",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 3,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_typical_price"
+    },
+    {
+      "name": "Weighted Close",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 4,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_weighted_close"
+    },
+    {
+      "name": "Midprice",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 5,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_midprice"
+    },
+    {
+      "name": "Midpoint",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 6,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_midpoint"
+    },
+    {
+      "name": "VWAP",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 7,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_vwap"
+    },
+    {
+      "name": "Heikin Ashi Close",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 8,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_heikin_ashi"
+    },
+    {
+      "name": "Super Smoother",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 9,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_super_smoother"
+    },
+    {
+      "name": "Decycler",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 10,
+      "defaults": "30",
+      "default_params": [
+        30.0
+      ],
+      "function": "f_decycler"
+    },
+    {
+      "name": "Gaussian Filter",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 11,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_gaussian"
+    },
+    {
+      "name": "Butterworth Filter",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 12,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_butterworth"
+    },
+    {
+      "name": "Laguerre Filter",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 13,
+      "defaults": "0.8",
+      "default_params": [
+        0.8
+      ],
+      "function": "f_laguerre"
+    },
+    {
+      "name": "VIDYA",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 0,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_vidya"
+    },
+    {
+      "name": "FRAMA",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 1,
+      "defaults": "16",
+      "default_params": [
+        16.0
+      ],
+      "function": "f_frama"
+    },
+    {
+      "name": "Variable MA",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 2,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_vma"
+    },
+    {
+      "name": "Jurik MA",
+      "group": "averages",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 3,
+      "defaults": "14,0",
+      "default_params": [
+        14.0,
+        0.0
+      ],
+      "function": "f_jma"
+    },
+    {
+      "name": "Bollinger Bands",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 0,
+      "defaults": "20,2",
+      "default_params": [
+        20.0,
+        2.0
+      ],
+      "function": "f_bollinger"
+    },
+    {
+      "name": "Bollinger %B",
+      "group": "bands",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 1,
+      "defaults": "20,2",
+      "default_params": [
+        20.0,
+        2.0
+      ],
+      "function": "f_bollinger_pb"
+    },
+    {
+      "name": "Bollinger Bandwidth",
+      "group": "bands",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 2,
+      "defaults": "20,2",
+      "default_params": [
+        20.0,
+        2.0
+      ],
+      "function": "f_bollinger_bw"
+    },
+    {
+      "name": "Keltner Channels",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 3,
+      "defaults": "20,2,10",
+      "default_params": [
+        20.0,
+        2.0,
+        10.0
+      ],
+      "function": "f_keltner"
+    },
+    {
+      "name": "Donchian Channels",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 4,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_donchian"
+    },
+    {
+      "name": "STARC Bands",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 6,
+      "defaults": "15,2,15",
+      "default_params": [
+        15.0,
+        2.0,
+        15.0
+      ],
+      "function": "f_starc"
+    },
+    {
+      "name": "MA Envelope",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 7,
+      "defaults": "20,2.5",
+      "default_params": [
+        20.0,
+        2.5
+      ],
+      "function": "f_envelope"
+    },
+    {
+      "name": "Ichimoku",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 8,
+      "defaults": "9,26,52",
+      "default_params": [
+        9.0,
+        26.0,
+        52.0
+      ],
+      "function": "f_ichimoku"
+    },
+    {
+      "name": "Supertrend",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 9,
+      "defaults": "10,3",
+      "default_params": [
+        10.0,
+        3.0
+      ],
+      "function": "f_supertrend"
+    },
+    {
+      "name": "Parabolic SAR",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 10,
+      "defaults": "0.02,0.2",
+      "default_params": [
+        0.02,
+        0.2
+      ],
+      "function": "f_sar"
+    },
+    {
+      "name": "Pivot Points Standard",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 11,
+      "defaults": "0",
+      "default_params": [
+        0.0
+      ],
+      "function": "f_pivots"
+    },
+    {
+      "name": "Pivot Points Woodie",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 12,
+      "defaults": "1",
+      "default_params": [
+        1.0
+      ],
+      "function": "f_pivots"
+    },
+    {
+      "name": "Pivot Points Camarilla",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 13,
+      "defaults": "2",
+      "default_params": [
+        2.0
+      ],
+      "function": "f_pivots"
+    },
+    {
+      "name": "Pivot Points Fibonacci",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 0,
+      "defaults": "3",
+      "default_params": [
+        3.0
+      ],
+      "function": "f_pivots"
+    },
+    {
+      "name": "Pivot Points DeMark",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 1,
+      "defaults": "4",
+      "default_params": [
+        4.0
+      ],
+      "function": "f_pivots"
+    },
+    {
+      "name": "Linear Regression Channel",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 2,
+      "defaults": "20,2",
+      "default_params": [
+        20.0,
+        2.0
+      ],
+      "function": "f_lr_channel"
+    },
+    {
+      "name": "Projection Bands",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 3,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_projection_bands"
+    },
+    {
+      "name": "ATR Bands",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 4,
+      "defaults": "14,2",
+      "default_params": [
+        14.0,
+        2.0
+      ],
+      "function": "f_atr_bands"
+    },
+    {
+      "name": "High-Low Bands",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 5,
+      "defaults": "21",
+      "default_params": [
+        21.0
+      ],
+      "function": "f_hilo_bands"
+    },
+    {
+      "name": "Fractal Chaos Bands",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 6,
+      "defaults": "21",
+      "default_params": [
+        21.0
+      ],
+      "function": "f_fractal_bands"
+    },
+    {
+      "name": "Chandelier Exit",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 7,
+      "defaults": "22,3",
+      "default_params": [
+        22.0,
+        3.0
+      ],
+      "function": "f_chandelier"
+    },
+    {
+      "name": "Alligator",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 8,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_alligator"
+    },
+    {
+      "name": "Guppy MMA",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 9,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_guppy"
+    },
+    {
+      "name": "Rainbow MA",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 10,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_rainbow"
+    },
+    {
+      "name": "VWAP Bands",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 11,
+      "defaults": "1",
+      "default_params": [
+        1.0
+      ],
+      "function": "f_vwap_bands"
+    },
+    {
+      "name": "ZigZag",
+      "group": "bands",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 12,
+      "defaults": "5",
+      "default_params": [
+        5.0
+      ],
+      "function": "f_zigzag"
+    },
+    {
+      "name": "Williams Fractals",
+      "group": "bands",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 13,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_fractals"
+    },
+    {
+      "name": "Elder Impulse",
+      "group": "bands",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 0,
+      "defaults": "13",
+      "default_params": [
+        13.0
+      ],
+      "function": "f_impulse"
+    },
+    {
+      "name": "RSI",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 0,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_rsi"
+    },
+    {
+      "name": "Laguerre RSI",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 1,
+      "defaults": "0.5",
+      "default_params": [
+        0.5
+      ],
+      "function": "f_laguerre_rsi"
+    },
+    {
+      "name": "Connors RSI",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 2,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_connors_rsi"
+    },
+    {
+      "name": "Inverse Fisher RSI",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 3,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_inv_fisher_rsi"
+    },
+    {
+      "name": "Stochastic Fast",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 4,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_stoch_fast"
+    },
+    {
+      "name": "Stochastic Slow",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 5,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_stoch_slow"
+    },
+    {
+      "name": "Stochastic Full",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 6,
+      "defaults": "14,3,3",
+      "default_params": [
+        14.0,
+        3.0,
+        3.0
+      ],
+      "function": "f_stoch_full"
+    },
+    {
+      "name": "Stochastic RSI",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 7,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_stoch_rsi"
+    },
+    {
+      "name": "SMI",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 8,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_smi"
+    },
+    {
+      "name": "Williams %R",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 9,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_williams_r"
+    },
+    {
+      "name": "CCI",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 10,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_cci"
+    },
+    {
+      "name": "CMO",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 11,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_cmo"
+    },
+    {
+      "name": "ROC",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 12,
+      "defaults": "12",
+      "default_params": [
+        12.0
+      ],
+      "function": "f_roc"
+    },
+    {
+      "name": "Momentum",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 13,
+      "defaults": "10",
+      "default_params": [
+        10.0
+      ],
+      "function": "f_momentum"
+    },
+    {
+      "name": "MACD",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 0,
+      "defaults": "12,26,9",
+      "default_params": [
+        12.0,
+        26.0,
+        9.0
+      ],
+      "function": "f_macd"
+    },
+    {
+      "name": "MACD Histogram",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Bars",
+      "color": 1,
+      "defaults": "12,26,9",
+      "default_params": [
+        12.0,
+        26.0,
+        9.0
+      ],
+      "function": "f_macd_hist"
+    },
+    {
+      "name": "PPO",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 2,
+      "defaults": "12,26,9",
+      "default_params": [
+        12.0,
+        26.0,
+        9.0
+      ],
+      "function": "f_ppo"
+    },
+    {
+      "name": "APO",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 3,
+      "defaults": "12,26",
+      "default_params": [
+        12.0,
+        26.0
+      ],
+      "function": "f_apo"
+    },
+    {
+      "name": "TRIX",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 4,
+      "defaults": "15",
+      "default_params": [
+        15.0
+      ],
+      "function": "f_trix"
+    },
+    {
+      "name": "TSI",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 5,
+      "defaults": "25,13",
+      "default_params": [
+        25.0,
+        13.0
+      ],
+      "function": "f_tsi"
+    },
+    {
+      "name": "RMI",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 6,
+      "defaults": "14,5",
+      "default_params": [
+        14.0,
+        5.0
+      ],
+      "function": "f_rmi"
+    },
+    {
+      "name": "Ultimate Oscillator",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 7,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_ultimate"
+    },
+    {
+      "name": "Awesome Oscillator",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Bars",
+      "color": 8,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_awesome"
+    },
+    {
+      "name": "Accelerator Oscillator",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Bars",
+      "color": 9,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_accelerator"
+    },
+    {
+      "name": "Fisher Transform",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 10,
+      "defaults": "10",
+      "default_params": [
+        10.0
+      ],
+      "function": "f_fisher"
+    },
+    {
+      "name": "Schaff Trend Cycle",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 11,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_stc"
+    },
+    {
+      "name": "Coppock Curve",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 12,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_coppock"
+    },
+    {
+      "name": "KST",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 13,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_kst"
+    },
+    {
+      "name": "Relative Vigor Index",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 0,
+      "defaults": "10",
+      "default_params": [
+        10.0
+      ],
+      "function": "f_rvi_vigor"
+    },
+    {
+      "name": "DeMarker",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 1,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_demarker"
+    },
+    {
+      "name": "Balance of Power",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 2,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_bop"
+    },
+    {
+      "name": "Bull Power",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 3,
+      "defaults": "13",
+      "default_params": [
+        13.0
+      ],
+      "function": "f_bull_power"
+    },
+    {
+      "name": "Bear Power",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 4,
+      "defaults": "13",
+      "default_params": [
+        13.0
+      ],
+      "function": "f_bear_power"
+    },
+    {
+      "name": "Force Index",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 5,
+      "defaults": "13",
+      "default_params": [
+        13.0
+      ],
+      "function": "f_force"
+    },
+    {
+      "name": "Ease of Movement",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 6,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_eom"
+    },
+    {
+      "name": "Mass Index",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 7,
+      "defaults": "25",
+      "default_params": [
+        25.0
+      ],
+      "function": "f_mass_index"
+    },
+    {
+      "name": "Vortex Indicator",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 8,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_vortex"
+    },
+    {
+      "name": "Aroon",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 9,
+      "defaults": "25",
+      "default_params": [
+        25.0
+      ],
+      "function": "f_aroon"
+    },
+    {
+      "name": "Aroon Oscillator",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 10,
+      "defaults": "25",
+      "default_params": [
+        25.0
+      ],
+      "function": "f_aroon_osc"
+    },
+    {
+      "name": "ADX",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 11,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_adx"
+    },
+    {
+      "name": "Plus DI",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 12,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_plus_di"
+    },
+    {
+      "name": "Minus DI",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 13,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_minus_di"
+    },
+    {
+      "name": "DX",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 0,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_dx"
+    },
+    {
+      "name": "ADXR",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 1,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_adxr"
+    },
+    {
+      "name": "DPO",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 2,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_dpo"
+    },
+    {
+      "name": "Qstick",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 3,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_qstick"
+    },
+    {
+      "name": "IMI",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 4,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_imi"
+    },
+    {
+      "name": "Random Walk Index",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 5,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_rwi"
+    },
+    {
+      "name": "Swing Index",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 6,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_swing"
+    },
+    {
+      "name": "Accumulative Swing Index",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 7,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_aswing"
+    },
+    {
+      "name": "Gator Oscillator",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Bars",
+      "color": 8,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_gator"
+    },
+    {
+      "name": "Projection Oscillator",
+      "group": "momentum",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 9,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_projection_osc"
+    },
+    {
+      "name": "Volume",
+      "group": "volume",
+      "plot_kind": "Pane",
+      "style": "Bars",
+      "color": 10,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_volume"
+    },
+    {
+      "name": "Volume MA",
+      "group": "volume",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 11,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_volume_ma"
+    },
+    {
+      "name": "OBV",
+      "group": "volume",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 0,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_obv"
+    },
+    {
+      "name": "Price Volume Trend",
+      "group": "volume",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 1,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_pvt"
+    },
+    {
+      "name": "A/D Line",
+      "group": "volume",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 2,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_ad_line"
+    },
+    {
+      "name": "Chaikin Oscillator",
+      "group": "volume",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 3,
+      "defaults": "3,10",
+      "default_params": [
+        3.0,
+        10.0
+      ],
+      "function": "f_adosc"
+    },
+    {
+      "name": "Chaikin Money Flow",
+      "group": "volume",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 4,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_cmf"
+    },
+    {
+      "name": "MFI",
+      "group": "volume",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 5,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_mfi"
+    },
+    {
+      "name": "Volume Oscillator",
+      "group": "volume",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 6,
+      "defaults": "5,34",
+      "default_params": [
+        5.0,
+        34.0
+      ],
+      "function": "f_vol_osc"
+    },
+    {
+      "name": "PVO",
+      "group": "volume",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 7,
+      "defaults": "12,26",
+      "default_params": [
+        12.0,
+        26.0
+      ],
+      "function": "f_pvo"
+    },
+    {
+      "name": "Volume ROC",
+      "group": "volume",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 8,
+      "defaults": "12",
+      "default_params": [
+        12.0
+      ],
+      "function": "f_vol_roc"
+    },
+    {
+      "name": "NVI",
+      "group": "volume",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 9,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_nvi"
+    },
+    {
+      "name": "PVI",
+      "group": "volume",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 10,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_pvi"
+    },
+    {
+      "name": "Klinger Oscillator",
+      "group": "volume",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 11,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_klinger"
+    },
+    {
+      "name": "Twiggs Money Flow",
+      "group": "volume",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 12,
+      "defaults": "21",
+      "default_params": [
+        21.0
+      ],
+      "function": "f_twiggs"
+    },
+    {
+      "name": "Williams A/D",
+      "group": "volume",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 13,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_williams_ad"
+    },
+    {
+      "name": "Intraday Intensity",
+      "group": "volume",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 0,
+      "defaults": "21",
+      "default_params": [
+        21.0
+      ],
+      "function": "f_intensity"
+    },
+    {
+      "name": "Accumulation Percent",
+      "group": "volume",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 1,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_ad_percent"
+    },
+    {
+      "name": "Demand Index",
+      "group": "volume",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 2,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_demand"
+    },
+    {
+      "name": "Trade Volume Index",
+      "group": "volume",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 3,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_tvi"
+    },
+    {
+      "name": "ATR",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 0,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_atr"
+    },
+    {
+      "name": "NATR",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 1,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_natr"
+    },
+    {
+      "name": "True Range",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 2,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_tr"
+    },
+    {
+      "name": "Standard Deviation",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 3,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_stddev"
+    },
+    {
+      "name": "Variance",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 4,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_variance"
+    },
+    {
+      "name": "Historical Volatility",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 5,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_hist_vol"
+    },
+    {
+      "name": "Chaikin Volatility",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 6,
+      "defaults": "10,10",
+      "default_params": [
+        10.0,
+        10.0
+      ],
+      "function": "f_chaikin_vol"
+    },
+    {
+      "name": "Ulcer Index",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 7,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_ulcer"
+    },
+    {
+      "name": "Choppiness Index",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 8,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_choppiness"
+    },
+    {
+      "name": "Relative Volatility Index",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 9,
+      "defaults": "10",
+      "default_params": [
+        10.0
+      ],
+      "function": "f_rvol_idx"
+    },
+    {
+      "name": "Parkinson Volatility",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 10,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_parkinson"
+    },
+    {
+      "name": "Garman-Klass Volatility",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 11,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_garman_klass"
+    },
+    {
+      "name": "Rogers-Satchell Volatility",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 12,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_rogers_satchell"
+    },
+    {
+      "name": "Yang-Zhang Volatility",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 13,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_yang_zhang"
+    },
+    {
+      "name": "Market Thermometer",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 0,
+      "defaults": "22",
+      "default_params": [
+        22.0
+      ],
+      "function": "f_thermometer"
+    },
+    {
+      "name": "Standard Error",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 1,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_std_error"
+    },
+    {
+      "name": "Mean Deviation",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 2,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_mean_dev"
+    },
+    {
+      "name": "Skewness",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 3,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_skewness"
+    },
+    {
+      "name": "Kurtosis",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 4,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_kurtosis"
+    },
+    {
+      "name": "Z-Score",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 5,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_zscore"
+    },
+    {
+      "name": "Linear Regression Slope",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 6,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_lr_slope"
+    },
+    {
+      "name": "Linear Regression Intercept",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 7,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_lr_intercept"
+    },
+    {
+      "name": "Linear Regression Angle",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 8,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_lr_angle"
+    },
+    {
+      "name": "R-Squared",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 9,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_r_squared"
+    },
+    {
+      "name": "TSF",
+      "group": "volatility",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 10,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_tsf"
+    },
+    {
+      "name": "Forecast Oscillator",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 11,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_forecast_osc"
+    },
+    {
+      "name": "HT DC Period",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 12,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_ht_period"
+    },
+    {
+      "name": "HT DC Phase",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 13,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_ht_phase"
+    },
+    {
+      "name": "HT Phasor",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 0,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_ht_phasor"
+    },
+    {
+      "name": "HT Sine",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 1,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_ht_sine"
+    },
+    {
+      "name": "HT Trend Mode",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 2,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_ht_trendmode"
+    },
+    {
+      "name": "HT Trendline",
+      "group": "volatility",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 3,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_ht_trendline"
+    },
+    {
+      "name": "MAMA",
+      "group": "volatility",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 4,
+      "defaults": "0.5,0.05",
+      "default_params": [
+        0.5,
+        0.05
+      ],
+      "function": "f_mama_line"
+    },
+    {
+      "name": "FAMA",
+      "group": "volatility",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 5,
+      "defaults": "0.5,0.05",
+      "default_params": [
+        0.5,
+        0.05
+      ],
+      "function": "f_fama_line"
+    },
+    {
+      "name": "Cyber Cycle",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 6,
+      "defaults": "0.07",
+      "default_params": [
+        0.07
+      ],
+      "function": "f_cyber_cycle"
+    },
+    {
+      "name": "CG Oscillator",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 7,
+      "defaults": "10",
+      "default_params": [
+        10.0
+      ],
+      "function": "f_cg"
+    },
+    {
+      "name": "Ehlers Stochastic",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 8,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_ehlers_stoch"
+    },
+    {
+      "name": "Roofing Filter",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 9,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_roofing"
+    },
+    {
+      "name": "Band-Pass Filter",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 10,
+      "defaults": "20,0.3",
+      "default_params": [
+        20.0,
+        0.3
+      ],
+      "function": "f_bandpass"
+    },
+    {
+      "name": "High-Pass Filter",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 11,
+      "defaults": "48",
+      "default_params": [
+        48.0
+      ],
+      "function": "f_highpass"
+    },
+    {
+      "name": "Squeeze Momentum",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Bars",
+      "color": 12,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_squeeze"
+    },
+    {
+      "name": "WaveTrend",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 13,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_wavetrend"
+    },
+    {
+      "name": "PMO",
+      "group": "volatility",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 0,
+      "defaults": "",
+      "default_params": [],
+      "function": "f_pmo"
+    },
+    {
+      "name": "Doji",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 0,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_doji"
+    },
+    {
+      "name": "Dragonfly Doji",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 1,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_dragonfly"
+    },
+    {
+      "name": "Gravestone Doji",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 2,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_gravestone"
+    },
+    {
+      "name": "Long Legged Doji",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 3,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_longlegged"
+    },
+    {
+      "name": "Rickshaw Man",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 4,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_rickshaw"
+    },
+    {
+      "name": "High Wave",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 5,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_highwave"
+    },
+    {
+      "name": "Spinning Top",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 6,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_spinningtop"
+    },
+    {
+      "name": "Hammer",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 7,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_hammer"
+    },
+    {
+      "name": "Takuri",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 8,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_takuri"
+    },
+    {
+      "name": "Inverted Hammer",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 9,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_inv_hammer"
+    },
+    {
+      "name": "Shooting Star",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 10,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_shooting_star"
+    },
+    {
+      "name": "Hanging Man",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 11,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_hanging_man"
+    },
+    {
+      "name": "Engulfing",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 12,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_engulfing"
+    },
+    {
+      "name": "Harami",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 13,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_harami"
+    },
+    {
+      "name": "Harami Cross",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 0,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_harami_cross"
+    },
+    {
+      "name": "Homing Pigeon",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 1,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_homing_pigeon"
+    },
+    {
+      "name": "Piercing Line",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 2,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_piercing"
+    },
+    {
+      "name": "Dark Cloud Cover",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 3,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_dark_cloud"
+    },
+    {
+      "name": "Thrusting",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 4,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_thrusting"
+    },
+    {
+      "name": "In-Neck",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 5,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_in_neck"
+    },
+    {
+      "name": "On-Neck",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 6,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_on_neck"
+    },
+    {
+      "name": "Counterattack",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 7,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_counterattack"
+    },
+    {
+      "name": "Separating Lines",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 8,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_separating"
+    },
+    {
+      "name": "Matching Low",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 9,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_matching_low"
+    },
+    {
+      "name": "Belt Hold",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 10,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_belt_hold"
+    },
+    {
+      "name": "Marubozu",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 11,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_marubozu"
+    },
+    {
+      "name": "Closing Marubozu",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 12,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_closing_marubozu"
+    },
+    {
+      "name": "Long Line",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 13,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_long_line"
+    },
+    {
+      "name": "Short Line",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 0,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_short_line"
+    },
+    {
+      "name": "Doji Star",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 1,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_doji_star"
+    },
+    {
+      "name": "Morning Star",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 2,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_morning_star_w"
+    },
+    {
+      "name": "Morning Doji Star",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 3,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_morning_doji_star_w"
+    },
+    {
+      "name": "Evening Star",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 4,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_evening_star_w"
+    },
+    {
+      "name": "Evening Doji Star",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 5,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_evening_doji_star_w"
+    },
+    {
+      "name": "Abandoned Baby",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 6,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_abandoned_baby"
+    },
+    {
+      "name": "Three White Soldiers",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 7,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_soldiers"
+    },
+    {
+      "name": "Three Black Crows",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 8,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_crows"
+    },
+    {
+      "name": "Identical Three Crows",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 9,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_identical_crows"
+    },
+    {
+      "name": "Two Crows",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 10,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_two_crows"
+    },
+    {
+      "name": "Upside Gap Two Crows",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 11,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_upside_gap_crows"
+    },
+    {
+      "name": "Advance Block",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 12,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_advance_block"
+    },
+    {
+      "name": "Stalled Pattern",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 13,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_stalled"
+    },
+    {
+      "name": "Three Inside",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 0,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_three_inside"
+    },
+    {
+      "name": "Three Outside",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 1,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_three_outside"
+    },
+    {
+      "name": "Three Line Strike",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 2,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_line_strike"
+    },
+    {
+      "name": "Three Stars In The South",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 3,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_stars_south"
+    },
+    {
+      "name": "Concealing Baby Swallow",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 4,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_concealing_swallow"
+    },
+    {
+      "name": "Ladder Bottom",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 5,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_ladder_bottom"
+    },
+    {
+      "name": "Breakaway",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 6,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_breakaway"
+    },
+    {
+      "name": "Mat Hold",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 7,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_mat_hold"
+    },
+    {
+      "name": "Rising/Falling Three Methods",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 8,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_risefall_methods"
+    },
+    {
+      "name": "Kicking",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 9,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_kicking"
+    },
+    {
+      "name": "Kicking By Length",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 10,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_kicking_length"
+    },
+    {
+      "name": "Tasuki Gap",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 11,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_tasuki_gap"
+    },
+    {
+      "name": "Gap Side Side White",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 12,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_gap_side_white"
+    },
+    {
+      "name": "X Side Gap Three Methods",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 13,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_xside_gap_methods"
+    },
+    {
+      "name": "Hikkake",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 0,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_hikkake"
+    },
+    {
+      "name": "Hikkake Modified",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 1,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_hikkake_mod"
+    },
+    {
+      "name": "Tristar",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 2,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_tristar"
+    },
+    {
+      "name": "Unique Three River",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 3,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_unique_river"
+    },
+    {
+      "name": "Stick Sandwich",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 4,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_stick_sandwich"
+    },
+    {
+      "name": "Inside Bar",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 5,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_inside_bar"
+    },
+    {
+      "name": "Outside Bar",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 6,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_outside_bar"
+    },
+    {
+      "name": "Pin Bar",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 7,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_pin_bar"
+    },
+    {
+      "name": "NR7",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 8,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_nr7"
+    },
+    {
+      "name": "Gap",
+      "group": "patterns",
+      "plot_kind": "Markers",
+      "style": "Lines",
+      "color": 9,
+      "defaults": "",
+      "default_params": [],
+      "function": "pat_gap"
+    },
+    {
+      "name": "VHF",
+      "group": "final",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 0,
+      "defaults": "28",
+      "default_params": [
+        28.0
+      ],
+      "function": "f_vhf"
+    },
+    {
+      "name": "Disparity Index",
+      "group": "final",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 1,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_disparity"
+    },
+    {
+      "name": "ATR Trailing Stop",
+      "group": "final",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 3,
+      "defaults": "14,3",
+      "default_params": [
+        14.0,
+        3.0
+      ],
+      "function": "f_atr_trail"
+    },
+    {
+      "name": "Polarized Fractal Efficiency",
+      "group": "final",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 4,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_pfe"
+    },
+    {
+      "name": "Efficiency Ratio",
+      "group": "final",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 5,
+      "defaults": "10",
+      "default_params": [
+        10.0
+      ],
+      "function": "f_efficiency"
+    },
+    {
+      "name": "Trend Intensity Index",
+      "group": "final",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 6,
+      "defaults": "30",
+      "default_params": [
+        30.0
+      ],
+      "function": "f_tii"
+    },
+    {
+      "name": "Rolling Sum",
+      "group": "final",
+      "plot_kind": "Pane",
+      "style": "Lines",
+      "color": 7,
+      "defaults": "14",
+      "default_params": [
+        14.0
+      ],
+      "function": "f_rolling_sum"
+    },
+    {
+      "name": "Highest High",
+      "group": "final",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 8,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_highest_high"
+    },
+    {
+      "name": "Lowest Low",
+      "group": "final",
+      "plot_kind": "Overlay",
+      "style": "Lines",
+      "color": 9,
+      "defaults": "20",
+      "default_params": [
+        20.0
+      ],
+      "function": "f_lowest_low"
+    }
+  ]
+}
