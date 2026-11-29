@@ -1,0 +1,9 @@
+[package]
+name = "xframe-core"
+version = "0.1.0"
+edition = "2021"
+description = "XFrame draw core: SStyle/SStyle_Manager, draw primitives, polished drawing, Canvas framebuffer, x11rb target. Port of widgets/core/xframe_core.h (lightgui eb0b5fc)."
+license = "MIT"
+
+[dependencies]
+x11rb = "0.13"
