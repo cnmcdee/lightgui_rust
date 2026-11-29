@@ -1,0 +1,358 @@
+//! Byte-identity fixture test for the generator.
+//!
+//! Ports `tests/gen_matrix.cpp` from lightgui (eb0b5fc): builds the same
+//! 16 designs through the Rust generator and diffs every emitted file
+//! byte-for-byte against the C++ generator's output in `tests/fixtures/`
+//! (copied from `/opt/lightgui/tests/out/`, generated files only —
+//! `*.h`, `*.cpp`, `Makefile`, `CMakeLists.txt`).
+//!
+//! The StockChart cases embed absolute CSV paths (`load_csv("...")` /
+//! `add_compare("...")`). Those paths are read back out of the expected
+//! fixture file and fed in as the input props, so the comparison is
+//! independent of where the C++ fixtures were generated.
+
+use lightgui_core::cnum::fmt_g;
+use lightgui_core::{common_props, find_prop, find_type, props_for, Project, PropKind, Widget, KTYPES};
+use lightgui_gen::generate_project;
+use std::path::{Path, PathBuf};
+
+fn fixtures_dir() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests").join("fixtures")
+}
+
+/// Mirror of `mk()` in gen_matrix.cpp: default size + default props.
+fn mk(type_: &str, name: &str, x: i32, y: i32) -> Widget {
+    let mut w = Widget::new(name, type_, x, y);
+    if let Some(t) = find_type(type_) {
+        w.width = t.def_width;
+        w.height = t.def_height;
+    }
+    for d in props_for(type_) {
+        if !d.def.is_empty() {
+            w.props.insert(d.name.to_string(), d.def.to_string());
+        }
+    }
+    for d in common_props() {
+        if !d.def.is_empty() {
+            w.props.insert(d.name.to_string(), d.def.to_string());
+        }
+    }
+    if find_prop(type_, "label").is_some() {
+        w.props.insert("label".to_string(), name.to_string());
+    }
+    w
+}
+
+/// Extract the string argument of `load_csv("...")` /
+/// `add_compare("...")` from an expected fixture file.
+fn extract_call_arg(text: &str, call: &str) -> String {
+    let pat = format!("{call}(\"");
+    let start = text.find(&pat).unwrap_or_else(|| panic!("{call} not in fixture"));
+    let rest = &text[start + pat.len()..];
+    let end = rest.find('"').unwrap();
+    rest[..end].to_string()
+}
+
+fn build_cases() -> Vec<(String, Project)> {
+    let mut cases: Vec<(String, Project)> = Vec::new();
+
+    // 1. Empty design.
+    cases.push(("01_empty".to_string(), Project::default()));
+
+    // 2. One of every widget type, default properties.
+    {
+        let mut p = Project::default();
+        for (i, t) in KTYPES.iter().enumerate() {
+            let name = format!("{}_001", t.key);
+            p.widgets.push(mk(t.key, &name, 10 + (i % 4) as i32 * 190, 10 + (i / 4) as i32 * 130));
+        }
+        cases.push(("02_all_types".to_string(), p));
+    }
+
+    // 3. Every property of every type set to a non-default test value.
+    {
+        let mut p = Project::default();
+        for (i, t) in KTYPES.iter().enumerate() {
+            let mut w = mk(
+                t.key,
+                &format!("{}_001", t.key),
+                10 + (i % 4) as i32 * 190,
+                10 + (i / 4) as i32 * 130,
+            );
+            let mut defs: Vec<&lightgui_core::PropDef> = props_for(t.key).iter().collect();
+            defs.extend(common_props().iter());
+            for d in defs {
+                let v = match d.kind {
+                    PropKind::Str => "Test value".to_string(),
+                    PropKind::Bool => {
+                        if d.def == "true" { "false".to_string() } else { "true".to_string() }
+                    }
+                    PropKind::Int => d.def.to_string(),
+                    PropKind::Double => {
+                        // 42.5, clamped into the property's valid range.
+                        let mut v = 42.5f64;
+                        if d.hi > d.lo {
+                            if v < d.lo {
+                                v = d.lo;
+                            }
+                            if v > d.hi {
+                                v = d.hi;
+                            }
+                        }
+                        fmt_g(v)
+                    }
+                    // The C++ loop `for (k = 0; values[k]; ++k)` never
+                    // runs: every table starts with 0 — so this is "0".
+                    PropKind::Enum => "0".to_string(),
+                    PropKind::Color => "#336699".to_string(),
+                };
+                w.props.insert(d.name.to_string(), v);
+            }
+            if find_prop(t.key, "label").is_some() {
+                w.props.insert("label".to_string(), "Test value".to_string());
+            }
+            w.props.insert("background".to_string(), "#336699".to_string());
+            w.props.insert("foreground".to_string(), "white".to_string());
+            w.props.insert("tooltip-text".to_string(), "tip with \"quotes\" and \\ slash".to_string());
+            p.widgets.push(w);
+        }
+        cases.push(("03_all_props".to_string(), p));
+    }
+
+    // 4. Every enum property at every value.
+    {
+        let mut p = Project::default();
+        let mut x = 10;
+        let mut add = |p: &mut Project, type_: &str, name: String, prop: &str, val: &str| {
+            let mut w = mk(type_, &name, x, 10);
+            w.props.insert(prop.to_string(), val.to_string());
+            p.widgets.push(w);
+            x += 130;
+        };
+        for v in 0..=2 {
+            add(&mut p, "Button", format!("Btn_relief_{v}"), "relief", &v.to_string());
+        }
+        for v in 0..=4 {
+            add(&mut p, "Frame", format!("Frm_shadow_{v}"), "shadow-type", &v.to_string());
+        }
+        for v in 0..=3 {
+            add(&mut p, "Listbox", format!("Lst_sel_{v}"), "selection-mode", &v.to_string());
+        }
+        for v in 0..=4 {
+            add(&mut p, "Menubutton", format!("Mnu_dir_{v}"), "direction", &v.to_string());
+        }
+        for v in 0..=3 {
+            add(&mut p, "Text", format!("Txt_wrap_{v}"), "wrap-mode", &v.to_string());
+        }
+        cases.push(("04_enum_values".to_string(), p));
+    }
+
+    // 5. Menus: several menus, separators, spaces and symbols in labels,
+    //    plus junk lines that must be ignored.
+    {
+        let mut p = Project::default();
+        p.menubar = "File: New | Open | Save As | - | Quit\n\
+                      Edit: Cut | Copy & Paste | Select All\n\
+                      this line has no colon and is ignored\n\
+                      : empty menu label ignored\n\
+                      Help: About LightGUI\n"
+            .to_string();
+        p.widgets.push(mk("Button", "Button_001", 10, 10));
+        cases.push(("05_menus".to_string(), p));
+    }
+
+    // 6. Hostile strings: quotes, backslashes, newline, tab, UTF-8,
+    //    format-specifier lookalikes.
+    {
+        let mut p = Project::default();
+        p.title = "My \"Quoted\" \\ App\nSecond line".to_string();
+        p.background = "#102030".to_string();
+        let mut b = mk("Button", "Button_001", 10, 10);
+        b.props.insert("label".to_string(), "Click \"me\" \\ 100% %s %d".to_string());
+        p.widgets.push(b);
+        let mut l = mk("Label", "Label_001", 10, 60);
+        l.props.insert("label".to_string(), "café — ☕\t tabbed".to_string());
+        p.widgets.push(l);
+        let mut e = mk("Entry", "Entry_001", 10, 110);
+        e.props.insert("text".to_string(), "a\"b\\c\nd".to_string());
+        e.props.insert("placeholder-text".to_string(), "type \"here\"".to_string());
+        p.widgets.push(e);
+        cases.push(("06_hostile_strings".to_string(), p));
+    }
+
+    // 7. Class-name sanitization: spaces/punctuation, leading digit,
+    //    empty (falls back to MyWindow).
+    {
+        let mut p = Project::default();
+        p.class_name = "my cool app!".to_string();
+        p.widgets.push(mk("Button", "Button_001", 10, 10));
+        cases.push(("07_class_spaces".to_string(), p));
+    }
+    {
+        let mut p = Project::default();
+        p.class_name = "9lives".to_string();
+        p.widgets.push(mk("Label", "Label_001", 10, 10));
+        cases.push(("08_class_digit".to_string(), p));
+    }
+    {
+        let mut p = Project::default();
+        p.class_name = String::new();
+        p.widgets.push(mk("Entry", "Entry_001", 10, 10));
+        cases.push(("09_class_empty".to_string(), p));
+    }
+
+    // 8. Spreadsheet extremes + several toplevels.
+    {
+        let mut p = Project::default();
+        let mut big = mk("Spreadsheet", "Spreadsheet_001", 10, 10);
+        big.props.insert("rows".to_string(), "50".to_string());
+        big.props.insert("columns".to_string(), "26".to_string());
+        big.width = 900;
+        big.height = 500;
+        p.widgets.push(big);
+        let mut tiny = mk("Spreadsheet", "Spreadsheet_002", 10, 520);
+        tiny.props.insert("rows".to_string(), "1".to_string());
+        tiny.props.insert("columns".to_string(), "1".to_string());
+        p.widgets.push(tiny);
+        for i in 1..=3 {
+            let mut t = mk("Toplevel", &format!("Toplevel_00{i}"), 100 * i, 100 * i);
+            t.props.insert("title".to_string(), format!("Window {i}"));
+            t.props.insert("resizable".to_string(), if i == 2 { "false" } else { "true" }.to_string());
+            p.widgets.push(t);
+        }
+        cases.push(("10_spreadsheet_toplevels".to_string(), p));
+    }
+
+    // 9. Forty mixed widgets.
+    {
+        let mut p = Project::default();
+        let types = ["Button", "Label", "Entry", "Checkbutton", "Frame", "Combobox", "Scale", "Text"];
+        for i in 0..40 {
+            let type_ = types[i % 8];
+            let name = format!("{}_{:03}", type_, i + 1);
+            p.widgets.push(mk(type_, &name, 10 + (i % 5) as i32 * 170, 10 + (i / 5) as i32 * 70));
+        }
+        cases.push(("11_forty_widgets".to_string(), p));
+    }
+
+    // 10. Window variations: no background, huge size, tiny size.
+    {
+        let mut p = Project::default();
+        p.win_width = 3840;
+        p.win_height = 2160;
+        p.widgets.push(mk("Label", "Label_001", 10, 10));
+        cases.push(("12_window_huge".to_string(), p));
+    }
+    {
+        let mut p = Project::default();
+        p.win_width = 50;
+        p.win_height = 50;
+        p.background = "red".to_string();
+        cases.push(("13_window_tiny".to_string(), p));
+    }
+
+    // 11-13. StockChart cases: CSV paths come from the fixtures so the
+    // generated load_csv/add_compare lines match byte-for-byte.
+    let fx = fixtures_dir();
+    let csv14 = extract_call_arg(
+        &std::fs::read_to_string(fx.join("14_stockchart/StockChart_001.cpp")).unwrap(),
+        "load_csv",
+    );
+    {
+        let mut p = Project::default();
+        let mut chart = mk("StockChart", "StockChart_001", 10, 10);
+        chart.width = 640;
+        chart.height = 320;
+        chart.props.insert("data-file".to_string(), csv14);
+        p.widgets.push(chart);
+        p.widgets.push(mk("Label", "Label_001", 10, 340));
+        cases.push(("14_stockchart".to_string(), p));
+    }
+    let csv15 = extract_call_arg(
+        &std::fs::read_to_string(fx.join("15_stockchart_indicators/StockChart_001.cpp")).unwrap(),
+        "load_csv",
+    );
+    {
+        let mut p = Project::default();
+        let mut chart = mk("StockChart", "StockChart_001", 10, 10);
+        chart.width = 900;
+        chart.height = 500;
+        chart.props.insert("data-file".to_string(), csv15);
+        chart.props.insert("max-candles".to_string(), "400".to_string());
+        chart
+            .props
+            .insert("indicators".to_string(), "SMA(20), EMA(50), Bollinger Bands, RSI, MACD, Engulfing".to_string());
+        p.widgets.push(chart);
+        cases.push(("15_stockchart_indicators".to_string(), p));
+    }
+    let chart16 = std::fs::read_to_string(fx.join("16_stockchart_pro/StockChart_001.cpp")).unwrap();
+    let csv16 = extract_call_arg(&chart16, "load_csv");
+    let qqq16 = extract_call_arg(&chart16, "add_compare");
+    {
+        let mut p = Project::default();
+        p.win_width = 1024;
+        p.win_height = 768;
+        let mut chart = mk("StockChart", "StockChart_001", 10, 10);
+        chart.width = 1004;
+        chart.height = 748;
+        chart.props.insert("data-file".to_string(), csv16);
+        chart.props.insert("max-candles".to_string(), "400".to_string());
+        chart.props.insert("indicators".to_string(), "SMA(20), RSI".to_string());
+        chart.props.insert("scale-mode".to_string(), "1".to_string());
+        chart.props.insert("compare-files".to_string(), qqq16);
+        chart.props.insert(
+            "drawings".to_string(),
+            "trend 790 676 1150 690 red; hline 688 blue; \
+             fib 800 674 1000 692 purple; \
+             text 830 691 orange Resistance zone; \
+             rect 860 678 960 684 teal; \
+             arrow 920 690 1090 680 magenta; \
+             measure 840 677 1010 689 black"
+                .to_string(),
+        );
+        p.widgets.push(chart);
+        cases.push(("16_stockchart_pro".to_string(), p));
+    }
+
+    cases
+}
+
+fn compare_case(out_base: &Path, name: &str, project: &Project) {
+    let fx_case = fixtures_dir().join(name);
+    let out_case = out_base.join(name);
+    let widgets = project.widgets.clone();
+    let r = generate_project(project, &widgets, &out_case);
+    assert!(r.ok, "case {name}: generation failed: {}", r.error);
+
+    // Every fixture file must be reproduced byte-for-byte, and no extra
+    // files may appear.
+    let mut expected: Vec<String> = std::fs::read_dir(&fx_case)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    expected.sort();
+    let mut got: Vec<String> = std::fs::read_dir(&out_case)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    got.sort();
+    assert_eq!(got, expected, "case {name}: file set differs");
+
+    for f in &expected {
+        let want = std::fs::read(fx_case.join(f)).unwrap();
+        let have = std::fs::read(out_case.join(f)).unwrap();
+        assert_eq!(have, want, "case {name}: file {f} differs");
+    }
+}
+
+#[test]
+fn generator_matches_cpp_fixtures() {
+    let out_base = std::env::temp_dir().join("lightgui-gen-fixture-test");
+    let _ = std::fs::remove_dir_all(&out_base);
+    std::fs::create_dir_all(&out_base).unwrap();
+    let cases = build_cases();
+    assert_eq!(cases.len(), 16);
+    for (name, project) in &cases {
+        compare_case(&out_base, name, project);
+    }
+}

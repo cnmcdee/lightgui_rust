@@ -1,0 +1,9 @@
+[package]
+name = "lightgui-gen"
+version = "0.1.0"
+edition = "2021"
+description = "LightGUI code generator: turns a designed window into a compilable C++/GTK project (one standalone class per widget). Port of src/generator.cpp / src/generator.h (lightgui eb0b5fc); emits C++/GTK byte-identically."
+license = "MIT"
+
+[dependencies]
+lightgui-core = { path = "../lightgui-core" }
