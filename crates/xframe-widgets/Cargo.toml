@@ -1,0 +1,10 @@
+[package]
+name = "xframe-widgets"
+version = "0.1.0"
+edition = "2021"
+description = "Widget trait + state machine + one implementation per archetype for the 547 lightgui widgets"
+license = "MIT"
+
+[dependencies]
+xframe-core = { path = "../xframe-core" }
+xframe-indicators = { path = "../xframe-indicators" }

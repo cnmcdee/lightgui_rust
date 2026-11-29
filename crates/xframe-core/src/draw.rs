@@ -40,17 +40,33 @@ pub trait DrawTarget {
     fn text_width(&self, text: &str) -> i32;
     /// Metrics of the currently installed font, if any.
     fn font_metrics(&self) -> Option<FontMetrics>;
+    /// Blit `w` x `h` `0xRRGGBB` pixels at `(x, y)` (row-major).
+    /// Default: one 1x1 fill per pixel; live targets override it.
+    /// (C++ `ico.h` `rgba_to_ximage` + `XPutImage`.)
+    fn put_image(&mut self, x: i32, y: i32, w: i32, h: i32, pixels: &[u32]) {
+        if w <= 0 || h <= 0 {
+            return;
+        }
+        for (i, px) in pixels.iter().enumerate() {
+            let i = i as i32;
+            if i >= w * h {
+                break;
+            }
+            self.set_foreground(*px);
+            self.fill_rect(x + i % w, y + i / w, 1, 1);
+        }
+    }
 }
 
 /// C++ `xf::set_line_width`.
-pub fn set_line_width(target: &mut impl DrawTarget, line_width: i32) {
+pub fn set_line_width(target: &mut (impl DrawTarget + ?Sized), line_width: i32) {
     target.set_line_width(line_width.max(1) as u32);
 }
 
 /// C++ `xf::fill_rounded_rect`: the Part 4 rounded body — Rectangle A +
 /// Rectangle B + 4 fill arcs. Degenerate radii fall back to a plain fill.
 pub fn fill_rounded_rect(
-    target: &mut impl DrawTarget,
+    target: &mut (impl DrawTarget + ?Sized),
     style: &Style,
     x1: i32,
     y1: i32,
@@ -79,7 +95,7 @@ pub fn fill_rounded_rect(
 /// C++ `xf::draw_rounded_outline`: 4 line bars + 4 draw arcs, in
 /// `line_color_`. A zero radius draws a plain rectangle.
 pub fn draw_rounded_outline(
-    target: &mut impl DrawTarget,
+    target: &mut (impl DrawTarget + ?Sized),
     style: &Style,
     x1: i32,
     y1: i32,
@@ -88,7 +104,7 @@ pub fn draw_rounded_outline(
 ) {
     let r = style.radius as i32;
     target.set_foreground(style.line_color);
-    set_line_width(target, style.line_width as i32);
+    set_line_width(&mut *target, style.line_width as i32);
     if r <= 0 {
         target.draw_rect(x1, y1, x2 - x1, y2 - y1);
         return;
@@ -107,15 +123,15 @@ pub fn draw_rounded_outline(
 
 /// C++ `xf::draw_polished`: body + outline in one call.
 pub fn draw_polished(
-    target: &mut impl DrawTarget,
+    target: &mut (impl DrawTarget + ?Sized),
     style: &Style,
     x1: i32,
     y1: i32,
     x2: i32,
     y2: i32,
 ) {
-    fill_rounded_rect(target, style, x1, y1, x2, y2);
-    draw_rounded_outline(target, style, x1, y1, x2, y2);
+    fill_rounded_rect(&mut *target, style, x1, y1, x2, y2);
+    draw_rounded_outline(&mut *target, style, x1, y1, x2, y2);
 }
 
 /// C++ `xf::text_width`: measured width, or 8 px/char when the style has
@@ -128,7 +144,7 @@ pub fn text_width(style: &Style, text: &str) -> i32 {
 /// ascent / descent. No-ops when the style has no font metrics or the
 /// text is empty, exactly as in C++.
 pub fn draw_text_centered(
-    target: &mut impl DrawTarget,
+    target: &mut (impl DrawTarget + ?Sized),
     style: &Style,
     x1: i32,
     y1: i32,
@@ -152,7 +168,7 @@ pub fn draw_text_centered(
 
 /// C++ `xf::draw_text_left`: left-aligned text, vertically centred.
 pub fn draw_text_left(
-    target: &mut impl DrawTarget,
+    target: &mut (impl DrawTarget + ?Sized),
     style: &Style,
     x: i32,
     y1: i32,
@@ -173,7 +189,7 @@ pub fn draw_text_left(
 
 /// C++ `xf::draw_text_at`: baseline text at an explicit position.
 pub fn draw_text_at(
-    target: &mut impl DrawTarget,
+    target: &mut (impl DrawTarget + ?Sized),
     style: &Style,
     x: i32,
     baseline_y: i32,
@@ -193,24 +209,24 @@ pub fn draw_text_at(
 /// C++ `xf::draw_checkmark`: two lines forming a tick, line width 2,
 /// restored to 1 afterwards.
 pub fn draw_checkmark(
-    target: &mut impl DrawTarget,
+    target: &mut (impl DrawTarget + ?Sized),
     color: u32,
     cx: i32,
     cy: i32,
     size: i32,
 ) {
     target.set_foreground(color);
-    set_line_width(target, 2);
+    set_line_width(&mut *target, 2);
     let s = size / 2;
     target.draw_line(cx - s, cy, cx - s / 3, cy + s);
     target.draw_line(cx - s / 3, cy + s, cx + s, cy - s);
-    set_line_width(target, 1);
+    set_line_width(&mut *target, 1);
 }
 
 /// C++ `xf::draw_triangle_down`: filled downward triangle, drawn as
 /// `size` horizontal lines.
 pub fn draw_triangle_down(
-    target: &mut impl DrawTarget,
+    target: &mut (impl DrawTarget + ?Sized),
     color: u32,
     cx: i32,
     cy: i32,
@@ -224,7 +240,7 @@ pub fn draw_triangle_down(
 
 /// C++ `xf::draw_triangle_up`.
 pub fn draw_triangle_up(
-    target: &mut impl DrawTarget,
+    target: &mut (impl DrawTarget + ?Sized),
     color: u32,
     cx: i32,
     cy: i32,
@@ -238,7 +254,7 @@ pub fn draw_triangle_up(
 
 /// C++ `xf::draw_triangle_right`.
 pub fn draw_triangle_right(
-    target: &mut impl DrawTarget,
+    target: &mut (impl DrawTarget + ?Sized),
     color: u32,
     cx: i32,
     cy: i32,

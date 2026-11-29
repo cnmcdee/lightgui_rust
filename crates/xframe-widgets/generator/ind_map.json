@@ -1,0 +1,852 @@
+{
+ "IndADX": [
+  "ADX",
+  null
+ ],
+ "IndADXR": [
+  "ADXR",
+  null
+ ],
+ "IndALMA": [
+  "ALMA",
+  null
+ ],
+ "IndAPO": [
+  "APO",
+  null
+ ],
+ "IndATR": [
+  "ATR",
+  null
+ ],
+ "IndAcceleratorOscillator": [
+  "Accelerator Oscillator",
+  null
+ ],
+ "IndAccumulationDistributionLine": [
+  "A/D Line",
+  null
+ ],
+ "IndAccumulativeSwingIndex": [
+  "Accumulative Swing Index",
+  null
+ ],
+ "IndAdaptiveCyberCycle": [
+  "Cyber Cycle",
+  null
+ ],
+ "IndAdaptiveRSI": [
+  "RSI",
+  null
+ ],
+ "IndAlligatorJaw": [
+  "Alligator",
+  0
+ ],
+ "IndAlligatorLips": [
+  "Alligator",
+  2
+ ],
+ "IndAlligatorTeeth": [
+  "Alligator",
+  1
+ ],
+ "IndAnchoredVWAP": [
+  "VWAP",
+  null
+ ],
+ "IndAroonDown": [
+  "Aroon",
+  1
+ ],
+ "IndAroonOscillator": [
+  "Aroon Oscillator",
+  null
+ ],
+ "IndAroonUp": [
+  "Aroon",
+  0
+ ],
+ "IndAutocorrelation": null,
+ "IndAwesomeOscillator": [
+  "Awesome Oscillator",
+  null
+ ],
+ "IndBalanceOfPower": [
+  "Balance of Power",
+  null
+ ],
+ "IndBearPower": [
+  "Bear Power",
+  null
+ ],
+ "IndBollingerBands": [
+  "Bollinger Bands",
+  null
+ ],
+ "IndBollingerBandwidth": [
+  "Bollinger Bandwidth",
+  null
+ ],
+ "IndBollingerPercentB": [
+  "Bollinger %B",
+  null
+ ],
+ "IndBullPower": [
+  "Bull Power",
+  null
+ ],
+ "IndCCI": [
+  "CCI",
+  null
+ ],
+ "IndCamarillaPivotPoints": [
+  "Pivot Points Camarilla",
+  null
+ ],
+ "IndCenterOfGravity": [
+  "CG Oscillator",
+  null
+ ],
+ "IndChaikinMoneyFlow": [
+  "Chaikin Money Flow",
+  null
+ ],
+ "IndChaikinOscillator": [
+  "Chaikin Oscillator",
+  null
+ ],
+ "IndChaikinVolatility": [
+  "Chaikin Volatility",
+  null
+ ],
+ "IndChandeForecastOscillator": [
+  "Forecast Oscillator",
+  null
+ ],
+ "IndChandeKrollStop": null,
+ "IndChandeMomentumOscillator": [
+  "CMO",
+  null
+ ],
+ "IndChandelierExit": [
+  "Chandelier Exit",
+  null
+ ],
+ "IndChandelierExitLong": [
+  "Chandelier Exit",
+  null
+ ],
+ "IndChandelierExitShort": [
+  "Chandelier Exit",
+  null
+ ],
+ "IndChikouSpan": [
+  "Ichimoku",
+  4
+ ],
+ "IndChoppinessIndex": [
+  "Choppiness Index",
+  null
+ ],
+ "IndCloseVolatility": null,
+ "IndConnorsRSI": [
+  "Connors RSI",
+  null
+ ],
+ "IndCoppockCurve": [
+  "Coppock Curve",
+  null
+ ],
+ "IndCorrelation": null,
+ "IndCorrelationCoefficient": null,
+ "IndCovariance": null,
+ "IndCumulativeVolumeDelta": null,
+ "IndCutlerRSI": [
+  "RSI",
+  null
+ ],
+ "IndCyberCycle": [
+  "Cyber Cycle",
+  null
+ ],
+ "IndDEMA": [
+  "DEMA",
+  null
+ ],
+ "IndDPO": [
+  "DPO",
+  null
+ ],
+ "IndDSS": null,
+ "IndDX": [
+  "DX",
+  null
+ ],
+ "IndDeMarker": [
+  "DeMarker",
+  null
+ ],
+ "IndDecycler": [
+  "Decycler",
+  null
+ ],
+ "IndDemandIndex": [
+  "Demand Index",
+  null
+ ],
+ "IndDetrendedPriceOscillator": [
+  "DPO",
+  null
+ ],
+ "IndDisparityIndex": [
+  "Disparity Index",
+  null
+ ],
+ "IndDominantCycle": [
+  "Cyber Cycle",
+  null
+ ],
+ "IndDominantCyclePeriod": [
+  "HT DC Period",
+  null
+ ],
+ "IndDonchianChannels": [
+  "Donchian Channels",
+  null
+ ],
+ "IndDonchianLower": [
+  "Donchian Channels",
+  2
+ ],
+ "IndDonchianMiddle": [
+  "Donchian Channels",
+  1
+ ],
+ "IndDonchianUpper": [
+  "Donchian Channels",
+  0
+ ],
+ "IndDoubleStochastic": null,
+ "IndDynamicMomentumIndex": [
+  "Momentum",
+  null
+ ],
+ "IndEMA": [
+  "EMA",
+  null
+ ],
+ "IndEaseOfMovement": [
+  "Ease of Movement",
+  null
+ ],
+ "IndEfficiencyRatio": [
+  "Efficiency Ratio",
+  null
+ ],
+ "IndEhlersDecycler": [
+  "Decycler",
+  null
+ ],
+ "IndEhlersSmoothedRSI": [
+  "RSI",
+  null
+ ],
+ "IndEhlersSuperSmoother": [
+  "Super Smoother",
+  null
+ ],
+ "IndEhlersTrendline": [
+  "HT Trendline",
+  null
+ ],
+ "IndElderForceIndex": [
+  "Force Index",
+  null
+ ],
+ "IndElderImpulse": [
+  "Elder Impulse",
+  null
+ ],
+ "IndElderRayBear": [
+  "Bear Power",
+  null
+ ],
+ "IndElderRayBull": [
+  "Bull Power",
+  null
+ ],
+ "IndElderSafeZone": null,
+ "IndErgodicOscillator": [
+  "TSI",
+  null
+ ],
+ "IndEvenBetterSineWave": null,
+ "IndFAMA": [
+  "FAMA",
+  null
+ ],
+ "IndFRAMA": [
+  "FRAMA",
+  null
+ ],
+ "IndFibonacciPivotPoints": [
+  "Pivot Points Fibonacci",
+  null
+ ],
+ "IndFisherTransform": [
+  "Fisher Transform",
+  null
+ ],
+ "IndFractalDimension": null,
+ "IndFractalDimensionIndex": [
+  "Polarized Fractal Efficiency",
+  null
+ ],
+ "IndFractalDown": [
+  "Williams Fractals",
+  0
+ ],
+ "IndFractalUp": [
+  "Williams Fractals",
+  0
+ ],
+ "IndGannHiLoActivator": null,
+ "IndGannSwingOscillator": null,
+ "IndGarmanKlassVolatility": [
+  "Garman-Klass Volatility",
+  null
+ ],
+ "IndGatorOscillator": [
+  "Gator Oscillator",
+  null
+ ],
+ "IndGaussianMA": [
+  "Gaussian Filter",
+  null
+ ],
+ "IndGopalakrishnanRangeIndex": null,
+ "IndGuppyMMA": [
+  "Guppy MMA",
+  null
+ ],
+ "IndHMA": [
+  "HMA",
+  null
+ ],
+ "IndHalfTrend": null,
+ "IndHighLowRange": null,
+ "IndHistoricalVolatility": [
+  "Historical Volatility",
+  null
+ ],
+ "IndHurstExponent": null,
+ "IndInertia": null,
+ "IndIntradayIntensityIndex": [
+  "Intraday Intensity",
+  null
+ ],
+ "IndIntradayMomentumIndex": [
+  "Momentum",
+  null
+ ],
+ "IndInverseFisherTransform": [
+  "Fisher Transform",
+  null
+ ],
+ "IndJurikMovingAverage": [
+  "Jurik MA",
+  null
+ ],
+ "IndJurikVelocity": null,
+ "IndKAMA": [
+  "KAMA",
+  null
+ ],
+ "IndKDJ": null,
+ "IndKST": [
+  "KST",
+  null
+ ],
+ "IndKairi": null,
+ "IndKeltnerBandwidth": null,
+ "IndKeltnerChannels": [
+  "Keltner Channels",
+  null
+ ],
+ "IndKijunSen": [
+  "Ichimoku",
+  1
+ ],
+ "IndKlingerVolumeOscillator": [
+  "Klinger Oscillator",
+  null
+ ],
+ "IndKurtosis": [
+  "Kurtosis",
+  null
+ ],
+ "IndLSMA": [
+  "LSMA",
+  null
+ ],
+ "IndLaguerreFilter": [
+  "Laguerre Filter",
+  null
+ ],
+ "IndLaguerreRSI": [
+  "Laguerre RSI",
+  null
+ ],
+ "IndLinReg": [
+  "TSF",
+  null
+ ],
+ "IndLinRegAngle": [
+  "Linear Regression Angle",
+  null
+ ],
+ "IndLinRegIntercept": [
+  "Linear Regression Intercept",
+  null
+ ],
+ "IndLinRegSlope": [
+  "Linear Regression Slope",
+  null
+ ],
+ "IndLinearRegressionForecast": [
+  "TSF",
+  null
+ ],
+ "IndLinearRegressionIntercept": [
+  "Linear Regression Intercept",
+  null
+ ],
+ "IndLinearRegressionOscillator": [
+  "Forecast Oscillator",
+  null
+ ],
+ "IndLinearRegressionSlope": [
+  "Linear Regression Slope",
+  null
+ ],
+ "IndMACD": [
+  "MACD",
+  null
+ ],
+ "IndMACDHistogram": [
+  "MACD Histogram",
+  null
+ ],
+ "IndMACDofRSI": [
+  "RSI",
+  null
+ ],
+ "IndMAEnvelopeLower": [
+  "MA Envelope",
+  null
+ ],
+ "IndMAEnvelopeUpper": [
+  "MA Envelope",
+  null
+ ],
+ "IndMAMA": [
+  "MAMA",
+  null
+ ],
+ "IndMassIndex": [
+  "Mass Index",
+  null
+ ],
+ "IndMcGinley": [
+  "McGinley Dynamic",
+  null
+ ],
+ "IndMedianMA": null,
+ "IndMedianPrice": [
+  "Median Price",
+  null
+ ],
+ "IndMinusDI": [
+  "Minus DI",
+  null
+ ],
+ "IndMomentum": [
+  "Momentum",
+  null
+ ],
+ "IndMoneyFlowIndex": [
+  "MFI",
+  null
+ ],
+ "IndMoneyFlowVolume": null,
+ "IndMovingAverageRibbon": null,
+ "IndNATR": [
+  "NATR",
+  null
+ ],
+ "IndNegativeVolumeIndex": [
+  "NVI",
+  null
+ ],
+ "IndNormalizedROC": [
+  "ROC",
+  null
+ ],
+ "IndOBV": [
+  "OBV",
+  null
+ ],
+ "IndPPO": [
+  "PPO",
+  null
+ ],
+ "IndPSAR": [
+  "Parabolic SAR",
+  null
+ ],
+ "IndParkinsonVolatility": [
+  "Parkinson Volatility",
+  null
+ ],
+ "IndPercentRank": null,
+ "IndPercentageVolumeOscillator": [
+  "Volume",
+  null
+ ],
+ "IndPercentileRank": null,
+ "IndPivotPoint": [
+  "Pivot Points Standard",
+  null
+ ],
+ "IndPlusDI": [
+  "Plus DI",
+  null
+ ],
+ "IndPositiveVolumeIndex": [
+  "PVI",
+  null
+ ],
+ "IndPrettyGoodOscillator": null,
+ "IndPriceMomentumOscillator": [
+  "Momentum",
+  null
+ ],
+ "IndQStick": [
+  "Qstick",
+  null
+ ],
+ "IndRMA": [
+  "SMMA",
+  null
+ ],
+ "IndROC": [
+  "ROC",
+  null
+ ],
+ "IndROCR": [
+  "ROC",
+  null
+ ],
+ "IndRSI": [
+  "RSI",
+  null
+ ],
+ "IndRSX": [
+  "RSI",
+  null
+ ],
+ "IndRSquared": [
+  "R-Squared",
+  null
+ ],
+ "IndRWIHigh": [
+  "Random Walk Index",
+  null
+ ],
+ "IndRWILow": [
+  "Random Walk Index",
+  null
+ ],
+ "IndRainbowOscillator": null,
+ "IndRangeExpansionIndex": null,
+ "IndReflex": null,
+ "IndRegressionChannel": [
+  "Linear Regression Channel",
+  null
+ ],
+ "IndRelativeMomentumIndex": [
+  "RMI",
+  null
+ ],
+ "IndRelativeVigorIndex": [
+  "Relative Vigor Index",
+  null
+ ],
+ "IndRelativeVolatilityIndex": [
+  "Relative Volatility Index",
+  null
+ ],
+ "IndRelativeVolume": [
+  "Volume",
+  null
+ ],
+ "IndRogersSatchellVolatility": [
+  "Rogers-Satchell Volatility",
+  null
+ ],
+ "IndRoofingFilter": [
+  "Roofing Filter",
+  null
+ ],
+ "IndSMA": [
+  "SMA",
+  null
+ ],
+ "IndSMI": [
+  "SMI",
+  null
+ ],
+ "IndSMMA": [
+  "SMMA",
+  null
+ ],
+ "IndSSLChannel": null,
+ "IndSchaffTrendCycle": [
+  "Schaff Trend Cycle",
+  null
+ ],
+ "IndSenkouSpanA": [
+  "Ichimoku",
+  2
+ ],
+ "IndSenkouSpanB": [
+  "Ichimoku",
+  3
+ ],
+ "IndShannonEntropy": null,
+ "IndSineWMA": [
+  "WMA",
+  null
+ ],
+ "IndSineWave": [
+  "HT Sine",
+  null
+ ],
+ "IndSkewness": [
+  "Skewness",
+  null
+ ],
+ "IndSmoothedROC": [
+  "ROC",
+  null
+ ],
+ "IndSpearmanRank": null,
+ "IndSpecialK": null,
+ "IndStandardError": [
+  "Standard Error",
+  null
+ ],
+ "IndStandardPivotPoints": [
+  "Pivot Points Standard",
+  null
+ ],
+ "IndStdDev": [
+  "Standard Deviation",
+  null
+ ],
+ "IndStochRSI": [
+  "Stochastic RSI",
+  null
+ ],
+ "IndStochasticFast": [
+  "Stochastic Fast",
+  null
+ ],
+ "IndStochasticFull": [
+  "Stochastic Full",
+  null
+ ],
+ "IndStochasticPop": null,
+ "IndStochasticSlow": [
+  "Stochastic Slow",
+  null
+ ],
+ "IndSuperSmoother": [
+  "Super Smoother",
+  null
+ ],
+ "IndSupertrend": [
+  "Supertrend",
+  null
+ ],
+ "IndSwenlinTradingOscillator": null,
+ "IndSwingIndex": [
+  "Swing Index",
+  null
+ ],
+ "IndT3": [
+  "T3",
+  null
+ ],
+ "IndTDSequential": null,
+ "IndTEMA": [
+  "TEMA",
+  null
+ ],
+ "IndTRIMA": [
+  "TRIMA",
+  null
+ ],
+ "IndTRIX": [
+  "TRIX",
+  null
+ ],
+ "IndTSF": [
+  "TSF",
+  null
+ ],
+ "IndTSI": [
+  "TSI",
+  null
+ ],
+ "IndTSMA": null,
+ "IndTTMSqueeze": [
+  "Squeeze Momentum",
+  null
+ ],
+ "IndTenkanSen": [
+  "Ichimoku",
+  0
+ ],
+ "IndTrendFlex": null,
+ "IndTrendIntensityIndex": [
+  "Trend Intensity Index",
+  null
+ ],
+ "IndTrueRange": [
+  "True Range",
+  null
+ ],
+ "IndTwiggsMoneyFlow": [
+  "Twiggs Money Flow",
+  null
+ ],
+ "IndTypicalPrice": [
+  "Typical Price",
+  null
+ ],
+ "IndUTBot": null,
+ "IndUlcerIndex": [
+  "Ulcer Index",
+  null
+ ],
+ "IndUltimateOscillator": [
+  "Ultimate Oscillator",
+  null
+ ],
+ "IndUpDownRatio": null,
+ "IndUpDownVolumeRatio": null,
+ "IndVHF": [
+  "VHF",
+  null
+ ],
+ "IndVIDYA": [
+  "VIDYA",
+  null
+ ],
+ "IndVWAP": [
+  "VWAP",
+  null
+ ],
+ "IndVWAPBands": [
+  "VWAP Bands",
+  null
+ ],
+ "IndVWEMA": null,
+ "IndVWMA": [
+  "VWMA",
+  null
+ ],
+ "IndVariance": [
+  "Variance",
+  null
+ ],
+ "IndVolatilityRatio": null,
+ "IndVolatilityStop": null,
+ "IndVolumeAverage": [
+  "Volume MA",
+  null
+ ],
+ "IndVolumeDelta": null,
+ "IndVolumeOscillator": [
+  "Volume Oscillator",
+  null
+ ],
+ "IndVolumePriceTrend": [
+  "Price Volume Trend",
+  null
+ ],
+ "IndVolumeRateOfChange": [
+  "Volume ROC",
+  null
+ ],
+ "IndVolumeWeightedMovingAverage": [
+  "VWMA",
+  null
+ ],
+ "IndVolumeZoneOscillator": null,
+ "IndVortex": [
+  "Vortex Indicator",
+  null
+ ],
+ "IndWMA": [
+  "WMA",
+  null
+ ],
+ "IndWaveTrend": [
+  "WaveTrend",
+  null
+ ],
+ "IndWeightedClose": [
+  "Weighted Close",
+  null
+ ],
+ "IndWilderVolatilitySystem": null,
+ "IndWildersMA": [
+  "SMMA",
+  null
+ ],
+ "IndWilliamsAccumulationDistribution": [
+  "Williams A/D",
+  null
+ ],
+ "IndWilliamsR": [
+  "Williams %R",
+  null
+ ],
+ "IndWoodiePivotPoints": [
+  "Pivot Points Woodie",
+  null
+ ],
+ "IndYangZhangVolatility": [
+  "Yang-Zhang Volatility",
+  null
+ ],
+ "IndZLEMA": [
+  "ZLEMA",
+  null
+ ],
+ "IndZScore": [
+  "Z-Score",
+  null
+ ],
+ "IndZeroLagMACD": [
+  "MACD",
+  null
+ ],
+ "IndZigZag": [
+  "ZigZag",
+  null
+ ]
+}

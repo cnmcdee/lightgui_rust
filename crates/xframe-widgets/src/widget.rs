@@ -1,0 +1,283 @@
+//! The [`Widget`] trait and the shared state machine — the common
+//! interface all 547 C++ widget classes share (`set_bounds`, `contains`,
+//! `get/set_text`, `get/set_visible`, `get/set_enabled`,
+//! `get/set_style_name`, `width`/`height`, `draw`, `on_button_press` /
+//! `on_button_release` / `on_key` / `on_motion`), plus the per-family
+//! extras (`value`/`min`/`max`, `on_click`) the header survey found.
+//!
+//! The state machine follows the C++ semantics exactly where they were
+//! established (GtkButton, from the survey):
+//! * press (button 1, inside, enabled) sets `pressed` + `focused`;
+//! * release clears `pressed` and fires `on_click` only when still inside;
+//! * Return / space fires `on_click` when focused + enabled;
+//! * draw is polished + centred text; disabled text is grey
+//!   (140,140,140); pressed swaps fill/outline; focused draws an inner
+//!   rect inset 3.
+
+use xframe_core::draw::{draw_polished, draw_text_centered};
+use xframe_core::{DrawTarget, Style, StyleManager};
+
+use crate::state::{Key, Rect, WidgetState};
+
+/// One implementation per archetype (not 547 hand files). The registry
+/// maps each of the 547 widgets to one of these + a `kind` string.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Archetype {
+    Button,
+    Toggle,
+    Label,
+    Entry,
+    Range,
+    ListSel,
+    Container,
+    Chart,
+    Indicator,
+    Instrument,
+    Dialog,
+    Display,
+    /// XGraph (own module).
+    Graph,
+    /// XSpreadsheet (own module).
+    Spreadsheet,
+}
+
+impl Archetype {
+    /// All 14 archetypes, in registry order.
+    pub const ALL: [Archetype; 14] = [
+        Archetype::Button,
+        Archetype::Toggle,
+        Archetype::Label,
+        Archetype::Entry,
+        Archetype::Range,
+        Archetype::ListSel,
+        Archetype::Container,
+        Archetype::Chart,
+        Archetype::Indicator,
+        Archetype::Instrument,
+        Archetype::Dialog,
+        Archetype::Display,
+        Archetype::Graph,
+        Archetype::Spreadsheet,
+    ];
+
+    pub fn name(&self) -> &'static str {
+        match self {
+            Archetype::Button => "Button",
+            Archetype::Toggle => "Toggle",
+            Archetype::Label => "Label",
+            Archetype::Entry => "Entry",
+            Archetype::Range => "Range",
+            Archetype::ListSel => "ListSel",
+            Archetype::Container => "Container",
+            Archetype::Chart => "Chart",
+            Archetype::Indicator => "Indicator",
+            Archetype::Instrument => "Instrument",
+            Archetype::Dialog => "Dialog",
+            Archetype::Display => "Display",
+            Archetype::Graph => "Graph",
+            Archetype::Spreadsheet => "Spreadsheet",
+        }
+    }
+}
+
+/// The widget interface. `&mut dyn Widget` is the Rust equivalent of a
+/// C++ widget pointer: the container / palette / layout code holds widgets
+/// this way and drives them through these methods.
+pub trait Widget {
+    /// Registry name, e.g. `"GtkButton"`.
+    fn name(&self) -> &str;
+    fn archetype(&self) -> Archetype;
+    /// The archetype's specialisation tag, e.g. `"Button"` or, for an
+    /// Indicator widget, the fdi def name (`"Bollinger Bands"`).
+    fn kind(&self) -> &str;
+
+    fn state(&self) -> &WidgetState;
+    fn state_mut(&mut self) -> &mut WidgetState;
+
+    // -- shared accessors (defaulted; every C++ class has these) --
+    fn set_bounds(&mut self, x: i32, y: i32, w: i32, h: i32) {
+        self.state_mut().bounds = Rect::new(x, y, w, h);
+    }
+    fn bounds(&self) -> Rect {
+        self.state().bounds
+    }
+    fn contains(&self, x: i32, y: i32) -> bool {
+        self.state().contains(x, y)
+    }
+    fn width(&self) -> i32 {
+        self.state().width()
+    }
+    fn height(&self) -> i32 {
+        self.state().height()
+    }
+    fn set_visible(&mut self, v: bool) {
+        self.state_mut().visible = v;
+    }
+    fn visible(&self) -> bool {
+        self.state().visible
+    }
+    fn set_enabled(&mut self, e: bool) {
+        self.state_mut().enabled = e;
+    }
+    fn enabled(&self) -> bool {
+        self.state().enabled
+    }
+    fn set_focused(&mut self, f: bool) {
+        self.state_mut().focused = f;
+    }
+    fn focused(&self) -> bool {
+        self.state().focused
+    }
+    fn pressed(&self) -> bool {
+        self.state().pressed
+    }
+    fn hover(&self) -> bool {
+        self.state().hover
+    }
+    fn set_text(&mut self, t: &str) {
+        self.state_mut().text = t.to_string();
+    }
+    fn text(&self) -> &str {
+        &self.state().text
+    }
+    fn set_style_name(&mut self, s: &str) {
+        self.state_mut().style_name = s.to_string();
+    }
+    fn style_name(&self) -> &str {
+        &self.state().style_name
+    }
+
+    // -- valued widgets (Range / Instrument / SpinButton; default: the
+    //    state value, clamped on set) --
+    fn value(&self) -> f64 {
+        self.state().value
+    }
+    fn set_value(&mut self, v: f64) {
+        let c = self.state().clamp_value(v);
+        self.state_mut().value = c;
+    }
+    fn min(&self) -> f64 {
+        self.state().min
+    }
+    fn max(&self) -> f64 {
+        self.state().max
+    }
+    fn set_range(&mut self, min: f64, max: f64) {
+        let s = self.state_mut();
+        s.min = min;
+        s.max = max;
+        s.value = s.value.clamp(min, max);
+    }
+
+    // -- toggle widgets (default: unchecked, no-op set) --
+    fn checked(&self) -> bool {
+        false
+    }
+    fn set_checked(&mut self, _checked: bool) {}
+
+    // -- list / selection widgets (default: no items) --
+    fn items(&self) -> &[String] {
+        &[]
+    }
+    fn selected(&self) -> Option<usize> {
+        None
+    }
+    fn select(&mut self, _index: usize) {}
+
+    // -- containers (default: no children) --
+    fn children_count(&self) -> usize {
+        0
+    }
+    fn active_page(&self) -> usize {
+        0
+    }
+
+    // -- activation: how many times the widget's primary action fired
+    //    (button click, toggle, entry Return, dialog response). --
+    fn click_count(&self) -> u32 {
+        0
+    }
+
+    /// Fire the primary action (increments the click count and runs the
+    /// archetype's own effect). The default is a no-op.
+    fn on_click(&mut self) {}
+
+    // -- drawing and events --
+    fn draw(&self, target: &mut dyn DrawTarget, styles: &mut StyleManager);
+    fn on_button_press(&mut self, x: i32, y: i32, button: u32) -> bool;
+    fn on_button_release(&mut self, x: i32, y: i32, button: u32) -> bool;
+    fn on_motion(&mut self, _x: i32, _y: i32) -> bool {
+        false
+    }
+    fn on_key(&mut self, key: Key, text: Option<char>) -> bool;
+}
+
+// ---------------------------------------------------------------------------
+// Shared state-machine helpers (the GtkButton semantics, reused by the
+// button-like archetypes).
+// ---------------------------------------------------------------------------
+
+/// Press (button 1, inside, enabled): set `pressed` + `focused`.
+/// Returns true when the press was taken.
+pub fn button_press(state: &mut WidgetState, x: i32, y: i32, button: u32) -> bool {
+    if !state.contains(x, y) || !state.enabled {
+        return false;
+    }
+    if button == crate::state::button::LEFT {
+        state.pressed = true;
+        state.focused = true;
+        return true;
+    }
+    false
+}
+
+/// Release: clear `pressed`; return true when the release completes a
+/// click (button 1, was pressed, still inside, enabled).
+pub fn button_release_click(state: &mut WidgetState, x: i32, y: i32, button: u32) -> bool {
+    if button != crate::state::button::LEFT {
+        return false;
+    }
+    let was_pressed = state.pressed;
+    state.pressed = false;
+    was_pressed && state.enabled && state.bounds.contains(x, y)
+}
+
+/// Return / space activates a focused, enabled widget (C++ `on_key`).
+pub fn key_activates(state: &WidgetState, key: Key) -> bool {
+    if !state.focused || !state.enabled {
+        return false;
+    }
+    matches!(key, Key::Return | Key::Char(' ') | Key::Other(32))
+}
+
+/// The C++ button draw: polished + centred text; disabled text grey
+/// (140,140,140); pressed swaps fill/outline; focused draws an inner
+/// rect inset 3. `style` is the widget's resolved style.
+pub fn draw_button_body(
+    target: &mut dyn DrawTarget,
+    style: &Style,
+    state: &WidgetState,
+) {
+    let mut st = style.clone();
+    if state.pressed {
+        std::mem::swap(&mut st.fill_color, &mut st.outline_color);
+    }
+    if !state.enabled {
+        st.text_color = 0x8c8c8c; // (140,140,140)
+    }
+    let b = state.bounds;
+    draw_polished(target, &st, b.x, b.y, b.right(), b.bottom());
+    if state.focused {
+        target.set_foreground(st.outline_color);
+        target.draw_rect(b.x + 3, b.y + 3, b.w - 6, b.h - 6);
+    }
+    if !state.text.is_empty() {
+        draw_text_centered(target, &st, b.x, b.y, b.right(), b.bottom(), &state.text);
+    }
+}
+
+/// Resolve a widget's style: its own `style_name`, else the manager's
+/// active style (C++ `SStyle_Manager::resolve`).
+pub fn resolve_style(styles: &mut StyleManager, style_name: &str) -> Style {
+    styles.resolve(style_name)
+}
