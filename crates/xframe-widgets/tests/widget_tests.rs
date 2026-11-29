@@ -190,6 +190,54 @@ fn every_widget_draws_without_panicking() {
     }
 }
 
+/// Regression: `set_bounds` must move the widget to its rect.
+/// Chart/Indicator widgets draw through an inner `XGraph` /
+/// `IndicatorWidget` (with its own `state` + `PlotView`); those used
+/// to keep their construction bounds (0, 0) after a move, so the
+/// demo/layout showed them at the top-left corner instead of where
+/// they were placed. Place every widget at (40, 40) — the demo
+/// geometry — and check it paints inside its rect and nothing paints
+/// in the (0, 0, 40, 40) corner it used to occupy. (Canvas starts
+/// cleared to 0x202020, so "painted" is any other pixel.)
+#[test]
+fn set_bounds_moves_widgets_to_their_rect() {
+    fn painted(target: &Canvas, x: i32, y: i32, w: i32, h: i32) -> usize {
+        let mut n = 0;
+        for yy in y..y + h {
+            for xx in x..x + w {
+                if target.get_pixel(xx, yy) != 0x202020 {
+                    n += 1;
+                }
+            }
+        }
+        n
+    }
+    for e in REGISTRY {
+        let mut w = create(e.name).unwrap();
+        let (rw, rh) = (e.default_w.min(720), e.default_h.min(520));
+        w.set_bounds(40, 40, rw, rh);
+        let (mut target, mut styles) = canvas(800, 600);
+        w.draw(&mut target, &mut styles);
+        let inside = painted(&target, 40, 40, rw, rh);
+        let at_origin = painted(&target, 0, 0, 40, 40);
+        if e.name == "GtkInvisible" {
+            assert_eq!(inside, 0, "GtkInvisible must draw nothing");
+            assert_eq!(at_origin, 0, "GtkInvisible must draw nothing");
+        } else {
+            assert!(
+                inside > 0,
+                "{} paints nothing inside its rect after set_bounds",
+                e.name
+            );
+            assert_eq!(
+                at_origin, 0,
+                "{} still paints at the origin after set_bounds",
+                e.name
+            );
+        }
+    }
+}
+
 // ---------------------------------------------------------------- icons
 
 #[test]

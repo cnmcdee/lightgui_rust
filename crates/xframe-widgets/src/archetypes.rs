@@ -39,6 +39,7 @@ macro_rules! archetype_impl {
             }
             fn set_bounds(&mut self, x: i32, y: i32, w: i32, h: i32) {
                 self.state.bounds = Rect::new(x, y, w, h);
+                self.sync_bounds();
             }
             fn click_count(&self) -> u32 {
                 self.click_count
@@ -801,6 +802,11 @@ impl ChartWidget {
 }
 
 archetype_impl!(ChartWidget, Archetype::Chart,
+    fn sync_bounds(&mut self) {
+        let b = self.state.bounds;
+        self.graph.state.bounds = b;
+        self.graph.view.bounds = b;
+    }
     fn draw(&self, target: &mut dyn DrawTarget, styles: &mut StyleManager) {
         if !self.state.visible {
             return;
@@ -855,6 +861,11 @@ impl IndicatorWidget {
 }
 
 archetype_impl!(IndicatorWidget, Archetype::Indicator,
+    fn sync_bounds(&mut self) {
+        let b = self.state.bounds;
+        self.inner.state.bounds = b;
+        self.inner.view.bounds = b;
+    }
     fn draw(&self, target: &mut dyn DrawTarget, styles: &mut StyleManager) {
         if !self.state.visible {
             return;

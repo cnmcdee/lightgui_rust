@@ -97,7 +97,17 @@ pub trait Widget {
     // -- shared accessors (defaulted; every C++ class has these) --
     fn set_bounds(&mut self, x: i32, y: i32, w: i32, h: i32) {
         self.state_mut().bounds = Rect::new(x, y, w, h);
+        self.sync_bounds();
     }
+    /// Hook run after `set_bounds` updates the widget's own bounds:
+    /// archetypes that draw through an inner widget / view (Chart
+    /// delegates to an `XGraph`, Indicator to an inner
+    /// `IndicatorWidget`, both with their own `state` + `PlotView`)
+    /// propagate the new bounds there. Default: nothing to sync.
+    /// (Without this the inner keeps its construction bounds and the
+    /// widget draws at (0, 0) after a move — the demo, palette and
+    /// layout all call `set_bounds` after `create`.)
+    fn sync_bounds(&mut self) {}
     fn bounds(&self) -> Rect {
         self.state().bounds
     }
