@@ -40,6 +40,9 @@ use crate::widget::resolve_style;
 /// order (shock, [one extra draw only if the close clamps], high, low,
 /// volume), so the bars are identical to the C++ demo series. Bar `i`
 /// is dated 2026-01-01 + `i` days, as in C++.
+#[allow(clippy::neg_cmp_op_on_partial_ord)]
+// (The negated comparison below is the C++ condition verbatim: a NaN
+// close clamps, where a plain <= comparison would not.)
 pub fn demo_bars(n: usize) -> Vec<Bar> {
     fn next_u64(state: &mut u64) -> u64 {
         let mut x = *state;
