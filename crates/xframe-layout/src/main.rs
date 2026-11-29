@@ -1,8 +1,8 @@
 //! xframe-layout — the LightGUI layout/design window on x11rb.
 //!
 //! A faithful port of `widgets/layout/main_layout.cpp`: a 1024x720
-//! window that instantiates widgets (via the `create_widget` factory —
-//! currently the stub, see `xframe_common::widget` SEAM docs). The
+//! window that instantiates widgets (via `xframe_widgets::create` — the
+//! real widgets, one of the 14 archetypes). The
 //! widget type selected in the palette (shared selection file) is
 //! placed with a click, then can be selected, dragged to move, and
 //! deleted. Double-click shows resize handles (corners + edges);
@@ -31,9 +31,11 @@ use x11rb::protocol::xproto::*;
 use x11rb::protocol::Event;
 use xframe_common::ipc;
 use xframe_common::registry::{self, WidgetMeta, WIDGET_COUNT};
-use xframe_common::style::{StyleManager, FONT_DEFAULT};
-use xframe_common::widget::{create_widget, Widget};
+use xframe_common::style::FONT_DEFAULT;
+use xframe_common::target::CtxTarget;
 use xframe_common::x11::{DrawCtx, X11};
+use xframe_core::{Srgb, StyleManager};
+use xframe_widgets::{create, Widget};
 
 const WIN_W: u16 = 1024;
 const WIN_H: u16 = 720;
@@ -43,6 +45,48 @@ const K_HANDLE_SIZE: i32 = 9;
 const KEY_DELETE: u32 = 0xffff;
 const KEY_BACKSPACE: u32 = 0xff08;
 const KEY_ESCAPE: u32 = 0xff1b;
+
+/// `default` / `dark` styles, exactly as registered by every C++ demo
+/// main (`add_style_ex`, C++ arg order fill/outline/text/line).
+fn register_styles(styles: &mut StyleManager) {
+    styles.add_style_ex(
+        "default",
+        Srgb::new(225, 225, 225),
+        Srgb::new(120, 120, 120),
+        Srgb::new(20, 20, 20),
+        Srgb::new(60, 60, 60),
+        6,
+        1,
+        FONT_DEFAULT,
+    );
+    styles.add_style_ex(
+        "dark",
+        Srgb::new(45, 45, 48),
+        Srgb::new(20, 20, 22),
+        Srgb::new(240, 240, 240),
+        Srgb::new(200, 200, 200),
+        6,
+        1,
+        FONT_DEFAULT,
+    );
+}
+
+/// Build a real widget for `meta` at the given bounds, labelled with its
+/// registry `kind` (the C++ constructor's default text, approximately —
+/// see `xframe-demo`'s module docs). `None` for an unknown name.
+fn make_widget(
+    meta: &'static WidgetMeta,
+    x: i32,
+    y: i32,
+    w: i32,
+    h: i32,
+) -> Option<Box<dyn Widget>> {
+    let mut wdg = create(meta.name)?;
+    wdg.set_bounds(x, y, w, h);
+    let kind = wdg.kind().to_string();
+    wdg.set_text(&kind);
+    Some(wdg)
+}
 
 #[derive(Clone, Copy, PartialEq)]
 enum Handle {
@@ -123,15 +167,7 @@ impl State {
         let _ = std::fs::write(ipc::layout_state_path(), text);
     }
 
-    fn place_widget(
-        &mut self,
-        styles: &StyleManager,
-        type_idx: usize,
-        x: i32,
-        y: i32,
-        w: i32,
-        h: i32,
-    ) -> i32 {
+    fn place_widget(&mut self, type_idx: usize, x: i32, y: i32, w: i32, h: i32) -> i32 {
         if type_idx >= WIDGET_COUNT {
             return -1;
         }
@@ -144,7 +180,9 @@ impl State {
         } else {
             y
         };
-        let wdg = create_widget(meta, styles, x as i16, y as i16, w as u16, h as u16);
+        let Some(wdg) = make_widget(meta, x, y, w, h) else {
+            return -1;
+        };
         let id = self.next_id;
         self.next_id += 1;
         self.last_placed_id = id;
@@ -195,7 +233,7 @@ impl State {
         std::fs::write(path, text).is_ok()
     }
 
-    fn load_layout(&mut self, styles: &StyleManager, path: &str) -> i32 {
+    fn load_layout(&mut self, path: &str) -> i32 {
         let text = match std::fs::read_to_string(path) {
             Ok(t) => t,
             Err(_) => return -1,
@@ -224,7 +262,7 @@ impl State {
             let Some(t) = registry::index_of(name) else {
                 continue;
             };
-            if self.place_widget(styles, t, x, y, w, h) >= 0 {
+            if self.place_widget(t, x, y, w, h) >= 0 {
                 n += 1;
             }
         }
@@ -324,10 +362,16 @@ fn apply_handle_drag(p: &mut Placed, h: Handle, dx: i32, dy: i32) {
     p.y = y;
     p.w = w;
     p.h = hh;
-    p.wdg.set_bounds(x as i16, y as i16, w as u16, hh as u16);
+    p.wdg.set_bounds(x, y, w, hh);
 }
 
-fn redraw(x: &X11, ctx: &mut DrawCtx, sel_gc: Gcontext, state: &mut State) {
+fn redraw(
+    x: &X11,
+    ctx: &mut DrawCtx,
+    sel_gc: Gcontext,
+    styles: &mut StyleManager,
+    state: &mut State,
+) {
     let (win_w, win_h) = (state.win_w, state.win_h);
     ctx.clear(255, 255, 255, win_w as u16, win_h as u16);
     // Dotted canvas grid.
@@ -342,8 +386,11 @@ fn redraw(x: &X11, ctx: &mut DrawCtx, sel_gc: Gcontext, state: &mut State) {
         gx += 24;
     }
     ctx.draw_points(&pts, 225, 225, 228);
-    for p in state.placed.iter_mut() {
-        p.wdg.draw(ctx);
+    {
+        let mut target = CtxTarget::new(&*ctx);
+        for p in state.placed.iter_mut() {
+            p.wdg.draw(&mut target, styles);
+        }
     }
     // Selection outline + handles.
     if state.selected_id >= 0 {
@@ -476,7 +523,7 @@ fn run_script(
     ctx: &mut DrawCtx,
     sel_gc: Gcontext,
     win: Window,
-    styles: &StyleManager,
+    styles: &mut StyleManager,
     state: &mut State,
     path: &str,
     log: &mut dyn Write,
@@ -511,13 +558,13 @@ fn run_script(
                     fails += 1;
                     continue;
                 };
-                let id = state.place_widget(styles, t, x0, y0, w, h);
+                let id = state.place_widget(t, x0, y0, w, h);
                 if id < 0 {
-                    log_fail(log, line, "create_widget returned null");
+                    log_fail(log, line, "create returned null");
                     fails += 1;
                     continue;
                 }
-                redraw(x, ctx, sel_gc, state);
+                redraw(x, ctx, sel_gc, styles, state);
                 let p = state.find_placed_ref(id).unwrap();
                 let _ = writeln!(
                     log,
@@ -530,11 +577,11 @@ fn run_script(
                 for t in 0..WIDGET_COUNT {
                     let px = (t % 4) as i32 * 260 + 10;
                     let py = (t / 4) as i32 * 130 + 10;
-                    if state.place_widget(styles, t, px, py, 240, 110) >= 0 {
+                    if state.place_widget(t, px, py, 240, 110) >= 0 {
                         n += 1;
                     }
                 }
-                redraw(x, ctx, sel_gc, state);
+                redraw(x, ctx, sel_gc, styles, state);
                 let _ = writeln!(log, "OK PLACE_ALL {}/{}", n, WIDGET_COUNT);
                 if n != WIDGET_COUNT {
                     log_fail(log, line, "not all placed");
@@ -565,9 +612,9 @@ fn run_script(
                 p.x += dx;
                 p.y += dy;
                 let (nx, ny, nw, nh) = (p.x, p.y, p.w, p.h);
-                p.wdg.set_bounds(nx as i16, ny as i16, nw as u16, nh as u16);
+                p.wdg.set_bounds(nx, ny, nw, nh);
                 state.write_state();
-                redraw(x, ctx, sel_gc, state);
+                redraw(x, ctx, sel_gc, styles, state);
                 let _ = writeln!(log, "OK MOVE {} -> {} {}", id, nx, ny);
             }
             "RESIZE" => {
@@ -593,9 +640,9 @@ fn run_script(
                 };
                 p.w = w;
                 p.h = h;
-                p.wdg.set_bounds(p.x as i16, p.y as i16, w as u16, h as u16);
+                p.wdg.set_bounds(p.x, p.y, w, h);
                 state.write_state();
-                redraw(x, ctx, sel_gc, state);
+                redraw(x, ctx, sel_gc, styles, state);
                 let _ = writeln!(log, "OK RESIZE {} -> {} {}", id, w, h);
             }
             "DELETE" => {
@@ -614,7 +661,7 @@ fn run_script(
                     fails += 1;
                     continue;
                 }
-                redraw(x, ctx, sel_gc, state);
+                redraw(x, ctx, sel_gc, styles, state);
                 let _ = writeln!(log, "OK DELETE {} count={}", id, state.placed.len());
             }
             "SELECT" => {
@@ -636,7 +683,7 @@ fn run_script(
                 state.selected_id = id;
                 state.handles_on = false;
                 state.write_state();
-                redraw(x, ctx, sel_gc, state);
+                redraw(x, ctx, sel_gc, styles, state);
                 let _ = writeln!(log, "OK SELECT {}", id);
             }
             "DBLCLICK" => {
@@ -658,7 +705,7 @@ fn run_script(
                 state.selected_id = id;
                 state.handles_on = true;
                 state.write_state();
-                redraw(x, ctx, sel_gc, state);
+                redraw(x, ctx, sel_gc, styles, state);
                 let _ = writeln!(log, "OK DBLCLICK {} handles=on", id);
             }
             "HANDLE" => {
@@ -690,7 +737,7 @@ fn run_script(
                 let (ox, oy, ow, oh) = (p.x, p.y, p.w, p.h);
                 apply_handle_drag(p, h, dx, dy);
                 state.write_state();
-                redraw(x, ctx, sel_gc, state);
+                redraw(x, ctx, sel_gc, styles, state);
                 let p = state.find_placed_ref(state.selected_id).unwrap();
                 let _ = writeln!(
                     log,
@@ -716,7 +763,7 @@ fn run_script(
                 };
                 let (px, py, pw, ph, tname) =
                     (p.x, p.y, p.w, p.h, registry::WIDGETS[p.type_idx].name);
-                redraw(x, ctx, sel_gc, state);
+                redraw(x, ctx, sel_gc, styles, state);
                 let n = count_nonwhite(x, win, px, py, pw, ph);
                 if n < 0 {
                     log_fail(log, line, "XGetImage failed");
@@ -758,13 +805,13 @@ fn run_script(
                     fails += 1;
                     continue;
                 };
-                let n = state.load_layout(styles, f);
+                let n = state.load_layout(f);
                 if n < 0 {
                     log_fail(log, line, "load failed");
                     fails += 1;
                     continue;
                 }
-                redraw(x, ctx, sel_gc, state);
+                redraw(x, ctx, sel_gc, styles, state);
                 let _ = writeln!(log, "OK LOAD {} count={}", f, n);
             }
             "COUNT" => {
@@ -773,7 +820,7 @@ fn run_script(
             "HOLD" => {
                 let secs: u64 = it.next().and_then(|v| v.parse().ok()).unwrap_or(5);
                 for _ in 0..secs * 10 {
-                    redraw(x, ctx, sel_gc, state);
+                    redraw(x, ctx, sel_gc, styles, state);
                     std::thread::sleep(Duration::from_millis(100));
                 }
                 let _ = writeln!(log, "OK HOLD {}", secs);
@@ -813,7 +860,13 @@ fn run_script(
     }
 }
 
-fn poll_selection(x: &X11, state: &mut State, ctx: &mut DrawCtx, sel_gc: Gcontext) {
+fn poll_selection(
+    x: &X11,
+    state: &mut State,
+    ctx: &mut DrawCtx,
+    sel_gc: Gcontext,
+    styles: &mut StyleManager,
+) {
     let mt = match ipc::file_mtime_nanos(&ipc::selection_path()) {
         Some(m) => m,
         None => return,
@@ -827,7 +880,7 @@ fn poll_selection(x: &X11, state: &mut State, ctx: &mut DrawCtx, sel_gc: Gcontex
             state.sel_type = idx as i32;
             let title = format!("LightGUI Layout — place: {}", name);
             let _ = x.set_window_title(ctx.drawable, &title);
-            redraw(x, ctx, sel_gc, state);
+            redraw(x, ctx, sel_gc, styles, state);
         }
     }
 }
@@ -869,11 +922,21 @@ fn run() -> Result<i32, Box<dyn std::error::Error>> {
         &CreateGCAux::new().line_style(LineStyle::ON_OFF_DASH),
     )?;
 
-    let styles = StyleManager::new();
+    let mut styles = StyleManager::new();
+    register_styles(&mut styles);
     let mut ctx = DrawCtx::new(&x, win, gc, font);
     ctx.bind_font();
+    // Font metrics for the styles: without them `draw_text_*` draws no
+    // text at all. Resolving binds the font into the GC via the target.
+    {
+        let mut target = CtxTarget::new(&ctx);
+        if !styles.resolve_font("default", &mut target) && !styles.resolve_font("dark", &mut target)
+        {
+            eprintln!("xframe-layout: warning: no font resolved, labels will be blank");
+        }
+    }
     let mut state = State::new();
-    redraw(&x, &mut ctx, sel_gc, &mut state);
+    redraw(&x, &mut ctx, sel_gc, &mut styles, &mut state);
 
     if !script.is_empty() {
         let mut log: Box<dyn Write> = if logpath.is_empty() {
@@ -885,13 +948,20 @@ fn run() -> Result<i32, Box<dyn std::error::Error>> {
             }
         };
         let rc = run_script(
-            &x, &mut ctx, sel_gc, win, &styles, &mut state, &script, &mut log,
+            &x,
+            &mut ctx,
+            sel_gc,
+            win,
+            &mut styles,
+            &mut state,
+            &script,
+            &mut log,
         );
         return Ok(rc);
     }
 
     // Interactive mode.
-    poll_selection(&x, &mut state, &mut ctx, sel_gc);
+    poll_selection(&x, &mut state, &mut ctx, sel_gc, &mut styles);
     let mut dragging = false;
     let mut handle_drag = false;
     let mut drag_handle = Handle::Se;
@@ -907,16 +977,16 @@ fn run() -> Result<i32, Box<dyn std::error::Error>> {
             Some(ev) => ev,
             None => {
                 std::thread::sleep(Duration::from_millis(100));
-                poll_selection(&x, &mut state, &mut ctx, sel_gc);
+                poll_selection(&x, &mut state, &mut ctx, sel_gc, &mut styles);
                 continue;
             }
         };
         match ev {
-            Event::Expose(_) => redraw(&x, &mut ctx, sel_gc, &mut state),
+            Event::Expose(_) => redraw(&x, &mut ctx, sel_gc, &mut styles, &mut state),
             Event::ConfigureNotify(ev) => {
                 state.win_w = ev.width as i32;
                 state.win_h = ev.height as i32;
-                redraw(&x, &mut ctx, sel_gc, &mut state);
+                redraw(&x, &mut ctx, sel_gc, &mut styles, &mut state);
             }
             Event::ButtonPress(ev) => {
                 if ev.detail != 1 {
@@ -946,7 +1016,7 @@ fn run() -> Result<i32, Box<dyn std::error::Error>> {
                         state.selected_id = id;
                         state.handles_on = true;
                         state.write_state();
-                        redraw(&x, &mut ctx, sel_gc, &mut state);
+                        redraw(&x, &mut ctx, sel_gc, &mut styles, &mut state);
                         continue;
                     }
                     state.selected_id = id;
@@ -956,7 +1026,7 @@ fn run() -> Result<i32, Box<dyn std::error::Error>> {
                     grab_dx = mx - p.x;
                     grab_dy = my - p.y;
                     state.write_state();
-                    redraw(&x, &mut ctx, sel_gc, &mut state);
+                    redraw(&x, &mut ctx, sel_gc, &mut styles, &mut state);
                 } else {
                     last_press_ms = t;
                     last_press_id = -1;
@@ -964,14 +1034,14 @@ fn run() -> Result<i32, Box<dyn std::error::Error>> {
                         state.handles_on = false;
                         state.selected_id = -1;
                         state.write_state();
-                        redraw(&x, &mut ctx, sel_gc, &mut state);
+                        redraw(&x, &mut ctx, sel_gc, &mut styles, &mut state);
                     }
                     if state.sel_type >= 0 && my < state.win_h - K_STATUS_H {
                         let t = state.sel_type as usize;
                         let w = registry::WIDGETS[t].default_w as i32;
                         let h = registry::WIDGETS[t].default_h as i32;
-                        if state.place_widget(&styles, t, mx - w / 2, my - h / 2, w, h) >= 0 {
-                            redraw(&x, &mut ctx, sel_gc, &mut state);
+                        if state.place_widget(t, mx - w / 2, my - h / 2, w, h) >= 0 {
+                            redraw(&x, &mut ctx, sel_gc, &mut styles, &mut state);
                         }
                     }
                 }
@@ -984,21 +1054,21 @@ fn run() -> Result<i32, Box<dyn std::error::Error>> {
                         drag_start_x = mx;
                         drag_start_y = my;
                         state.write_state();
-                        redraw(&x, &mut ctx, sel_gc, &mut state);
+                        redraw(&x, &mut ctx, sel_gc, &mut styles, &mut state);
                     }
                 } else if dragging && state.selected_id >= 0 {
                     if let Some(p) = state.find_placed(state.selected_id) {
                         p.x = (mx - grab_dx).max(0);
                         p.y = (my - grab_dy).max(0);
                         let (nx, ny, nw, nh) = (p.x, p.y, p.w, p.h);
-                        p.wdg.set_bounds(nx as i16, ny as i16, nw as u16, nh as u16);
+                        p.wdg.set_bounds(nx, ny, nw, nh);
                         state.write_state();
-                        redraw(&x, &mut ctx, sel_gc, &mut state);
+                        redraw(&x, &mut ctx, sel_gc, &mut styles, &mut state);
                     }
                 } else {
                     for p in state.placed.iter_mut() {
-                        if p.wdg.contains(mx as i16, my as i16) {
-                            p.wdg.on_motion(mx as i16, my as i16);
+                        if p.wdg.contains(mx, my) {
+                            p.wdg.on_motion(mx, my);
                         }
                     }
                 }
@@ -1006,11 +1076,12 @@ fn run() -> Result<i32, Box<dyn std::error::Error>> {
             Event::ButtonRelease(ev) => {
                 if handle_drag || dragging {
                     state.write_state();
-                    redraw(&x, &mut ctx, sel_gc, &mut state);
+                    redraw(&x, &mut ctx, sel_gc, &mut styles, &mut state);
                 }
                 if state.selected_id >= 0 {
                     if let Some(p) = state.find_placed(state.selected_id) {
-                        p.wdg.on_button_release(ev.event_x, ev.event_y, 1);
+                        p.wdg
+                            .on_button_release(ev.event_x as i32, ev.event_y as i32, 1);
                     }
                 }
                 dragging = false;
@@ -1022,19 +1093,19 @@ fn run() -> Result<i32, Box<dyn std::error::Error>> {
                     KEY_DELETE | KEY_BACKSPACE => {
                         if state.selected_id >= 0 {
                             state.delete_widget(state.selected_id);
-                            redraw(&x, &mut ctx, sel_gc, &mut state);
+                            redraw(&x, &mut ctx, sel_gc, &mut styles, &mut state);
                         }
                     }
                     KEY_ESCAPE => {
                         state.handles_on = false;
                         state.selected_id = -1;
                         state.write_state();
-                        redraw(&x, &mut ctx, sel_gc, &mut state);
+                        redraw(&x, &mut ctx, sel_gc, &mut styles, &mut state);
                     }
                     0x73 => {
                         // 's': save layout.
                         state.save_layout("/tmp/lightgui-layout.txt");
-                        redraw(&x, &mut ctx, sel_gc, &mut state);
+                        redraw(&x, &mut ctx, sel_gc, &mut styles, &mut state);
                     }
                     0x71 => break, // 'q'
                     _ => {}
@@ -1047,7 +1118,7 @@ fn run() -> Result<i32, Box<dyn std::error::Error>> {
             }
             _ => {}
         }
-        poll_selection(&x, &mut state, &mut ctx, sel_gc);
+        poll_selection(&x, &mut state, &mut ctx, sel_gc, &mut styles);
     }
     Ok(0)
 }

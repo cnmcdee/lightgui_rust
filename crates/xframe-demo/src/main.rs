@@ -12,11 +12,20 @@
 //! xframe-demo <WidgetName> [--dark] [--hold SECS] [--geometry X,Y,W,H] [--list]
 //! ```
 //!
-//! The widget itself comes from `xframe_common::widget::create_widget`,
-//! which is currently a STUB (see that module's SEAM docs) until the
-//! `xframe-widgets` crate lands. The demo harness — window, styles,
-//! event dispatch, exit behaviour — is the faithful port; the pixels
-//! inside the widget rect are placeholder until the swap.
+//! The widget comes from `xframe_widgets::create` — the REAL widget
+//! (one of the 14 archetypes), not the stub placeholder this binary used
+//! to carry. It draws through `xframe_core::DrawTarget`, bridged onto
+//! this binary's `DrawCtx` window by `xframe_common::CtxTarget`
+//! (text via PolyText8 — the black-bars fix stays intact).
+//!
+//! Label text: the C++ mains construct the widget and draw it; each
+//! C++ constructor sets its own default text (`"Button"`, `"Label"`,
+//! `"Sample text"`, an indicator name, ...). The Rust factory leaves
+//! `text` empty, so the demo sets it to the widget's registry `kind`
+//! (`"Button"`, `"Label"`, `"Bollinger Bands"`, ...), which matches the
+//! C++ default for the plain Gtk widgets and the indicators. Where the
+//! C++ text was something else the pixels differ by the label glyphs
+//! only; see the test runner's pixel-diff notes.
 
 use std::process::ExitCode;
 use std::time::{Duration, Instant};
@@ -24,12 +33,40 @@ use x11rb::connection::Connection;
 use x11rb::protocol::xproto::*;
 use x11rb::protocol::Event;
 use xframe_common::registry::{self, WidgetMeta};
-use xframe_common::style::{StyleManager, FONT_DEFAULT};
-use xframe_common::widget::{create_widget, Widget, KEY_ESCAPE};
+use xframe_common::style::FONT_DEFAULT;
+use xframe_common::target::CtxTarget;
 use xframe_common::x11::{DrawCtx, X11};
+use xframe_core::{Srgb, StyleManager};
+use xframe_widgets::{create, Key, Widget};
 
 const WIN_W: u16 = 800;
 const WIN_H: u16 = 600;
+const KEY_ESCAPE: u32 = 0xff1b;
+
+/// `default` / `dark` styles, exactly as registered by every C++ demo
+/// main (`add_style_ex`, C++ arg order fill/outline/text/line).
+fn register_styles(styles: &mut StyleManager) {
+    styles.add_style_ex(
+        "default",
+        Srgb::new(225, 225, 225),
+        Srgb::new(120, 120, 120),
+        Srgb::new(20, 20, 20),
+        Srgb::new(60, 60, 60),
+        6,
+        1,
+        FONT_DEFAULT,
+    );
+    styles.add_style_ex(
+        "dark",
+        Srgb::new(45, 45, 48),
+        Srgb::new(20, 20, 22),
+        Srgb::new(240, 240, 240),
+        Srgb::new(200, 200, 200),
+        6,
+        1,
+        FONT_DEFAULT,
+    );
+}
 
 fn usage() -> &'static str {
     "usage: xframe-demo <WidgetName> [--dark] [--hold SECS] [--geometry X,Y,W,H] [--list]\n       xframe-demo --list   # print all 547 registry widget names"
@@ -137,23 +174,45 @@ fn run() -> Result<i32, Box<dyn std::error::Error>> {
     let (win, gc) = x.create_window(100, 100, WIN_W, WIN_H, &title, event_mask)?;
 
     let mut styles = StyleManager::new();
+    register_styles(&mut styles);
     if args.dark {
-        styles.set_active_by_name("dark");
+        styles.set_active_style_by_name("dark");
     }
     let (gx, gy, gw, gh) = args
         .geometry
         .unwrap_or_else(|| registry::demo_geometry(meta));
-    let mut widget = create_widget(meta, &styles, gx, gy, gw, gh);
+    let mut widget: Box<dyn Widget> = match create(meta.name) {
+        Some(w) => w,
+        None => {
+            eprintln!("xframe-demo: no widget for '{}'", meta.name);
+            return Ok(2);
+        }
+    };
+    widget.set_bounds(gx as i32, gy as i32, gw as i32, gh as i32);
+    // Label text: the registry `kind` approximates the C++ constructor's
+    // default text (see the module docs).
+    let kind = widget.kind().to_string();
+    widget.set_text(&kind);
 
-    let mut ctx = DrawCtx::new(&x, win, gc, font);
+    let ctx = DrawCtx::new(&x, win, gc, font);
     ctx.bind_font();
+    let mut target = CtxTarget::new(&ctx);
+    // Font metrics for the styles: without them `draw_text_*` draws no
+    // text at all (same as the C++ `font_ == null` path). Resolving
+    // binds the font into the GC via the target.
+    if !styles.resolve_font("default", &mut target) && !styles.resolve_font("dark", &mut target) {
+        eprintln!("xframe-demo: warning: no font resolved, labels will be blank");
+    }
 
-    let redraw = |widget: &mut Box<dyn Widget>, ctx: &mut DrawCtx| {
+    let redraw = |widget: &mut Box<dyn Widget>,
+                  ctx: &DrawCtx,
+                  target: &mut CtxTarget,
+                  styles: &mut StyleManager| {
         ctx.clear(255, 255, 255, WIN_W, WIN_H);
-        widget.draw(ctx);
+        widget.draw(target, styles);
         ctx.flush();
     };
-    redraw(&mut widget, &mut ctx);
+    redraw(&mut widget, &ctx, &mut target, &mut styles);
 
     let deadline = args.hold.map(|s| Instant::now() + Duration::from_secs(s));
     loop {
@@ -172,16 +231,21 @@ fn run() -> Result<i32, Box<dyn std::error::Error>> {
         let mut handled = false;
         match ev {
             Event::Expose(_) => {
-                redraw(&mut widget, &mut ctx);
+                redraw(&mut widget, &ctx, &mut target, &mut styles);
             }
             Event::ButtonPress(ev) => {
-                handled = widget.on_button_press(ev.event_x, ev.event_y, ev.detail);
+                handled =
+                    widget.on_button_press(ev.event_x as i32, ev.event_y as i32, ev.detail as u32);
             }
             Event::ButtonRelease(ev) => {
-                handled = widget.on_button_release(ev.event_x, ev.event_y, ev.detail);
+                handled = widget.on_button_release(
+                    ev.event_x as i32,
+                    ev.event_y as i32,
+                    ev.detail as u32,
+                );
             }
             Event::MotionNotify(ev) => {
-                handled = widget.on_motion(ev.event_x, ev.event_y);
+                handled = widget.on_motion(ev.event_x as i32, ev.event_y as i32);
             }
             Event::KeyPress(ev) => {
                 let keysym = x.keysym_for_keycode(ev.detail);
@@ -189,11 +253,11 @@ fn run() -> Result<i32, Box<dyn std::error::Error>> {
                     break;
                 }
                 let text = if (0x20..0x7f).contains(&keysym) {
-                    (keysym as u8 as char).to_string()
+                    Some(keysym as u8 as char)
                 } else {
-                    String::new()
+                    None
                 };
-                handled = widget.on_key(keysym, &text);
+                handled = widget.on_key(Key::from_keysym(keysym, text), text);
             }
             Event::ClientMessage(ev)
                 if ev.type_ == x.wm_protocols && ev.data.as_data32()[0] == x.wm_delete =>
@@ -203,7 +267,7 @@ fn run() -> Result<i32, Box<dyn std::error::Error>> {
             _ => {}
         }
         if handled {
-            redraw(&mut widget, &mut ctx);
+            redraw(&mut widget, &ctx, &mut target, &mut styles);
         }
     }
     Ok(0)

@@ -881,6 +881,7 @@ dependencies = [
  "serde",
  "serde_json",
  "x11rb",
+ "xframe-core",
 ]
 
 [[package]]
@@ -896,6 +897,8 @@ version = "0.1.0"
 dependencies = [
  "x11rb",
  "xframe-common",
+ "xframe-core",
+ "xframe-widgets",
 ]
 
 [[package]]
@@ -908,6 +911,8 @@ version = "0.1.0"
 dependencies = [
  "x11rb",
  "xframe-common",
+ "xframe-core",
+ "xframe-widgets",
 ]
 
 [[package]]

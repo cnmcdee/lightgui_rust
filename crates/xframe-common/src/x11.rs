@@ -522,6 +522,81 @@ impl<'a> DrawCtx<'a> {
             .poly_segment(self.drawable, self.gc, &[Segment { x1, y1, x2, y2 }]);
     }
 
+    /// Set the GC line width for subsequent outline draws
+    /// (`DrawTarget::set_line_width` on the adapter).
+    pub fn set_line_width(&self, width: u32) {
+        let _ = self
+            .x
+            .conn
+            .change_gc(self.gc, &ChangeGCAux::new().line_width(width.max(1)));
+    }
+
+    /// Fill an elliptical arc sector (angles in 64ths of a degree,
+    /// as in Xlib). Used by the `DrawTarget` adapter for the polished
+    /// rounded-rect bodies the real widgets draw.
+    #[allow(clippy::too_many_arguments)]
+    pub fn fill_arc(
+        &self,
+        x: i16,
+        y: i16,
+        w: u16,
+        h: u16,
+        angle1: i32,
+        angle2: i32,
+        r: u8,
+        g: u8,
+        b: u8,
+    ) {
+        if w == 0 || h == 0 {
+            return;
+        }
+        self.set_fg(r, g, b);
+        let _ = self.x.conn.poly_fill_arc(
+            self.drawable,
+            self.gc,
+            &[Arc {
+                x,
+                y,
+                width: w,
+                height: h,
+                angle1: angle1 as i16,
+                angle2: angle2 as i16,
+            }],
+        );
+    }
+
+    /// Draw an elliptical arc outline (angles in 64ths of a degree).
+    #[allow(clippy::too_many_arguments)]
+    pub fn draw_arc(
+        &self,
+        x: i16,
+        y: i16,
+        w: u16,
+        h: u16,
+        angle1: i32,
+        angle2: i32,
+        r: u8,
+        g: u8,
+        b: u8,
+    ) {
+        if w == 0 || h == 0 {
+            return;
+        }
+        self.set_fg(r, g, b);
+        let _ = self.x.conn.poly_arc(
+            self.drawable,
+            self.gc,
+            &[Arc {
+                x,
+                y,
+                width: w,
+                height: h,
+                angle1: angle1 as i16,
+                angle2: angle2 as i16,
+            }],
+        );
+    }
+
     pub fn draw_point(&self, x: i16, y: i16, r: u8, g: u8, b: u8) {
         self.set_fg(r, g, b);
         let _ =

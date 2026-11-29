@@ -93,10 +93,7 @@ mod tests {
         assert_eq!((w, h), (16, 16));
         assert_eq!(rgba.len(), 16 * 16 * 4);
         // Top row, x=5: red channel 5, alpha 255.
-        assert_eq!(
-            &rgba[(0 * 16 + 5) * 4..(0 * 16 + 5) * 4 + 4],
-            &[5, 0, 0, 255]
-        );
+        assert_eq!(&rgba[5 * 4..5 * 4 + 4], &[5, 0, 0, 255]);
         // Bottom row is BMP row 0, same gradient.
         assert_eq!(
             &rgba[(15 * 16 + 15) * 4..(15 * 16 + 15) * 4 + 4],

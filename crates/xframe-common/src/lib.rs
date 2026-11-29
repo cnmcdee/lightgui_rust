@@ -7,11 +7,11 @@
 //! * `ipc` — palette<->layout file IPC (mirrors `widgets/common/ipc.h`).
 //! * `style` — the shared style manager (mirrors `widgets/core/xframe_core.h`
 //!   `SStyle_Manager`, default + dark styles).
-//! * `widget` — the `Widget` trait (mirrors C++ `IWidget`) plus a
-//!   TEMPORARY stub implementation. See the module docs: the real widget
-//!   implementations live in the `xframe-widgets` crate (sibling agent);
-//!   this stub exists only so `xframe-demo` / `xframe-palette` /
-//!   `xframe-layout` do not block on it.
+//! * `target` — [`CtxTarget`], the `xframe_core::DrawTarget` adapter over
+//!   [`DrawCtx`], so the real widgets (`xframe-widgets`) draw into the
+//!   demo / palette / layout windows. The `Widget` trait itself lives in
+//!   `xframe-widgets` (one trait, not two: the temporary stub trait that
+//!   used to live here was deleted when the real widgets landed).
 //! * `x11` — small x11rb helpers (window creation, colours, fonts, text,
 //!   screenshots, window lookup, WM_DELETE).
 
@@ -19,5 +19,5 @@ pub mod ico;
 pub mod ipc;
 pub mod registry;
 pub mod style;
-pub mod widget;
+pub mod target;
 pub mod x11;

@@ -13,8 +13,7 @@
 use x11rb::connection::Connection;
 use x11rb::errors::{ConnectionError, ReplyError};
 use x11rb::protocol::xproto::{
-    Arc, ChangeGCAux, ConnectionExt, Drawable, Font, Gcontext, ImageFormat, Rectangle,
-    Segment,
+    Arc, ChangeGCAux, ConnectionExt, Drawable, Font, Gcontext, ImageFormat, Rectangle, Segment,
 };
 use x11rb::rust_connection::RustConnection;
 
@@ -100,9 +99,7 @@ impl X11Target {
                 descent: reply.font_descent as i32,
                 char_width: reply.max_bounds.character_width as i32,
             };
-            let _ = self
-                .conn
-                .change_gc(self.gc, &ChangeGCAux::new().font(fid));
+            let _ = self.conn.change_gc(self.gc, &ChangeGCAux::new().font(fid));
             self.font = Some(fid);
             self.font_metrics = Some(metrics);
             self.font_id = fid;
@@ -112,7 +109,12 @@ impl X11Target {
     }
 
     /// C++ `Canvas::present` for a [`Canvas`]: `XPutImage` + `XFlush`.
-    pub fn put_image(&self, canvas: &Canvas, dst_x: i32, dst_y: i32) -> Result<(), x11rb::errors::ConnectionError> {
+    pub fn put_image(
+        &self,
+        canvas: &Canvas,
+        dst_x: i32,
+        dst_y: i32,
+    ) -> Result<(), x11rb::errors::ConnectionError> {
         let w = canvas.get_width();
         let h = canvas.get_height();
         let mut bytes = Vec::with_capacity((w * h * 4) as usize);
@@ -258,16 +260,31 @@ impl DrawTarget for X11Target {
     }
 
     fn draw_string(&mut self, x: i32, y: i32, text: &str) {
-        if self.font.is_none() {
+        if self.font.is_none() || text.is_empty() {
             return;
         }
-        let _ = self.conn.image_text8(
-            self.drawable,
-            self.gc,
-            x as i16,
-            y as i16,
-            text.as_bytes(),
-        );
+        // PolyText8, not ImageText8: ImageText8 paints the text extent
+        // with the GC *background* colour, and this GC's background
+        // defaults to pixel 1 (near-black), so every string rendered as
+        // a solid black bar with the glyphs invisible inside it. (Same
+        // fix as `xframe_common::DrawCtx::draw_text`; the demo, palette
+        // and layout all draw widget text through here.)
+        // PolyText8 items: per element, a length byte (1..=254), a
+        // DELTA byte (horizontal shift in pixels, 0 here), then that
+        // many string bytes; 255 introduces a font change. The delta
+        // byte is mandatory: without it the server eats the first
+        // character as the delta. Chunk long strings so no element
+        // exceeds 254 bytes.
+        let bytes = text.as_bytes();
+        let mut items: Vec<u8> = Vec::with_capacity(bytes.len() * 2 + bytes.len() / 254 + 1);
+        for chunk in bytes.chunks(254) {
+            items.push(chunk.len() as u8);
+            items.push(0);
+            items.extend_from_slice(chunk);
+        }
+        let _ = self
+            .conn
+            .poly_text8(self.drawable, self.gc, x as i16, y as i16, &items);
     }
 
     fn text_width(&self, text: &str) -> i32 {

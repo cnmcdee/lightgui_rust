@@ -24,13 +24,17 @@
 //!   released diff > 50; otherwise NORESP (the widget drew but did
 //!   not visibly respond).
 //!
-//! Honesty note: the widgets under test are currently the STUB
-//! placeholders in `xframe-common` (see its `widget` SEAM docs),
-//! because `xframe-widgets` has not landed yet. These counts
-//! therefore measure the DEMO HARNESS (launch/draw/respond/exit
-//! for every registry name), not pixel-parity with the C++ widgets.
-//! Re-run this driver after the `xframe-widgets` swap for real
-//! per-widget parity numbers.
+//! Honesty note: the widgets under test are the REAL `xframe-widgets`
+//! implementations (one of the 14 archetypes per widget), wired into
+//! `xframe-demo` via `xframe_common::CtxTarget`. The counts therefore
+//! measure the real widgets (launch/draw/respond/exit for every registry
+//! name). Two caveats, both deliberate and documented in the demo:
+//! geometry is the registry default size, not the per-widget geometry
+//! of the C++ mains, and the label text is the registry `kind`, not
+//! each C++ constructor's own default text — so the screenshots are
+//! not pixel-identical to the C++ ones; compare them with the
+//! pixel-diff step (see `tools/pixel_diff.py`) and read the diffs,
+//! don't expect zero.
 //!
 //! Usage:
 //!   xframe-test-runner [--demo PATH] [--display :99] [--limit N]
