@@ -2,13 +2,20 @@
 //!
 //! Each of the 250 `Ind*` widgets is a standalone chart-like widget
 //! holding an OHLCV series, a view (first/count, drag, crosshair) and
-//! one indicator definition from `xframe-indicators` (see
-//! `generator/ind_map.json` for the widget -> def mapping; the 50
-//! widgets with no def render the bars and view with no computed
-//! lines). The draw follows the C++ Ind widgets: white background,
-//! grid, candles of the underlying series, indicator lines (or bars /
-//! markers), legend, crosshair. The view model is the `XGraph` one
-//! (`graph::PlotView`).
+//! one indicator definition from `xframe-indicators`. The 50 widgets
+//! with no def are the `Ind*.h` headers whose computation is local to
+//! the widget (no `fdi` def): 38 of them are panes (grid + view only)
+//! and 12 draw candles (`NO_DEF_CANDLES`). The draw follows the C++
+//! Ind widgets: white background, grid, candles of the underlying
+//! series, indicator lines (or bars / markers), legend, crosshair.
+//! The view model is the `XGraph` one (`graph::PlotView`).
+//!
+//! The C++ headers do not agree on one candle style, so the widget
+//! carries the per-widget facts the headers record (surveyed from
+//! `widgets/components/Ind*/Ind*.h` + `main_Ind*.cpp`, lightgui
+//! eb0b5fc; see the tables below `demo_bars`): the demo bar count
+//! (120 vs 250), the candle palette (muted / standard / grey), and
+//! the screenshot end-state (wheel-up once for 80 widgets).
 //!
 //! Single-pane simplification: the C++ draws a `Pane` indicator in a
 //! second pane below the price candles. This widget has one pane, so
@@ -27,30 +34,140 @@ use crate::graph::PlotView;
 use crate::state::{button, Key, WidgetState};
 use crate::widget::resolve_style;
 
-/// Deterministic demo series (C++ `xframe::make_seeded_series(250)`):
-/// a random walk from 100 with a fixed xorshift64 seed, so every
-/// indicator widget shows the same bars.
+/// Deterministic demo series: a port of C++ `xframe::make_seeded_series(n, 42)`
+/// (`widgets/components/StockData.h`, lightgui eb0b5fc) — the same
+/// splitmix-style state update and the same uniform draws in the same
+/// order (shock, [one extra draw only if the close clamps], high, low,
+/// volume), so the bars are identical to the C++ demo series. Bar `i`
+/// is dated 2026-01-01 + `i` days, as in C++.
 pub fn demo_bars(n: usize) -> Vec<Bar> {
-    let mut state: u64 = 0x9E3779B97F4A7C15;
-    let mut next_u64 = || {
-        state ^= state << 13;
-        state ^= state >> 7;
-        state ^= state << 17;
-        state
-    };
-    let mut price = 100.0f64;
+    fn next_u64(state: &mut u64) -> u64 {
+        let mut x = *state;
+        x ^= x >> 12;
+        x ^= x << 25;
+        x ^= x >> 27;
+        *state = x;
+        x.wrapping_mul(0x2545F4914F6CDD1D)
+    }
+    fn uniform(state: &mut u64) -> f64 {
+        (next_u64(state) >> 11) as f64 * (1.0 / 9007199254740992.0)
+    }
+    let mut state: u64 = 0x9E3779B97F4A7C15 ^ (42u64.wrapping_mul(0xBF58476D1CE4E5B9));
+    if state == 0 {
+        state = 0x2545F4914F6CDD1D;
+    }
+    let day0: i64 = 1767225600; // 2026-01-01 00:00:00 UTC
+    let mut prev_close = 100.0f64;
     let mut bars = Vec::with_capacity(n);
     for i in 0..n {
-        let drift = ((next_u64() % 2000) as f64 / 1000.0) - 1.0;
-        let open = price;
-        let close = (open + drift * 1.5).max(1.0);
-        let high = open.max(close) + (next_u64() % 100) as f64 / 100.0;
-        let low = (open.min(close) - (next_u64() % 100) as f64 / 100.0).max(0.5);
-        let volume = 1000.0 + (next_u64() % 9000) as f64;
-        bars.push(Bar::new(open, high, low, close, volume, i as i64));
-        price = close;
+        let open = prev_close;
+        let shock = (uniform(&mut state) - 0.5) * 2.4;
+        let mut close = open + 0.02 + shock;
+        if !(close > 1.0) {
+            close = 1.0 + uniform(&mut state);
+        }
+        let high = open.max(close) + uniform(&mut state) * 0.9;
+        let low = open.min(close) - uniform(&mut state) * 0.9;
+        let volume = 500000.0 + uniform(&mut state) * 1500000.0;
+        bars.push(Bar::new(open, high, low, close, volume, day0 + i as i64 * 86400));
+        prev_close = close;
     }
     bars
+}
+
+/// Candle rendering style for an `Ind*` widget. The C++ headers use
+/// three palettes, and the `fdi` def's `plot_kind` does not record
+/// which one a widget uses:
+/// * `Muted`: the `pane_` template (`draw_candles` gated by `!pane_`,
+///   `pane_ = false`): up (150, 190, 150), down (210, 130, 130).
+/// * `Standard`: the `if (true)` candle block: up (0, 150, 0),
+///   down (200, 30, 30).
+/// * `Grey`: the grey-overlay template: light-grey (180, 180, 180)
+///   bodies on the price scale, no wicks.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum CandleStyle {
+    Muted,
+    Standard,
+    Grey,
+}
+
+/// Widgets whose C++ main uses `make_seeded_series(120, 42)` (85 of
+/// 250; the rest use the 250-bar default). Surveyed from the mains.
+const BARS_120: &[&str] = &[
+    "IndADX", "IndADXR", "IndALMA", "IndAccumulativeSwingIndex", "IndAlligatorJaw", "IndAlligatorLips",
+    "IndAlligatorTeeth", "IndAroonDown", "IndAroonOscillator", "IndAroonUp", "IndChandeKrollStop", "IndChandelierExitLong",
+    "IndChandelierExitShort", "IndChikouSpan", "IndDEMA", "IndDPO", "IndDX", "IndDonchianLower",
+    "IndDonchianMiddle", "IndDonchianUpper", "IndEMA", "IndEhlersDecycler", "IndEhlersSuperSmoother", "IndEhlersTrendline",
+    "IndElderRayBear", "IndElderRayBull", "IndElderSafeZone", "IndFAMA", "IndFRAMA", "IndFractalDimensionIndex",
+    "IndFractalDown", "IndFractalUp", "IndGatorOscillator", "IndGaussianMA", "IndGuppyMMA", "IndHMA",
+    "IndHalfTrend", "IndKAMA", "IndKijunSen", "IndLSMA", "IndLinReg", "IndLinRegAngle",
+    "IndLinRegIntercept", "IndLinRegSlope", "IndMAEnvelopeLower", "IndMAEnvelopeUpper", "IndMAMA", "IndMcGinley",
+    "IndMedianMA", "IndMinusDI", "IndMovingAverageRibbon", "IndPSAR", "IndPivotPoint", "IndPlusDI",
+    "IndQStick", "IndRMA", "IndRWIHigh", "IndRWILow", "IndRegressionChannel", "IndSMA",
+    "IndSMMA", "IndSSLChannel", "IndSenkouSpanA", "IndSenkouSpanB", "IndSineWMA", "IndSupertrend",
+    "IndSwingIndex", "IndT3", "IndTEMA", "IndTRIMA", "IndTRIX", "IndTSF",
+    "IndTSMA", "IndTenkanSen", "IndTrendIntensityIndex", "IndUTBot", "IndVHF", "IndVIDYA",
+    "IndVWEMA", "IndVWMA", "IndVortex", "IndWMA", "IndWildersMA", "IndZLEMA",
+    "IndZigZag",
+];
+const ZOOMED_ONCE: &[&str] = &[
+    "IndATR", "IndAccumulationDistributionLine", "IndAnchoredVWAP", "IndAutocorrelation", "IndBollingerBands", "IndBollingerBandwidth",
+    "IndBollingerPercentB", "IndCamarillaPivotPoints", "IndChaikinMoneyFlow", "IndChaikinOscillator", "IndChaikinVolatility", "IndChandelierExit",
+    "IndCloseVolatility", "IndCorrelation", "IndCovariance", "IndCumulativeVolumeDelta", "IndDemandIndex", "IndDominantCyclePeriod",
+    "IndDonchianChannels", "IndEaseOfMovement", "IndEfficiencyRatio", "IndFibonacciPivotPoints", "IndFractalDimension", "IndGarmanKlassVolatility",
+    "IndGopalakrishnanRangeIndex", "IndHighLowRange", "IndHistoricalVolatility", "IndHurstExponent", "IndIntradayIntensityIndex", "IndKeltnerBandwidth",
+    "IndKeltnerChannels", "IndKlingerVolumeOscillator", "IndKurtosis", "IndLinearRegressionForecast", "IndLinearRegressionIntercept", "IndLinearRegressionSlope",
+    "IndMassIndex", "IndMedianPrice", "IndMoneyFlowIndex", "IndMoneyFlowVolume", "IndNATR", "IndNegativeVolumeIndex",
+    "IndOBV", "IndParkinsonVolatility", "IndPercentageVolumeOscillator", "IndPercentileRank", "IndPositiveVolumeIndex", "IndRSquared",
+    "IndRelativeVolatilityIndex", "IndRelativeVolume", "IndRogersSatchellVolatility", "IndShannonEntropy", "IndSkewness", "IndStandardError",
+    "IndStandardPivotPoints", "IndStdDev", "IndTTMSqueeze", "IndTrueRange", "IndTwiggsMoneyFlow", "IndTypicalPrice",
+    "IndUlcerIndex", "IndUpDownRatio", "IndUpDownVolumeRatio", "IndVWAP", "IndVWAPBands", "IndVariance",
+    "IndVolatilityRatio", "IndVolatilityStop", "IndVolumeAverage", "IndVolumeDelta", "IndVolumeOscillator", "IndVolumePriceTrend",
+    "IndVolumeRateOfChange", "IndVolumeWeightedMovingAverage", "IndVolumeZoneOscillator", "IndWeightedClose", "IndWilderVolatilitySystem", "IndWoodiePivotPoints",
+    "IndYangZhangVolatility", "IndZScore",
+];
+const CANDLES_MUTED: &[&str] = &[
+    "IndALMA", "IndAlligatorJaw", "IndAlligatorLips", "IndAlligatorTeeth", "IndChandeKrollStop", "IndChandelierExitLong",
+    "IndChandelierExitShort", "IndChikouSpan", "IndDEMA", "IndDonchianLower", "IndDonchianMiddle", "IndDonchianUpper",
+    "IndEMA", "IndEhlersDecycler", "IndEhlersSuperSmoother", "IndEhlersTrendline", "IndElderSafeZone", "IndFAMA",
+    "IndFRAMA", "IndFractalDown", "IndFractalUp", "IndGaussianMA", "IndGuppyMMA", "IndHMA",
+    "IndHalfTrend", "IndKAMA", "IndKijunSen", "IndLSMA", "IndLinReg", "IndMAEnvelopeLower",
+    "IndMAEnvelopeUpper", "IndMAMA", "IndMcGinley", "IndMedianMA", "IndMovingAverageRibbon", "IndPSAR",
+    "IndPivotPoint", "IndRMA", "IndRegressionChannel", "IndSMA", "IndSMMA", "IndSSLChannel",
+    "IndSenkouSpanA", "IndSenkouSpanB", "IndSineWMA", "IndSupertrend", "IndT3", "IndTEMA",
+    "IndTRIMA", "IndTSF", "IndTSMA", "IndTenkanSen", "IndUTBot", "IndVIDYA",
+    "IndVWEMA", "IndVWMA", "IndWMA", "IndWildersMA", "IndZLEMA", "IndZigZag",
+];
+const CANDLES_GREY: &[&str] = &[
+    "IndDecycler", "IndElderImpulse", "IndGannHiLoActivator", "IndJurikMovingAverage", "IndLaguerreFilter", "IndSuperSmoother",
+];
+const NO_DEF_CANDLES: &[&str] = &[
+    "IndChandeKrollStop", "IndElderSafeZone", "IndGannHiLoActivator", "IndHalfTrend", "IndMedianMA", "IndMovingAverageRibbon",
+    "IndSSLChannel", "IndTSMA", "IndUTBot", "IndVWEMA", "IndVolatilityStop", "IndWilderVolatilitySystem",
+];
+
+/// The one Overlay-def widget whose C++ header draws no candles (its
+/// candle block is `if (false)`).
+const NO_CANDLES_OVERLAY: &[&str] = &["IndLinearRegressionForecast"];
+
+/// Demo bar count for a widget, from its C++ main's series.
+fn demo_bar_count(name: &str) -> usize {
+    if BARS_120.binary_search(&name).is_ok() {
+        120
+    } else {
+        250
+    }
+}
+
+/// Candle palette for a widget, from its C++ header.
+fn candle_style(name: &str) -> CandleStyle {
+    if CANDLES_MUTED.binary_search(&name).is_ok() {
+        CandleStyle::Muted
+    } else if CANDLES_GREY.binary_search(&name).is_ok() {
+        CandleStyle::Grey
+    } else {
+        CandleStyle::Standard
+    }
 }
 
 /// One indicator widget (the inner implementation; the `Widget` trait
@@ -59,7 +176,8 @@ pub struct IndicatorWidget {
     pub state: WidgetState,
     pub kind: String,
     /// The indicator definition, or `None` for the 50 widgets with no
-    /// `fdi` def (they render bars + view only).
+    /// `fdi` def (38 panes render grid + view only; the 12 in
+    /// `NO_DEF_CANDLES` render their candles).
     pub indicator: Option<Indicator>,
     /// Registry line index for multi-line defs (e.g. Donchian Upper=0).
     pub line: Option<usize>,
@@ -78,13 +196,19 @@ impl IndicatorWidget {
     pub fn new(name: &str, kind: &str, x: i32, y: i32, w: i32, h: i32) -> IndicatorWidget {
         let indicator = find_def(kind).map(|def| Indicator::new(def, parse_params(def.defaults)));
         let state = WidgetState::new(name, x, y, w, h);
+        let mut view = PlotView::new(state.bounds);
+        // The C++ mains end zoomed once (wheel-up, zoom 1.25) for 80 of
+        // the 250 widgets: 200 of 250 bars visible, first still 0.
+        if ZOOMED_ONCE.binary_search(&name).is_ok() {
+            view.count = 200.0;
+        }
         IndicatorWidget {
-            view: PlotView::new(state.bounds),
+            view,
             state,
             kind: kind.to_string(),
             indicator,
             line: None,
-            bars: demo_bars(250),
+            bars: demo_bars(demo_bar_count(name)),
             dragging: false,
             drag_start_x: 0,
             drag_start_first: 0.0,
@@ -210,11 +334,21 @@ impl IndicatorWidget {
             draw_text_at(target, &style, self.view.plot_x() - tw - 6, gy + 4, &lab);
             v += step;
         }
-        // Candles of the underlying series (overlay / marker / no-def
-        // only — pane indicators use their own scale, see module docs).
+        // Candles of the underlying series. With a def, the def's
+        // `plot_kind` decides (Pane hides them) — except the one
+        // Overlay-def widget whose C++ header draws none. Without a
+        // def, only the 12 no-def widgets whose C++ header draws
+        // candles show them; the other 38 are panes.
         let show_candles = match &self.indicator {
-            Some(ind) => ind.kind() != PlotKind::Pane,
-            None => true,
+            Some(ind) => {
+                ind.kind() != PlotKind::Pane
+                    && NO_CANDLES_OVERLAY
+                        .binary_search(&self.state.name.as_str())
+                        .is_err()
+            }
+            None => NO_DEF_CANDLES
+                .binary_search(&self.state.name.as_str())
+                .is_ok(),
         };
         if show_candles {
             let px = self.view.plot_x();
@@ -225,11 +359,18 @@ impl IndicatorWidget {
                 if cx < px || cx > px + pw {
                     continue;
                 }
-                let col = if bar.close >= bar.open { 0x2a9d3f } else { 0xc0392b };
+                let (up, down, wicks) = match candle_style(&self.state.name) {
+                    CandleStyle::Muted => (0x96be96, 0xd28282, true),
+                    CandleStyle::Grey => (0xb4b4b4, 0xb4b4b4, false),
+                    CandleStyle::Standard => (0x009600, 0xc81e1e, true),
+                };
+                let col = if bar.close >= bar.open { up } else { down };
                 target.set_foreground(col);
                 let y_hi = self.view.y_at(bar.high, lo, hi);
                 let y_lo = self.view.y_at(bar.low, lo, hi);
-                target.draw_line(cx, y_hi, cx, y_lo);
+                if wicks {
+                    target.draw_line(cx, y_hi, cx, y_lo);
+                }
                 let y_o = self.view.y_at(bar.open, lo, hi);
                 let y_c = self.view.y_at(bar.close, lo, hi);
                 target.fill_rect(cx - bw / 2, y_o.min(y_c), bw, (y_o - y_c).abs().max(1));
@@ -462,5 +603,58 @@ impl IndicatorWidget {
             }
             _ => false,
         }
+    }
+}
+
+#[cfg(test)]
+mod indicator_tests {
+    use super::*;
+
+    #[test]
+    fn demo_series_matches_cpp_stockdata() {
+        // First bars of C++ make_seeded_series(250, 42), recomputed
+        // from StockData.h's stock_next/stock_uniform.
+        let bars = demo_bars(250);
+        assert_eq!(bars.len(), 250);
+        let b0 = &bars[0];
+        assert!((b0.open - 100.0).abs() < 1e-9);
+        assert!((b0.high - 100.767331).abs() < 1e-5);
+        assert!((b0.low - 99.834323).abs() < 1e-5);
+        assert!((b0.close - 99.987635).abs() < 1e-5);
+        assert!((b0.volume - 1072551.2).abs() < 1.0);
+        assert_eq!(b0.time, 1767225600);
+        let b1 = &bars[1];
+        assert!((b1.close - 99.347706).abs() < 1e-5);
+        assert!((b1.high - 100.483908).abs() < 1e-5);
+        assert_eq!(b1.time, 1767225600 + 86400);
+        assert_eq!(demo_bars(120).len(), 120);
+        assert_eq!(demo_bars(250), demo_bars(250));
+    }
+
+    #[test]
+    fn demo_bar_count_zoom_and_candles_follow_cpp_mains() {
+        assert_eq!(demo_bar_count("IndSMA"), 120);
+        assert_eq!(demo_bar_count("IndBollingerBands"), 250);
+        assert_eq!(demo_bar_count("IndAutocorrelation"), 250);
+        assert!(ZOOMED_ONCE.binary_search(&"IndBollingerBands").is_ok());
+        assert!(ZOOMED_ONCE.binary_search(&"IndSMA").is_err());
+        assert_eq!(candle_style("IndSMA"), CandleStyle::Muted);
+        assert_eq!(candle_style("IndBollingerBands"), CandleStyle::Standard);
+        assert_eq!(candle_style("IndGannHiLoActivator"), CandleStyle::Grey);
+        assert!(NO_DEF_CANDLES.binary_search(&"IndAutocorrelation").is_err());
+        assert!(NO_DEF_CANDLES.binary_search(&"IndChandeKrollStop").is_ok());
+        assert!(NO_DEF_CANDLES.binary_search(&"IndVolatilityStop").is_ok());
+    }
+
+    #[test]
+    fn widget_demo_state_follows_cpp_mains() {
+        let w = IndicatorWidget::new("IndSMA", "SMA", 0, 0, 200, 90);
+        assert_eq!(w.bars.len(), 120);
+        let w2 = IndicatorWidget::new("IndBollingerBands", "Bollinger Bands", 0, 0, 200, 90);
+        assert_eq!(w2.bars.len(), 250);
+        assert_eq!(w2.view.count, 200.0);
+        let w3 = IndicatorWidget::new("IndAutocorrelation", "autocorrelation", 0, 0, 200, 90);
+        assert_eq!(w3.bars.len(), 250);
+        assert_eq!(w3.view.count, 200.0);
     }
 }

@@ -395,11 +395,12 @@ fn indicator_widget_has_def() {
     assert!(w.indicator.is_some());
     let lines = w.indicator.as_ref().unwrap().compute(&w.bars);
     assert_eq!(lines.len(), 1);
-    // SMA(20) warm-up: first 19 NaN, then finite.
-    assert_eq!(lines[0].len(), 250);
+    // SMA(20) warm-up: first 19 NaN, then finite. The IndSMA C++
+    // main uses make_seeded_series(120, 42), so 120 bars here.
+    assert_eq!(lines[0].len(), 120);
     assert!(lines[0][..19].iter().all(|v| v.is_nan()));
     assert!(lines[0][19..].iter().all(|v| v.is_finite()));
-    assert_eq!(w.bars.len(), 250);
+    assert_eq!(w.bars.len(), 120);
 }
 
 #[test]
