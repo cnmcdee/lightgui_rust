@@ -1,0 +1,46 @@
+{
+  "format": "lightgui",
+  "version": 1,
+  "window": {
+    "title": "My \"Quoted\" \\ App\nSecond line",
+    "class_name": "my cool app!",
+    "width": 1024,
+    "height": 768,
+    "background": "#102030",
+    "menubar": "File: New | Open | - | Quit\nHelp: About"
+  },
+  "widgets": [
+    {
+      "name": "Button_001",
+      "type": "Button",
+      "x": 10, "y": 10, "width": 100, "height": 30,
+      "props": {
+        "background": "#336699",
+        "label": "Click \"me\" \\ 100% %s %d",
+        "tooltip-text": "tip with \"quotes\" and \\ slash"
+      },
+      "signals": ["clicked"]
+    },
+    {
+      "name": "Label_001",
+      "type": "Label",
+      "x": 10, "y": 60, "width": 100, "height": 24,
+      "props": {
+        "empty-prop": "",
+        "label": "café — ☕\t tabbed",
+        "xalign": "0.25"
+      },
+      "signals": []
+    },
+    {
+      "name": "Entry_001",
+      "type": "Entry",
+      "x": 10, "y": 110, "width": 160, "height": 28,
+      "props": {
+        "placeholder-text": "type \"here\"",
+        "text": "a\"b\\c\nd"
+      },
+      "signals": ["changed", "activate"]
+    }
+  ]
+}

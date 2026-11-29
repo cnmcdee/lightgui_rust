@@ -1,0 +1,21 @@
+{
+  "format": "lightgui",
+  "version": 1,
+  "window": {
+    "title": "ctrl\u0001\u0008\u000c\u001f",
+    "class_name": "MyWindow",
+    "width": 800,
+    "height": 600,
+    "background": "",
+    "menubar": ""
+  },
+  "widgets": [
+    {
+      "name": "Canvas_001",
+      "type": "Canvas",
+      "x": 0, "y": 0, "width": 200, "height": 140,
+      "props": {},
+      "signals": []
+    }
+  ]
+}

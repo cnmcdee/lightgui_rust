@@ -1,0 +1,12 @@
+[package]
+name = "lightgui-core"
+version = "0.1.0"
+edition = "2021"
+description = "LightGUI designer model: project/widget data, property and event tables, canonicalization, .fdj project files. Port of src/model.h, src/props.h, src/events.h, src/project_io.cpp (lightgui eb0b5fc)."
+license = "MIT"
+
+[dependencies]
+gdk = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]

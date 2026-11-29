@@ -1,0 +1,13 @@
+{
+  "format": "lightgui",
+  "version": 1,
+  "window": {
+    "title": "Main Window",
+    "class_name": "MyWindow",
+    "width": 800,
+    "height": 600,
+    "background": "",
+    "menubar": ""
+  },
+  "widgets": []
+}

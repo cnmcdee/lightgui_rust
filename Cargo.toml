@@ -1,0 +1,22 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/lightgui-core",
+    "crates/lightgui-gen",
+    "crates/lightgui-debug",
+    "crates/lightgui-support",
+]
+exclude = ["probe"]
+
+[workspace.dependencies]
+gtk = "0.18"
+gdk = "0.18"
+glib = "0.18"
+pango = "0.18"
+cairo-rs = "0.18"
+libc = "0.2"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[profile.dev]
+debug = true
