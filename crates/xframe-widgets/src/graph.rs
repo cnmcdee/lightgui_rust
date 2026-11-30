@@ -275,6 +275,21 @@ pub struct XGraph {
     pub x_labels: Vec<String>,
     /// Grid-line colour (was hardcoded 0xe1e1e1 in `draw`).
     pub grid_color: Srgb,
+    /// Y-axis label colour (C++ `set_axis_color`).
+    pub axis_color: Srgb,
+    /// Line-series colour / width (C++ `set_line_color` / `set_line_width`).
+    pub line_color: Srgb,
+    pub line_width: i32,
+    /// Candle / OHLC up-down colours (C++ `set_up_color` / `set_down_color`).
+    pub up_color: Srgb,
+    pub down_color: Srgb,
+    /// Candle-body colours (C++ `set_candle_up_color` / `set_candle_down_color`).
+    pub candle_up_color: Srgb,
+    pub candle_down_color: Srgb,
+    /// Annotation overlay text colour (C++ `set_annotation_color` /
+    /// `set_text_color`); stored — the Rust chart draws no overlays yet.
+    pub annotation_color: Srgb,
+    pub text_color: Srgb,
     pub view: PlotView,
     pub dragging: bool,
     pub drag_start_x: i32,
@@ -294,6 +309,49 @@ impl XGraph {
     pub fn new_widget(name: &str, kind: &str, x: i32, y: i32, w: i32, h: i32) -> XGraph {
         let mut state = WidgetState::new(name, x, y, w, h);
         state.text = "Graph".to_string();
+        // Phase 4 colours: per-kind table defaults (see props.rs).
+        // (axis, line, line_width, up, down, candle_up, candle_down,
+        //  annotation, text)
+        let phase4 = match kind {
+            "AccumulationDistribution" => (Srgb::new(150, 150, 150), Srgb::new(0, 150, 0), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "AreaChart" => (Srgb::new(150, 150, 150), Srgb::new(0, 100, 200), 2, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "Arrow" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 3, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "BaselineChart" => (Srgb::new(150, 150, 150), Srgb::new(0, 100, 200), 2, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "Brush" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 4, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "CandlestickChart" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "CorrelationView" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "Ellipse" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 2, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "FibExtension" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "FibRetracement" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "HeikinAshi" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "HollowCandles" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "HorizontalLine" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 2, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "IndexedComparison" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "LineChart" => (Srgb::new(150, 150, 150), Srgb::new(0, 100, 200), 2, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "MeasureTool" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 2, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "MoneyFlowChart" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "MultiSymbolChart" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "OBVChart" => (Srgb::new(150, 150, 150), Srgb::new(0, 100, 200), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "OHLCBarChart" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "OverlayChart" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "ParallelChannel" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 2, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "Pitchfork" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 2, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "PriceLabel" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "RatioChart" => (Srgb::new(150, 150, 150), Srgb::new(120, 60, 180), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "Rectangle" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 2, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "RelativePerformance" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "Renko" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "SectorComparison" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "SpreadChart" => (Srgb::new(150, 150, 150), Srgb::new(0, 100, 200), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "TextAnnotation" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "Trendline" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 2, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "VWAP" => (Srgb::new(150, 150, 150), Srgb::new(0, 100, 200), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "VerticalLine" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 2, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "VolumeBars" => (Srgb::new(150, 150, 150), Srgb::new(0, 100, 200), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "VolumeCandles" => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            "VolumeProfile" => (Srgb::new(150, 150, 150), Srgb::new(0, 100, 200), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+            _ => (Srgb::new(150, 150, 150), Srgb::new(0, 120, 200), 1, Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), Srgb::new(120, 190, 120), Srgb::new(200, 120, 120), Srgb::new(160, 90, 0), Srgb::new(20, 20, 20)),
+        };
         XGraph {
             view: PlotView::new(state.bounds),
             state,
@@ -301,6 +359,15 @@ impl XGraph {
             series: Vec::new(),
             x_labels: Vec::new(),
             grid_color: Srgb::new(225, 225, 225),
+            axis_color: phase4.0,
+            line_color: phase4.1,
+            line_width: phase4.2,
+            up_color: phase4.3,
+            down_color: phase4.4,
+            candle_up_color: phase4.5,
+            candle_down_color: phase4.6,
+            annotation_color: phase4.7,
+            text_color: phase4.8,
             dragging: false,
             drag_start_x: 0,
             drag_start_first: 0.0,
@@ -463,6 +530,7 @@ impl XGraph {
             target.set_foreground(s.color.to_pixel());
             match s.kind {
                 SeriesKind::Line => {
+                    target.set_line_width(self.line_width.max(1) as u32);
                     let mut prev: Option<(i32, i32)> = None;
                     for i in 0..s.line.len() {
                         let v = s.line[i];
@@ -481,6 +549,7 @@ impl XGraph {
                         }
                         prev = Some((cx, cy));
                     }
+                    target.set_line_width(1);
                 }
                 SeriesKind::OhlcBars | SeriesKind::Candlesticks => {
                     let bw = ((self.view.item_w(total) * 0.6) as i32).max(1);
@@ -548,6 +617,9 @@ impl Widget for XGraph {
             return;
         }
         let (lo, hi) = self.y_range();
+        // Y-axis labels use the widget's axis colour.
+        let mut axis_style = style.clone();
+        axis_style.text_color = self.axis_color.to_pixel();
         // Grid + y labels.
         let step = PlotView::nice_step(hi - lo, 6);
         let mut v = (lo / step).ceil() * step;
@@ -564,7 +636,7 @@ impl Widget for XGraph {
             let tw = style.text_width(&lab);
             draw_text_at(
                 target,
-                &style,
+                &axis_style,
                 self.view.plot_x() - tw - 6,
                 gy + 4,
                 &lab,

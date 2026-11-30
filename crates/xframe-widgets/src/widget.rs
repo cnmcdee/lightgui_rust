@@ -318,6 +318,37 @@ pub trait Widget {
     fn set_max_length(&mut self, _v: i32) {}
     fn set_xalign(&mut self, _v: f64) {}
 
+    // --- Phase 4 (Inspector properties §2.22 Stock/Instrumentation) ---
+    // Generic named dispatch: the designer canvas routes Phase 4 table
+    // props here by kind; archetypes override the ones their class
+    // supports and return true when the prop changed live state, false
+    // when the prop is model-only for that archetype (the model still
+    // holds the value and the generator emits it).
+    fn set_named_color(&mut self, _name: &str, _c: Srgb) -> bool {
+        false
+    }
+    fn set_named_double(&mut self, _name: &str, _v: f64) -> bool {
+        false
+    }
+    fn set_named_int(&mut self, _name: &str, _v: i32) -> bool {
+        false
+    }
+    fn set_named_bool(&mut self, _name: &str, _v: bool) -> bool {
+        false
+    }
+    fn set_named_string(&mut self, _name: &str, _v: &str) -> bool {
+        false
+    }
+    fn set_y_range(&mut self, _min: f64, _max: f64) -> bool {
+        false
+    }
+    fn set_anchor(&mut self, _i: usize, _bar: f64, _price: f64) -> bool {
+        false
+    }
+    fn set_value_str(&mut self, _v: &str) -> bool {
+        false
+    }
+
     // -- containers (default: no children) --
     fn children_count(&self) -> usize {
         0
