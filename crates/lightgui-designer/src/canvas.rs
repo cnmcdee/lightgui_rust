@@ -577,7 +577,12 @@ pub fn canvas_button_press(app: &Shared, x: i32, y: i32, button: u32) {
     if button != 1 {
         return;
     }
-    if let Some(hi) = handle_at(&app.borrow(), x, y) {
+    // Bind the hit first: the temporary Ref from app.borrow() lives
+    // for the whole if-let statement, so a borrow_mut() inside its
+    // body would panic ("RefCell already borrowed") — and a panic in
+    // a GTK signal trampoline cannot unwind, aborting the designer.
+    let hi = handle_at(&app.borrow(), x, y);
+    if let Some(hi) = hi {
         let mut a = app.borrow_mut();
         a.backend.handle_drag = true;
         a.backend.drag_handle = hi as i32;

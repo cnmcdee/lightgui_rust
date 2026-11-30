@@ -16,7 +16,8 @@
 //!   and keeps running.
 
 use crate::canvas::{
-    add_widget, clear_canvas, delete_item, move_item, resize_item, select_item, set_prop,
+    add_widget, canvas_button_press, canvas_button_release, canvas_motion, clear_canvas,
+    delete_item, move_item, resize_item, select_item, set_prop,
 };
 use crate::palette_ui::palette_write_dump;
 use crate::state::Shared;
@@ -62,6 +63,31 @@ pub fn selftest_step(app: &Shared) {
             check(m.name == "GtkButton_001", "first name is GtkButton_001");
         } else {
             check(false, "GtkButton_001 still present");
+        }
+    }
+
+    // Phase 1b: handle drag through the real press/motion/release
+    // path (regression: the handle branch used to borrow_mut() while
+    // the handle_at() borrow was alive, panicking inside the GTK
+    // trampoline and aborting the designer). The Button is at
+    // (120,90,140,40); its bottom-right handle centre is (260,130).
+    {
+        let mut a = app.borrow_mut();
+        a.backend.handles_on = true;
+    }
+    canvas_button_press(app, 260, 130, 1);
+    canvas_motion(app, 280, 145);
+    canvas_button_release(app, 280, 145, 1);
+    {
+        let a = app.borrow();
+        if let Some(i) = a.find_index(btn_id) {
+            let m = &a.items[i].model;
+            check(
+                m.width == 160 && m.height == 55,
+                "handle drag grows the widget (+20,+15)",
+            );
+        } else {
+            check(false, "Button still present after handle drag");
         }
     }
 
