@@ -39,13 +39,12 @@ fn seam_convert_all_widgets() {
 
     let res = convert(&entries, "XFrameLayout", "XFrame Layout");
     assert_eq!(mapping_len(), 547, "identity mapping covers 547");
-    assert_eq!(
-        res.mapped.len(),
-        547,
-        "every registry name maps (identity)"
-    );
+    assert_eq!(res.mapped.len(), 547, "every registry name maps (identity)");
     assert!(res.unmapped.is_empty(), "nothing unmapped");
-    assert!(res.approx.is_empty(), "no approximations in identity mapping");
+    assert!(
+        res.approx.is_empty(),
+        "no approximations in identity mapping"
+    );
     assert_eq!(
         res.project.widgets.len(),
         547,

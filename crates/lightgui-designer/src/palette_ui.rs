@@ -125,10 +125,7 @@ pub fn palette_write_dump(app: &Shared, path: &str) -> bool {
         )
     };
     let mut out = String::new();
-    out.push_str(&format!(
-        "# XFrame palette: {} entries\n",
-        xf_buttons.len()
-    ));
+    out.push_str(&format!("# XFrame palette: {} entries\n", xf_buttons.len()));
     for (i, b) in xf_buttons.iter().enumerate() {
         let e = &xf_entries[i];
         let (x, y) = b

@@ -103,10 +103,7 @@ pub fn selftest_step(app: &Shared) {
                 a.items[i].model.props.get("label").map(String::as_str) == Some("Hello"),
                 "label stored in model",
             );
-            check(
-                a.items[i].wdg.text() == "Hello",
-                "label live on Button",
-            );
+            check(a.items[i].wdg.text() == "Hello", "label live on Button");
         }
     }
 

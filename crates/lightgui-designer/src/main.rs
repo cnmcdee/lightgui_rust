@@ -44,7 +44,10 @@ mod state;
 mod theme_ui;
 mod version;
 
-use canvas::{canvas_button_press, canvas_button_release, canvas_key, canvas_motion, load_into_canvas, realize_canvas, redraw_canvas, set_canvas_size};
+use canvas::{
+    canvas_button_press, canvas_button_release, canvas_key, canvas_motion, load_into_canvas,
+    realize_canvas, redraw_canvas, set_canvas_size,
+};
 use codeview::{
     monitor_geometry, open_code_file_tab, open_code_view, refresh_code_view, save_code_view,
     toggle_code_view,
@@ -365,7 +368,9 @@ fn main() {
         mi.connect_activate(move |_| {
             let parent = {
                 let a = app2.borrow();
-                a.code_window.clone().unwrap_or_else(|| a.main_window.clone())
+                a.code_window
+                    .clone()
+                    .unwrap_or_else(|| a.main_window.clone())
             };
             let dlg = gtk::FileChooserDialog::builder()
                 .title("Open file in code tab")
@@ -513,9 +518,8 @@ fn main() {
     // inspector box below the property grid (mirrors C++ main()).
     bulk::build_bulk_ui(&app, &props_box);
     bulk::build_colour_ui(&app, &props_box);
-    app.borrow().status(
-        "Pick a widget from the palette to place it — Ctrl+E toggles the code window",
-    );
+    app.borrow()
+        .status("Pick a widget from the palette to place it — Ctrl+E toggles the code window");
     main_window.show_all();
 
     // Palette window: its own top-level window, opened together with
