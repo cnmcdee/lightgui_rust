@@ -48,6 +48,9 @@ pub struct EventDef {
     pub handler: &'static str,
     /// Short human label for the Events pane.
     pub label: &'static str,
+    /// Lazarus Object Inspector name, e.g. `"OnClick"` (Flag 10). Shown
+    /// in the Events pane; the stored key stays the GTK signal name.
+    pub lazarus: &'static str,
     pub kind: EventKind,
     /// Already wired; document only, do not reconnect.
     pub builtin: bool,
@@ -64,6 +67,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
             signal: "clicked",
             handler: "on_clicked",
             label: "Clicked",
+            lazarus: "OnClick",
             kind: K::Simple,
             builtin: false,
         }],
@@ -72,6 +76,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
                 signal: "changed",
                 handler: "on_changed",
                 label: "Text changed",
+            lazarus: "OnChange",
                 kind: K::Simple,
                 builtin: false,
             },
@@ -79,6 +84,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
                 signal: "activate",
                 handler: "on_activate",
                 label: "Enter pressed (activate)",
+            lazarus: "OnKeyPress",
                 kind: K::Simple,
                 builtin: false,
             },
@@ -87,6 +93,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
             signal: "toggled",
             handler: "on_toggled",
             label: "Toggled",
+            lazarus: "OnClick",
             kind: K::Simple,
             builtin: false,
         }],
@@ -94,6 +101,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
             signal: "toggled",
             handler: "on_toggled",
             label: "Toggled",
+            lazarus: "OnClick",
             kind: K::Simple,
             builtin: false,
         }],
@@ -101,6 +109,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
             signal: "changed",
             handler: "on_changed",
             label: "Selection changed",
+            lazarus: "OnChange",
             kind: K::Simple,
             builtin: false,
         }],
@@ -108,6 +117,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
             signal: "row-selected",
             handler: "on_row_selected",
             label: "Row selected",
+            lazarus: "OnClick",
             kind: K::RowSelected,
             builtin: false,
         }],
@@ -115,6 +125,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
             signal: "clicked",
             handler: "on_clicked",
             label: "Clicked",
+            lazarus: "OnClick",
             kind: K::Simple,
             builtin: false,
         }],
@@ -122,6 +133,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
             signal: "draw",
             handler: "on_draw",
             label: "Draw (redraw)",
+            lazarus: "OnPaint",
             kind: K::Draw,
             builtin: false,
         }],
@@ -129,6 +141,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
             signal: "value-changed",
             handler: "on_value_changed",
             label: "Value changed",
+            lazarus: "OnChange",
             kind: K::Simple,
             builtin: false,
         }],
@@ -136,6 +149,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
             signal: "value-changed",
             handler: "on_value_changed",
             label: "Value changed",
+            lazarus: "OnChange",
             kind: K::Simple,
             builtin: false,
         }],
@@ -143,6 +157,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
             signal: "changed",
             handler: "on_changed",
             label: "Text changed",
+            lazarus: "OnChange",
             kind: K::BufferChanged,
             builtin: false,
         }],
@@ -150,6 +165,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
             signal: "delete-event",
             handler: "on_delete_event",
             label: "Window close (delete-event)",
+            lazarus: "OnClose",
             kind: K::DeleteEvent,
             builtin: false,
         }],
@@ -157,6 +173,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
             signal: "changed",
             handler: "on_cell_changed",
             label: "Cell text changed",
+            lazarus: "OnChange",
             kind: K::CellChanged,
             builtin: false,
         }],
@@ -167,6 +184,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
             signal: "draw",
             handler: "on_draw",
             label: "Draw (redraw)",
+            lazarus: "OnPaint",
             kind: K::Draw,
             builtin: true,
         }],
@@ -174,6 +192,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
             signal: "changed",
             handler: "on_changed",
             label: "Text changed",
+            lazarus: "OnChange",
             kind: K::BufferChanged,
             builtin: false,
         }],
@@ -181,6 +200,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
             signal: "draw",
             handler: "on_draw",
             label: "Draw (redraw)",
+            lazarus: "OnPaint",
             kind: K::Draw,
             builtin: true,
         }],
@@ -188,6 +208,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
             signal: "switch-page",
             handler: "on_switch_page",
             label: "Page switched",
+            lazarus: "OnChange",
             kind: K::SwitchPage,
             builtin: false,
         }],
@@ -195,6 +216,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
             signal: "clicked",
             handler: "on_clicked",
             label: "Tool button clicked",
+            lazarus: "OnClick",
             kind: K::ItemClicked,
             builtin: false,
         }],
@@ -202,6 +224,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
             signal: "activate",
             handler: "on_activate",
             label: "Menu item activated",
+            lazarus: "OnKeyPress",
             kind: K::ItemActivate,
             builtin: false,
         }],
@@ -209,6 +232,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
             signal: "value-changed",
             handler: "on_value_changed",
             label: "Value changed",
+            lazarus: "OnChange",
             kind: K::Simple,
             builtin: false,
         }],
@@ -216,6 +240,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
             signal: "value-changed",
             handler: "on_value_changed",
             label: "Value changed",
+            lazarus: "OnChange",
             kind: K::Simple,
             builtin: false,
         }],
@@ -224,6 +249,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
                 signal: "day-selected",
                 handler: "on_day_selected",
                 label: "Day selected",
+            lazarus: "OnChange",
                 kind: K::Simple,
                 builtin: false,
             },
@@ -231,6 +257,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
                 signal: "month-changed",
                 handler: "on_month_changed",
                 label: "Month changed",
+            lazarus: "OnChange",
                 kind: K::Simple,
                 builtin: false,
             },
@@ -239,6 +266,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
             signal: "color-set",
             handler: "on_color_set",
             label: "Colour chosen",
+            lazarus: "OnChange",
             kind: K::Simple,
             builtin: false,
         }],
@@ -247,6 +275,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
                 signal: "row-activated",
                 handler: "on_row_activated",
                 label: "Row activated (double-click)",
+            lazarus: "OnDblClick",
                 kind: K::RowActivated,
                 builtin: false,
             },
@@ -254,6 +283,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
                 signal: "cursor-changed",
                 handler: "on_cursor_changed",
                 label: "Cursor moved",
+            lazarus: "OnSelectionChange",
                 kind: K::Simple,
                 builtin: false,
             },
@@ -263,6 +293,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
                 signal: "row-activated",
                 handler: "on_row_activated",
                 label: "Row activated (double-click)",
+            lazarus: "OnDblClick",
                 kind: K::RowActivated,
                 builtin: false,
             },
@@ -270,6 +301,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
                 signal: "cursor-changed",
                 handler: "on_cursor_changed",
                 label: "Cursor moved",
+            lazarus: "OnSelectionChange",
                 kind: K::Simple,
                 builtin: false,
             },
@@ -279,6 +311,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
                 signal: "row-activated",
                 handler: "on_row_activated",
                 label: "Row activated (double-click)",
+            lazarus: "OnDblClick",
                 kind: K::RowActivated,
                 builtin: false,
             },
@@ -286,14 +319,24 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
                 signal: "cursor-changed",
                 handler: "on_cursor_changed",
                 label: "Cursor moved",
+            lazarus: "OnSelectionChange",
                 kind: K::Simple,
                 builtin: false,
             },
         ],
+        "CheckListBox" => &[EventDef {
+            signal: "row-selected",
+            handler: "on_row_selected",
+            label: "Row selected",
+            lazarus: "OnClick",
+            kind: K::RowSelected,
+            builtin: false,
+        }],
         "Plot" => &[EventDef {
             signal: "draw",
             handler: "on_draw",
             label: "Draw (redraw)",
+            lazarus: "OnPaint",
             kind: K::Draw,
             builtin: true,
         }],
@@ -325,9 +368,71 @@ pub fn no_events_note(widget_type: &str) -> &'static str {
     }
 }
 
-/// Find one event definition for a type by GTK signal name.
+/// Raw pointer/keyboard events (Flag 10): the same five for every
+/// widget type except the Toplevel window, which is not a widget in
+/// generated code. Wired through the Holder callbacks (registry.h), so
+/// they need no per-class member. Listed separately from `events_for`
+/// so the existing per-type tables — and the tests that enumerate them
+/// — are untouched.
+pub fn raw_events_for(widget_type: &str) -> &'static [EventDef] {
+    use EventKind as K;
+    static RAW: &[EventDef] = &[
+        EventDef {
+            signal: "button-press",
+            handler: "on_button_press",
+            label: "Mouse down",
+            lazarus: "OnMouseDown",
+            kind: K::Simple,
+            builtin: false,
+        },
+        EventDef {
+            signal: "button-release",
+            handler: "on_button_release",
+            label: "Mouse up",
+            lazarus: "OnMouseUp",
+            kind: K::Simple,
+            builtin: false,
+        },
+        EventDef {
+            signal: "motion",
+            handler: "on_motion",
+            label: "Mouse moved",
+            lazarus: "OnMouseMove",
+            kind: K::Simple,
+            builtin: false,
+        },
+        EventDef {
+            signal: "key-press",
+            handler: "on_key_press",
+            label: "Key pressed",
+            lazarus: "OnKeyPress",
+            kind: K::Simple,
+            builtin: false,
+        },
+        EventDef {
+            signal: "double-click",
+            handler: "on_double_click",
+            label: "Double-click",
+            lazarus: "OnDblClick",
+            kind: K::Simple,
+            builtin: false,
+        },
+    ];
+    let widget_type = crate::model::class_kind(widget_type).unwrap_or(widget_type);
+    if widget_type == "Toplevel" {
+        &[]
+    } else {
+        RAW
+    }
+}
+
+/// Find one event definition for a type by GTK signal name. Checks the
+/// per-type table first, then the raw events.
 pub fn find_event(widget_type: &str, signal: &str) -> Option<&'static EventDef> {
-    events_for(widget_type).iter().find(|d| d.signal == signal)
+    events_for(widget_type)
+        .iter()
+        .find(|d| d.signal == signal)
+        .or_else(|| raw_events_for(widget_type).iter().find(|d| d.signal == signal))
 }
 
 /// Connect/disconnect one signal on a widget model; `false` if the signal

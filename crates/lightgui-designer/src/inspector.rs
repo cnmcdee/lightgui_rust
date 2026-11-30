@@ -12,7 +12,9 @@ use crate::canvas::{delete_item, move_item, resize_item, set_prop};
 use crate::state::Shared;
 use gtk::prelude::*;
 use lightgui_core::props::{PropDef, PropKind};
-use lightgui_core::{common_props, events_for, no_events_note, props_for, set_widget_signal};
+use lightgui_core::{
+    common_props, events_for, no_events_note, props_for, raw_events_for, set_widget_signal,
+};
 
 fn add_row(grid: &gtk::Grid, row: i32, label: &str, control: &gtk::Widget) {
     let lab = gtk::Label::new(Some(label));
@@ -452,21 +454,27 @@ pub fn refresh_props(app: &Shared) {
                 }
             }
             // Events: one checkbutton per connectable signal.
+            // Flag 10: the Lazarus name leads; the stored GTK signal and
+            // handler stay visible so the generated stub is identifiable.
             let events = events_for(&wtype);
+            let raw_events = raw_events_for(&wtype);
             let eh = gtk::Label::new(Some("<b>Events</b>"));
             eh.set_use_markup(true);
             eh.set_halign(gtk::Align::Start);
             grid.attach(&eh, 0, row, 2, 1);
             row += 1;
-            if events.is_empty() {
+            if events.is_empty() && raw_events.is_empty() {
                 let note = gtk::Label::new(Some(no_events_note(&wtype)));
                 note.set_halign(gtk::Align::Start);
                 note.set_line_wrap(true);
                 grid.attach(&note, 0, row, 2, 1);
                 row += 1;
             } else {
-                for ev in events {
-                    let mut text = format!("{}  \u{2192}  {}()", ev.signal, ev.handler);
+                for ev in events.iter().chain(raw_events.iter()) {
+                    let mut text = format!(
+                        "{}  ({}  \u{2192}  {}())",
+                        ev.lazarus, ev.signal, ev.handler
+                    );
                     if ev.builtin {
                         text.push_str("  (always connected)");
                     }

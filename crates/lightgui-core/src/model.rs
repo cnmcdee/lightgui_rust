@@ -403,6 +403,10 @@ pub fn class_kind(class: &str) -> Option<&'static str> {
         "GtkTreeView" => "TreeView",
         "XGraph" => "Plot",
         "GtkImage" => "Image",
+        "GtkToggleButton" => "Checkbutton",
+        "GtkPasswordEntry" => "Entry",
+        "GtkSearchEntry" => "Entry",
+        "TCheckListBox" => "CheckListBox",
         _ => return None,
     })
 }

@@ -1482,10 +1482,45 @@ fn event_callback(kind: &str, signal: &str) -> (&'static str, &'static str, &'st
         "day-selected" => ("on_day_selected", "", ""),
         "month-changed" => ("on_month_changed", "", ""),
         "color-set" => ("on_color_set", "Srgb", ""),
-        "cursor-changed" => ("on_selection_changed", "", ""),
+        "cursor-changed" => {
+            // XSpreadsheet has no on_selection_changed; its selection
+            // callback is on_select_cell(col, row).
+            if kind == "Spreadsheet" || kind == "StringGrid" {
+                ("on_select_cell", "int col, int row", "col, row")
+            } else {
+                ("on_selection_changed", "", "")
+            }
+        }
         "delete-event" => ("on_close", "", ""),
+        // Raw events (Flag 10): wired through the Holder callbacks
+        // (registry.h IWidget), not a per-class member.
+        "button-press" => (
+            "on_mouse_down",
+            "int x, int y, unsigned button",
+            "x, y, button",
+        ),
+        "button-release" => (
+            "on_mouse_up",
+            "int x, int y, unsigned button",
+            "x, y, button",
+        ),
+        "motion" => ("on_mouse_move", "int x, int y", "x, y"),
+        "key-press" => (
+            "on_key_press",
+            "unsigned long key, const char* text",
+            "key, text",
+        ),
+        "double-click" => ("on_double_click", "", ""),
         _ => ("", "", ""),
     }
+}
+
+/// True when the signal is wired through a Holder callback (no ".w").
+fn is_holder_event(signal: &str) -> bool {
+    matches!(
+        signal,
+        "button-press" | "button-release" | "motion" | "key-press" | "double-click"
+    )
 }
 
 /// Stub function definitions for one widget's connected signals.
@@ -1520,22 +1555,34 @@ fn emit_event_stubs(o: &mut String, w: &Widget) {
             continue;
         }
         let stub = stub_name(w, sig);
-        o.push_str(&format!("void {stub}("));
+        // Stub parameters and trace tail per (kind, signal). The
+        // Spreadsheet/StringGrid cell events carry (col, row); the raw
+        // pointer/key events carry their coordinates or key.
         let kind = class_kind(&w.widget_type).unwrap_or(&w.widget_type);
-        if kind == "Spreadsheet" && sig == "changed" {
-            o.push_str("int col, int row");
-        }
+        let (params, tail) = if (kind == "Spreadsheet" || kind == "StringGrid")
+            && (sig == "changed" || sig == "cursor-changed")
+        {
+            ("int col, int row", " col=%d row=%d\\n\", col, row")
+        } else if sig == "button-press" || sig == "button-release" {
+            (
+                "int x, int y, unsigned button",
+                " x=%d y=%d button=%u\\n\", x, y, button",
+            )
+        } else if sig == "motion" {
+            ("int x, int y", " x=%d y=%d\\n\", x, y")
+        } else if sig == "key-press" {
+            (
+                "unsigned long key, const char* text",
+                " key=%lu text=%s\\n\", key, text ? text : \"\"",
+            )
+        } else {
+            ("", "\\n\"")
+        };
         o.push_str(&format!(
-            ") {{\n    std::printf(\"EVENT {} {}",
+            "void {stub}({params}) {{\n    std::printf(\"EVENT {} {}{tail});\n}}\n\n",
             esc_c(&w.name),
             esc_c(sig)
         ));
-        if kind == "Spreadsheet" && sig == "changed" {
-            o.push_str(" col=%d row=%d\\n\", col, row");
-        } else {
-            o.push_str("\\n\"");
-        }
-        o.push_str(");\n}\n\n");
     }
 }
 
@@ -1587,8 +1634,15 @@ fn emit_event_wiring(o: &mut String, w: &Widget, var: &str, kind: &str) {
             continue;
         }
         let stub = stub_name(w, sig);
+        // Holder events live on the Holder itself (var), widget callbacks
+        // on the wrapped widget (var.w).
+        let target = if is_holder_event(sig) {
+            format!("{var}.{cb}")
+        } else {
+            format!("{var}.w.{cb}")
+        };
         o.push_str(&format!(
-            "    {var}.w.{cb} = []({params}) {{ {stub}({args}); }};\n"
+            "    {target} = []({params}) {{ {stub}({args}); }};\n"
         ));
     }
 }
