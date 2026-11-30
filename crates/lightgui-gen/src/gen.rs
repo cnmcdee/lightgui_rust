@@ -99,7 +99,19 @@ fn prop_bool(w: &Widget, name: &str, dflt: bool) -> bool {
 fn prop_int(w: &Widget, name: &str, dflt: i32) -> i32 {
     match w.props.get(name) {
         None => dflt,
-        Some(v) => atoi_c(v),
+        // std::stoi semantics (the C++ side): a value with no numeric
+        // prefix throws and the caller gets dflt. atoi_c would return
+        // 0 for such a value (e.g. ListView columns "Name|Value"),
+        // which wrongly emits a `columns=0` model-only note.
+        Some(v) => {
+            let t = v.trim_start();
+            let digits = t.strip_prefix(['+', '-']).unwrap_or(t);
+            if digits.chars().next().is_some_and(|c| c.is_ascii_digit()) {
+                atoi_c(v)
+            } else {
+                dflt
+            }
+        }
     }
 }
 
@@ -359,6 +371,14 @@ static K_XFRAME_MAP: &[XFrameMap] = &[
         key: "Listbox",
         cls: "GtkListBox",
         fill: "set_frame_background_color_rgb",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "CheckListBox",
+        cls: "TCheckListBox",
+        fill: "",
         text: "",
         fill_srgb: false,
         text_srgb: false,
@@ -797,6 +817,29 @@ fn tree_node_expr(segs: &[String], i: usize) -> String {
     o
 }
 
+// Emit set_marks({v, v, ...}) for a Scale/TrackBar from tick-marks +
+// frequency over [mn, mx] (mirrors refresh_range_marks in the canvas).
+fn emit_scale_marks(o: &mut String, w: &Widget, var: &str, mn: f64, mx: f64) {
+    if prop_int(w, "tick-marks", 0) == 0 {
+        return;
+    }
+    let freq = prop_int(w, "frequency", 10);
+    if freq <= 0 || mx <= mn {
+        return;
+    }
+    let mut marks: Vec<f64> = Vec::new();
+    let mut v = mn;
+    while v <= mx {
+        marks.push(v);
+        v += freq as f64;
+    }
+    if marks.is_empty() || marks[marks.len() - 1] != mx {
+        marks.push(mx);
+    }
+    let lit: Vec<String> = marks.iter().map(|v| fmt_double(&v.to_string())).collect();
+    o.push_str(&format!("    {var}.w.set_marks({{{}}});\n", lit.join(", ")));
+}
+
 fn emit_widget_props(o: &mut String, w: &Widget, m: &XFrameMap, var: &str, kind: &str) {
     let t = kind;
     let has = |n: &str| w.props.get(n).is_some_and(|v| !v.is_empty());
@@ -862,6 +905,44 @@ fn emit_widget_props(o: &mut String, w: &Widget, m: &XFrameMap, var: &str, kind:
                 }
             ));
         }
+        if w.props.contains_key("transparent") {
+            o.push_str(&format!(
+                "    {var}.w.set_transparent({});\n",
+                if prop_bool(w, "transparent", false) {
+                    "true"
+                } else {
+                    "false"
+                }
+            ));
+        }
+        if w.props.contains_key("show-accel-char") && !prop_bool(w, "show-accel-char", true) {
+            o.push_str(&format!("    {var}.w.set_show_accel_char(false);\n"));
+        }
+    } else if t == "Button" {
+        if prop_bool(w, "default", false) {
+            o.push_str(&format!("    {var}.w.set_default(true);\n"));
+        }
+        if prop_bool(w, "cancel", false) {
+            o.push_str(&format!("    {var}.w.set_cancel(true);\n"));
+        }
+        if w.props.contains_key("kind") && prop_int(w, "kind", 0) != 0 {
+            o.push_str(&format!(
+                "    {var}.w.set_kind({});\n",
+                prop_int(w, "kind", 0)
+            ));
+        }
+        if w.props.contains_key("modal-result") && prop_int(w, "modal-result", 0) != 0 {
+            o.push_str(&format!(
+                "    {var}.w.set_modal_result({});\n",
+                prop_int(w, "modal-result", 0)
+            ));
+        }
+        if w.props.contains_key("layout") && prop_int(w, "layout", 0) != 0 {
+            o.push_str(&format!(
+                "    {var}.w.set_layout({});\n",
+                prop_int(w, "layout", 0)
+            ));
+        }
     } else if t == "Entry" {
         if has("placeholder-text") {
             o.push_str(&format!(
@@ -898,7 +979,31 @@ fn emit_widget_props(o: &mut String, w: &Widget, m: &XFrameMap, var: &str, kind:
         if prop_bool(w, "show-password", false) {
             o.push_str(&format!("    {var}.w.set_show_password(true);\n"));
         }
+        if w.props.contains_key("alignment") && prop_int(w, "alignment", 0) != 0 {
+            o.push_str(&format!(
+                "    {var}.w.set_alignment({});\n",
+                prop_int(w, "alignment", 0)
+            ));
+        }
+        if w.props.contains_key("char-case") && prop_int(w, "char-case", 0) != 0 {
+            o.push_str(&format!(
+                "    {var}.w.set_char_case({});\n",
+                prop_int(w, "char-case", 0)
+            ));
+        }
+        if prop_bool(w, "numbers-only", false) {
+            o.push_str(&format!("    {var}.w.set_numbers_only(true);\n"));
+        }
+        if prop_bool(w, "hide-selection", false) {
+            o.push_str(&format!("    {var}.w.set_hide_selection(true);\n"));
+        }
+        if prop_bool(w, "auto-select", false) {
+            o.push_str(&format!("    {var}.w.set_auto_select(true);\n"));
+        }
     } else if t == "Checkbutton" {
+        if prop_bool(w, "allow-grayed", false) {
+            o.push_str(&format!("    {var}.w.set_allow_grayed(true);\n"));
+        }
         if w.props.contains_key("active") {
             o.push_str(&format!(
                 "    {var}.w.set_active({});\n",
@@ -919,7 +1024,27 @@ fn emit_widget_props(o: &mut String, w: &Widget, m: &XFrameMap, var: &str, kind:
                 }
             ));
         }
+        if w.props.contains_key("alignment") && prop_int(w, "alignment", 0) != 0 {
+            o.push_str(&format!("    {var}.w.set_alignment(1);\n"));
+        }
+        if has("value-checked") {
+            o.push_str(&format!(
+                "    {var}.w.set_value_checked(\"{}\");\n",
+                esc_c(&prop_or(w, "value-checked", ""))
+            ));
+        }
+        if has("value-unchecked") {
+            o.push_str(&format!(
+                "    {var}.w.set_value_unchecked(\"{}\");\n",
+                esc_c(&prop_or(w, "value-unchecked", ""))
+            ));
+        }
     } else if t == "Radiobutton" {
+        let grp = prop_int(w, "group", 0);
+        if grp != 0 {
+            o.push_str(&format!("    {var}.w.set_group_id({grp});\n"));
+            o.push_str(&format!("    {var}.w.set_group(&radio_group_{grp});\n"));
+        }
         if w.props.contains_key("active") {
             o.push_str(&format!(
                 "    {var}.w.set_active({});\n",
@@ -942,6 +1067,45 @@ fn emit_widget_props(o: &mut String, w: &Widget, m: &XFrameMap, var: &str, kind:
                 prop_int(w, "active", 0)
             ));
         }
+        if w.props.contains_key("style") && prop_int(w, "style", 0) != 0 {
+            o.push_str(&format!(
+                "    {var}.w.set_style({});\n",
+                prop_int(w, "style", 0)
+            ));
+        }
+        if w.props.contains_key("drop-down-count") && prop_int(w, "drop-down-count", 8) != 8 {
+            o.push_str(&format!(
+                "    {var}.w.set_drop_down_count({});\n",
+                prop_int(w, "drop-down-count", 8)
+            ));
+        }
+        if w.props.contains_key("drop-down-width") && prop_int(w, "drop-down-width", 0) != 0 {
+            o.push_str(&format!(
+                "    {var}.w.set_drop_down_width({});\n",
+                prop_int(w, "drop-down-width", 0)
+            ));
+        }
+        if prop_bool(w, "sorted", false) {
+            o.push_str(&format!("    {var}.w.set_sorted(true);\n"));
+        }
+        if prop_bool(w, "read-only", false) {
+            o.push_str(&format!("    {var}.w.set_read_only(true);\n"));
+        }
+        if w.props.contains_key("max-length") && prop_int(w, "max-length", 0) != 0 {
+            o.push_str(&format!(
+                "    {var}.w.set_max_length({});\n",
+                prop_int(w, "max-length", 0)
+            ));
+        }
+        if prop_bool(w, "auto-complete", false) {
+            o.push_str(&format!("    {var}.w.set_auto_complete(true);\n"));
+        }
+        if w.props.contains_key("char-case") && prop_int(w, "char-case", 0) != 0 {
+            o.push_str(&format!(
+                "    {var}.w.set_char_case({});\n",
+                prop_int(w, "char-case", 0)
+            ));
+        }
     } else if t == "Listbox" {
         if has("items") {
             for item in split_on('|', &prop_or(w, "items", "")) {
@@ -951,6 +1115,48 @@ fn emit_widget_props(o: &mut String, w: &Widget, m: &XFrameMap, var: &str, kind:
         if w.props.contains_key("selection-mode") && prop_int(w, "selection-mode", 1) == 3 {
             o.push_str(&format!("    {var}.w.set_multi_select(true);\n"));
         }
+        if w.props.contains_key("item-index") && prop_int(w, "item-index", -1) >= 0 {
+            o.push_str(&format!(
+                "    {var}.w.set_selected_row({});\n",
+                prop_int(w, "item-index", -1)
+            ));
+        }
+        if prop_bool(w, "sorted", false) {
+            o.push_str(&format!("    {var}.w.set_sorted(true);\n"));
+        }
+        if w.props.contains_key("item-height") && prop_int(w, "item-height", 0) > 0 {
+            o.push_str(&format!(
+                "    {var}.w.set_row_height({});\n",
+                prop_int(w, "item-height", 0)
+            ));
+        }
+    } else if t == "CheckListBox" {
+        if has("items") {
+            for item in split_on('|', &prop_or(w, "items", "")) {
+                o.push_str(&format!("    {var}.w.add_item(\"{}\");\n", esc_c(&item)));
+            }
+        }
+        if prop_bool(w, "sorted", false) {
+            o.push_str(&format!("    {var}.w.set_sorted(true);\n"));
+        }
+        if has("checked-items") {
+            o.push_str(&format!(
+                "    {var}.w.set_checked_items(\"{}\");\n",
+                esc_c(&prop_or(w, "checked-items", ""))
+            ));
+        }
+        if w.props.contains_key("item-index") && prop_int(w, "item-index", -1) >= 0 {
+            o.push_str(&format!(
+                "    {var}.w.set_selected_row({});\n",
+                prop_int(w, "item-index", -1)
+            ));
+        }
+        if w.props.contains_key("item-height") && prop_int(w, "item-height", 0) > 0 {
+            o.push_str(&format!(
+                "    {var}.w.set_row_height({});\n",
+                prop_int(w, "item-height", 0)
+            ));
+        }
     } else if t == "Menubutton" {
         if w.props.contains_key("direction") && prop_int(w, "direction", 1) != 1 {
             o.push_str(&format!(
@@ -959,6 +1165,13 @@ fn emit_widget_props(o: &mut String, w: &Widget, m: &XFrameMap, var: &str, kind:
             ));
         }
     } else if t == "Scale" {
+        if w.props.contains_key("minimum") || w.props.contains_key("maximum") {
+            o.push_str(&format!(
+                "    {var}.w.set_range({}, {});\n",
+                fmt_double(&prop_or(w, "minimum", "0")),
+                fmt_double(&prop_or(w, "maximum", "100"))
+            ));
+        }
         if w.props.contains_key("value") {
             o.push_str(&format!(
                 "    {var}.w.set_value({});\n",
@@ -973,6 +1186,40 @@ fn emit_widget_props(o: &mut String, w: &Widget, m: &XFrameMap, var: &str, kind:
                 } else {
                     "false"
                 }
+            ));
+        }
+        if w.props.contains_key("page-step")
+            && prop_or(w, "page-step", "10").parse::<f64>().unwrap_or(10.0) != 10.0
+        {
+            o.push_str(&format!(
+                "    {var}.w.set_page_step({});\n",
+                fmt_double(&prop_or(w, "page-step", "10"))
+            ));
+        }
+        emit_scale_marks(
+            o,
+            w,
+            var,
+            prop_or(w, "minimum", "0").parse::<f64>().unwrap_or(0.0),
+            prop_or(w, "maximum", "100").parse::<f64>().unwrap_or(100.0),
+        );
+        if prop_bool(w, "show-sel-range", false) {
+            o.push_str(&format!("    {var}.w.set_show_sel_range(true);\n"));
+        }
+        if w.props.contains_key("sel-start")
+            && prop_or(w, "sel-start", "0").parse::<f64>().unwrap_or(0.0) != 0.0
+        {
+            o.push_str(&format!(
+                "    {var}.w.set_sel_start({});\n",
+                fmt_double(&prop_or(w, "sel-start", "0"))
+            ));
+        }
+        if w.props.contains_key("sel-end")
+            && prop_or(w, "sel-end", "0").parse::<f64>().unwrap_or(0.0) != 0.0
+        {
+            o.push_str(&format!(
+                "    {var}.w.set_sel_end({});\n",
+                fmt_double(&prop_or(w, "sel-end", "0"))
             ));
         }
     } else if t == "Scrollbar" {
@@ -1016,6 +1263,17 @@ fn emit_widget_props(o: &mut String, w: &Widget, m: &XFrameMap, var: &str, kind:
                 fmt_double(&prop_or(w, "value", "0"))
             ));
         }
+        if w.props.contains_key("orientation") && prop_int(w, "orientation", 0) != 0 {
+            o.push_str(&format!("    {var}.w.set_orientation_vertical(true);\n"));
+        }
+        if w.props.contains_key("large-change")
+            && prop_or(w, "large-change", "10").parse::<f64>().unwrap_or(10.0) != 10.0
+        {
+            o.push_str(&format!(
+                "    {var}.w.set_page_increment({});\n",
+                fmt_double(&prop_or(w, "large-change", "10"))
+            ));
+        }
     } else if t == "Text" {
         if w.props.contains_key("editable") {
             o.push_str(&format!(
@@ -1040,7 +1298,74 @@ fn emit_widget_props(o: &mut String, w: &Widget, m: &XFrameMap, var: &str, kind:
         if w.props.contains_key("cursor-visible") && !prop_bool(w, "cursor-visible", true) {
             o.push_str(&format!("    {var}.w.set_cursor_visible(false);\n"));
         }
+        if w.props.contains_key("max-length") && prop_int(w, "max-length", 0) != 0 {
+            o.push_str(&format!(
+                "    {var}.w.set_max_length({});\n",
+                prop_int(w, "max-length", 0)
+            ));
+        }
+        if w.props.contains_key("scroll-bars") && prop_int(w, "scroll-bars", 0) != 0 {
+            o.push_str(&format!(
+                "    {var}.w.set_scroll_bars({});\n",
+                prop_int(w, "scroll-bars", 0)
+            ));
+        }
+        if w.props.contains_key("want-tabs") && !prop_bool(w, "want-tabs", true) {
+            o.push_str(&format!("    {var}.w.set_want_tabs(false);\n"));
+        }
+        if w.props.contains_key("want-returns") && !prop_bool(w, "want-returns", true) {
+            o.push_str(&format!("    {var}.w.set_want_returns(false);\n"));
+        }
+        if prop_bool(w, "hide-selection", false) {
+            o.push_str(&format!("    {var}.w.set_hide_selection(true);\n"));
+        }
+        if w.props.contains_key("alignment") && prop_int(w, "alignment", 0) != 0 {
+            o.push_str(&format!(
+                "    {var}.w.set_alignment({});\n",
+                prop_int(w, "alignment", 0)
+            ));
+        }
     } else if t == "Memo" {
+        if w.props.contains_key("editable") {
+            o.push_str(&format!(
+                "    {var}.w.set_editable({});\n",
+                if prop_bool(w, "editable", true) {
+                    "true"
+                } else {
+                    "false"
+                }
+            ));
+        }
+        if w.props.contains_key("cursor-visible") && !prop_bool(w, "cursor-visible", true) {
+            o.push_str(&format!("    {var}.w.set_cursor_visible(false);\n"));
+        }
+        if w.props.contains_key("max-length") && prop_int(w, "max-length", 0) != 0 {
+            o.push_str(&format!(
+                "    {var}.w.set_max_length({});\n",
+                prop_int(w, "max-length", 0)
+            ));
+        }
+        if w.props.contains_key("scroll-bars") && prop_int(w, "scroll-bars", 3) != 3 {
+            o.push_str(&format!(
+                "    {var}.w.set_scroll_bars({});\n",
+                prop_int(w, "scroll-bars", 3)
+            ));
+        }
+        if w.props.contains_key("want-tabs") && !prop_bool(w, "want-tabs", true) {
+            o.push_str(&format!("    {var}.w.set_want_tabs(false);\n"));
+        }
+        if w.props.contains_key("want-returns") && !prop_bool(w, "want-returns", true) {
+            o.push_str(&format!("    {var}.w.set_want_returns(false);\n"));
+        }
+        if prop_bool(w, "hide-selection", false) {
+            o.push_str(&format!("    {var}.w.set_hide_selection(true);\n"));
+        }
+        if w.props.contains_key("alignment") && prop_int(w, "alignment", 0) != 0 {
+            o.push_str(&format!(
+                "    {var}.w.set_alignment({});\n",
+                prop_int(w, "alignment", 0)
+            ));
+        }
         if w.props.contains_key("wrap-mode") {
             o.push_str(&format!(
                 "    {var}.w.set_wordwrap({});\n",
@@ -1180,6 +1505,40 @@ fn emit_widget_props(o: &mut String, w: &Widget, m: &XFrameMap, var: &str, kind:
                 } else {
                     "false"
                 }
+            ));
+        }
+        if w.props.contains_key("page-step")
+            && prop_or(w, "page-step", "10").parse::<f64>().unwrap_or(10.0) != 10.0
+        {
+            o.push_str(&format!(
+                "    {var}.w.set_page_step({});\n",
+                fmt_double(&prop_or(w, "page-step", "10"))
+            ));
+        }
+        emit_scale_marks(
+            o,
+            w,
+            var,
+            prop_int(w, "minimum", 0) as f64,
+            prop_int(w, "maximum", 100) as f64,
+        );
+        if prop_bool(w, "show-sel-range", false) {
+            o.push_str(&format!("    {var}.w.set_show_sel_range(true);\n"));
+        }
+        if w.props.contains_key("sel-start")
+            && prop_or(w, "sel-start", "0").parse::<f64>().unwrap_or(0.0) != 0.0
+        {
+            o.push_str(&format!(
+                "    {var}.w.set_sel_start({});\n",
+                fmt_double(&prop_or(w, "sel-start", "0"))
+            ));
+        }
+        if w.props.contains_key("sel-end")
+            && prop_or(w, "sel-end", "0").parse::<f64>().unwrap_or(0.0) != 0.0
+        {
+            o.push_str(&format!(
+                "    {var}.w.set_sel_end({});\n",
+                fmt_double(&prop_or(w, "sel-end", "0"))
             ));
         }
     } else if t == "ProgressBar" {
@@ -1431,6 +1790,21 @@ fn emit_widget_props(o: &mut String, w: &Widget, m: &XFrameMap, var: &str, kind:
     }
     if prop_bool(w, "font-strikeout", false) {
         notes.push("font-strikeout=true".to_string());
+    }
+    if has("glyph") {
+        notes.push(format!("glyph=\"{}\"", esc_c(&prop_or(w, "glyph", ""))));
+    }
+    if has("focus-control") {
+        notes.push(format!(
+            "focus-control=\"{}\"",
+            esc_c(&prop_or(w, "focus-control", ""))
+        ));
+    }
+    if w.props.contains_key("columns") && prop_int(w, "columns", 1) != 1 {
+        notes.push(format!("columns={}", prop_int(w, "columns", 1)));
+    }
+    if prop_bool(w, "integral-height", false) {
+        notes.push("integral-height=true".to_string());
     }
     if !notes.is_empty() {
         o.push_str(&format!(
@@ -2012,6 +2386,24 @@ fn emit_main_cpp(project: &Project, widgets: &[Widget]) -> String {
         o.push_str("            default: break;\n");
         o.push_str("        }\n");
         o.push_str("    };\n");
+    }
+
+    // RadioButton groups (Phase 2): one shared vector per group id;
+    // each button in the group calls set_group on it, so turning one
+    // on turns the others off (GtkRadioButton::set_active).
+    {
+        let mut groups: Vec<i32> = Vec::new();
+        for r in &resolved {
+            if r.kind == "Radiobutton" {
+                let g = prop_int(r.w, "group", 0);
+                if g != 0 && !groups.contains(&g) {
+                    groups.push(g);
+                }
+            }
+        }
+        for g in &groups {
+            o.push_str(&format!("    std::vector<GtkRadioButton*> radio_group_{g};\n"));
+        }
     }
 
     // Widgets, in design order (later = on top for event dispatch).

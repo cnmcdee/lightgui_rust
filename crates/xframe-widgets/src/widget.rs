@@ -239,6 +239,7 @@ pub trait Widget {
     fn set_selected_row(&mut self, _v: i32) {}
     fn set_row_height(&mut self, _v: i32) {}
     fn set_page_step(&mut self, _v: f64) {}
+    fn set_orientation_vertical(&mut self, _v: bool) {}
     fn set_marks(&mut self, _v: &[f64]) {}
     fn set_show_sel_range(&mut self, _v: bool) {}
     fn set_sel_start(&mut self, _v: f64) {}

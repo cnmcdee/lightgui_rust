@@ -1355,6 +1355,45 @@ fn refresh_item_style(app: &Shared, id: u64) {
 /// Apply one validated property value to the live widget. Properties
 /// with no live effect (layout-only, or consumed by the generator)
 /// stay model-only — the generator still emits them.
+/// Recompute a Scale/TrackBar's tick marks from the model
+/// (tick-marks mode, frequency, minimum, maximum) and push them
+/// through set_marks. Mirrors C++ refresh_scale_marks.
+fn refresh_range_marks(app: &Shared, id: u64) {
+    let mut a = app.borrow_mut();
+    let Some(i) = a.find_index(id) else {
+        return;
+    };
+    let props = &a.items[i].model.props;
+    let mode: i32 = props
+        .get("tick-marks")
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(0);
+    let freq: i32 = props
+        .get("frequency")
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(10);
+    let mn: f64 = props
+        .get("minimum")
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(0.0);
+    let mx: f64 = props
+        .get("maximum")
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(100.0);
+    let mut marks: Vec<f64> = Vec::new();
+    if mode != 0 && freq > 0 && mx > mn {
+        let mut v = mn;
+        while v <= mx {
+            marks.push(v);
+            v += freq as f64;
+        }
+        if marks.is_empty() || marks[marks.len() - 1] != mx {
+            marks.push(mx);
+        }
+    }
+    a.items[i].wdg.set_marks(&marks);
+}
+
 pub fn apply_prop(app: &Shared, id: u64, name: &str, value: &str) {
     if name == "background"
         || name == "foreground"
@@ -1432,6 +1471,8 @@ pub fn apply_prop(app: &Shared, id: u64, name: &str, value: &str) {
                 if let Ok(idx) = value.parse::<i32>() {
                     if idx >= 0 {
                         a.items[i].wdg.select(idx as usize);
+                        let text = a.items[i].wdg.text().to_string();
+                        a.items[i].model.props.insert("text".to_string(), text);
                     }
                 }
             } else {
@@ -1571,6 +1612,429 @@ pub fn apply_prop(app: &Shared, id: u64, name: &str, value: &str) {
         } else {
             redraw_canvas(app);
         }
+        return;
+    }
+    if name == "default" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_default(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "cancel" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_cancel(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "kind" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_kind(v);
+            // Keep the model label + modal-result in sync with the
+            // kind (Button set_kind applies the kind's caption).
+            let text = a.items[i].wdg.text().to_string();
+            a.items[i].model.props.insert("label".to_string(), text);
+            let results = [0, 1, 2, 6, 7, 8, 9, 4, 5, 3];
+            if (1..=9).contains(&v) {
+                a.items[i]
+                    .model
+                    .props
+                    .insert("modal-result".to_string(), results[v as usize].to_string());
+            }
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "modal-result" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_modal_result(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "layout" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_layout(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "yalign" {
+        let v = value.parse::<f64>().unwrap_or(0.5);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_yalign(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "transparent" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_transparent(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "show-accel-char" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_show_accel_char(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "alignment" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_alignment(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "char-case" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_char_case(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "numbers-only" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_numbers_only(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "hide-selection" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_hide_selection(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "auto-select" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_auto_select(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "allow-grayed" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_allow_grayed(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "value-checked" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_value_checked(value);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "value-unchecked" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_value_unchecked(value);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "group" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_group_id(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "style" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_style(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "drop-down-count" {
+        let v = value.parse::<i32>().unwrap_or(8);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_drop_down_count(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "drop-down-width" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_drop_down_width(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "sorted" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_sorted(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "read-only" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_read_only(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "max-length" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_max_length(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "auto-complete" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_auto_complete(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "item-index" {
+        let v = value.parse::<i32>().unwrap_or(-1);
+        if v >= 0 {
+            let mut a = app.borrow_mut();
+            if let Some(i) = a.find_index(id) {
+                a.items[i].wdg.set_selected_row(v);
+            }
+            drop(a);
+            redraw_canvas(app);
+        }
+        return;
+    }
+    if name == "item-height" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        if v > 0 {
+            let mut a = app.borrow_mut();
+            if let Some(i) = a.find_index(id) {
+                a.items[i].wdg.set_row_height(v);
+            }
+            drop(a);
+            redraw_canvas(app);
+        }
+        return;
+    }
+    if name == "integral-height" {
+        if value == "true" {
+            let mut a = app.borrow_mut();
+            if let Some(i) = a.find_index(id) {
+                let ih: i32 = a.items[i]
+                    .model
+                    .props
+                    .get("item-height")
+                    .and_then(|v| v.parse().ok())
+                    .unwrap_or(0);
+                let kind =
+                    lightgui_core::class_kind(&a.items[i].model.widget_type).unwrap_or("");
+                let rh = if ih > 0 {
+                    ih
+                } else if kind == "CheckListBox" {
+                    18
+                } else {
+                    24
+                };
+                let h = a.items[i].model.height;
+                let rows = ((h - 4) / rh).max(1);
+                let nh = rows * rh + 4;
+                let (x, y, w) = (
+                    a.items[i].model.x,
+                    a.items[i].model.y,
+                    a.items[i].model.width,
+                );
+                a.items[i].model.height = nh;
+                a.items[i].wdg.set_bounds(x, y, w, nh);
+                write_state(&a);
+            }
+            drop(a);
+        }
+        redraw_canvas(app);
+        return;
+    }
+    if name == "minimum" || name == "maximum" {
+        let v = value.parse::<f64>().unwrap_or(0.0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            let (mn, mx) = (a.items[i].wdg.min(), a.items[i].wdg.max());
+            if name == "minimum" {
+                a.items[i].wdg.set_range(v, mx);
+            } else {
+                a.items[i].wdg.set_range(mn, v);
+            }
+        }
+        drop(a);
+        refresh_range_marks(app, id);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "page-step" {
+        let v = value.parse::<f64>().unwrap_or(10.0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_page_step(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "tick-marks" || name == "frequency" {
+        refresh_range_marks(app, id);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "show-sel-range" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_show_sel_range(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "sel-start" {
+        let v = value.parse::<f64>().unwrap_or(0.0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_sel_start(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "sel-end" {
+        let v = value.parse::<f64>().unwrap_or(0.0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_sel_end(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "orientation" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_orientation_vertical(value != "0");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "large-change" {
+        let v = value.parse::<f64>().unwrap_or(10.0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_page_increment(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "scroll-bars" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_scroll_bars(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "want-tabs" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_want_tabs(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "want-returns" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_want_returns(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "checked-items" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_checked_items(value);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "inconsistent" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_inconsistent(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
         return;
     }
     // StockChart data-file, Shape/Plot draw params, anchors, align,

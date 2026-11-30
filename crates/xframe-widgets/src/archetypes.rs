@@ -997,6 +997,9 @@ archetype_impl!(RangeWidget, Archetype::Range,
     fn set_page_step(&mut self, v: f64) {
         self.page_step = v;
     }
+    fn set_orientation_vertical(&mut self, v: bool) {
+        self.set_orientation(if v { "vertical" } else { "horizontal" });
+    }
     fn set_marks(&mut self, v: &[f64]) {
         self.marks = v.to_vec();
     }
@@ -1321,6 +1324,18 @@ archetype_impl!(ListSelWidget, Archetype::ListSel,
     }
     fn selected(&self) -> Option<usize> {
         self.selected
+    }
+    // A ComboBox's text is its selected row's text (the widget has no
+    // text editing); a ListBox/CheckListBox keeps the stored text.
+    fn text(&self) -> &str {
+        if self.is_combo() {
+            match self.selected {
+                Some(i) => &self.items[i],
+                None => "",
+            }
+        } else {
+            &self.state.text
+        }
     }
     fn select(&mut self, i: usize) {
         if i < self.items.len() {
