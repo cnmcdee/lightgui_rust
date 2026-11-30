@@ -200,6 +200,17 @@ pub trait Widget {
     }
     fn select(&mut self, _index: usize) {}
 
+    // -- Phase 1 generic setters (default: no-op; archetypes override
+    //    the ones their class supports) --
+    fn set_password(&mut self, _v: bool) {}
+    fn set_show_password(&mut self, _v: bool) {}
+    fn set_cursor_visible(&mut self, _v: bool) {}
+    fn set_direction(&mut self, _v: i32) {}
+    fn set_page_increment(&mut self, _v: f64) {}
+    fn set_page_size(&mut self, _v: f64) {}
+    fn set_multi_select(&mut self, _v: bool) {}
+    fn set_items(&mut self, _items: &[String]) {}
+
     // -- containers (default: no children) --
     fn children_count(&self) -> usize {
         0

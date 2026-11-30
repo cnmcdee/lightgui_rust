@@ -265,3 +265,17 @@ pub fn draw_triangle_right(
         target.draw_line(cx + i, cy - (size - i), cx + i, cy + (size - i));
     }
 }
+
+/// C++ `xf::draw_triangle_left` (mirror of `draw_triangle_right`).
+pub fn draw_triangle_left(
+    target: &mut (impl DrawTarget + ?Sized),
+    color: u32,
+    cx: i32,
+    cy: i32,
+    size: i32,
+) {
+    target.set_foreground(color);
+    for i in 0..size {
+        target.draw_line(cx - i, cy - (size - i), cx - i, cy + (size - i));
+    }
+}
