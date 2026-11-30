@@ -461,7 +461,7 @@ int main() {
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
     apply_autosize(&StatusBar_001, styles, "StatusBar_001_style", 390, 790, 0, 0, 0, 0);
     lg::Holder<GtkToolbar> ToolBar_001(display, screen, window, gc, &styles, 580, 790, 320, 36);
-    ToolBar_001.w.set_items({"Test value"});
+    ToolBar_001.w.set_items("Test value");
     ToolBar_001.w.set_show_captions(false);
     ToolBar_001.w.set_flat(true);
     ToolBar_001.w.set_style_name("ToolBar_001_style");
@@ -470,7 +470,7 @@ int main() {
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
     apply_autosize(&ToolBar_001, styles, "ToolBar_001_style", 580, 790, 0, 0, 0, 0);
     lg::Holder<GtkMenuBar> MenuBar_001(display, screen, window, gc, &styles, 10, 920, 320, 28);
-    MenuBar_001.w.set_items({"Test value"});
+    MenuBar_001.w.set_items("Test value");
     MenuBar_001.w.set_style_name("MenuBar_001_style");
     MenuBar_001.set_enabled(false);
     MenuBar_001.set_visible(false);

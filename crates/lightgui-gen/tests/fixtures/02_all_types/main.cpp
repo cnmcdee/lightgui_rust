@@ -148,11 +148,11 @@ int main() {
     lg::Holder<GtkStatusbar> StatusBar_001(display, screen, window, gc, &styles, 390, 790, 320, 24);
     StatusBar_001.w.set_size_grip(true);
     lg::Holder<GtkToolbar> ToolBar_001(display, screen, window, gc, &styles, 580, 790, 320, 36);
-    ToolBar_001.w.set_items({"New", "Open", "Save"});
+    ToolBar_001.w.set_items("New|Open|Save");
     ToolBar_001.w.set_show_captions(true);
     ToolBar_001.w.set_flat(false);
     lg::Holder<GtkMenuBar> MenuBar_001(display, screen, window, gc, &styles, 10, 920, 320, 28);
-    MenuBar_001.w.set_items({"File", "Edit", "Help"});
+    MenuBar_001.w.set_items("File|Edit|Help");
     lg::Holder<GtkSpinButton> SpinEdit_001(display, screen, window, gc, &styles, 200, 920, 120, 28);
     SpinEdit_001.w.set_range(0.0, 100.0);
     SpinEdit_001.w.set_increments(1.0, 10.0);
