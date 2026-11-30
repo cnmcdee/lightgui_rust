@@ -158,6 +158,13 @@ pub const KTYPES: &[TypeInfo] = &[
         phase1: true,
     },
     TypeInfo {
+        key: "CheckListBox",
+        palette_id: "pal_checklistbox",
+        def_width: 180,
+        def_height: 110,
+        phase1: true,
+    },
+    TypeInfo {
         key: "Menubutton",
         palette_id: "pal_menubutton",
         def_width: 110,
@@ -431,7 +438,7 @@ mod tests {
 
     #[test]
     fn types_count_and_lookup() {
-        assert_eq!(KTYPES.len(), 36);
+        assert_eq!(KTYPES.len(), 37);
         assert_eq!(find_type("Button").unwrap().def_width, 100);
         assert_eq!(find_type("StockChart").unwrap().def_height, 200);
         assert!(find_type("Nope").is_none());
