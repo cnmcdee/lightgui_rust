@@ -283,10 +283,9 @@ impl X11 {
     /// Bring a window to the front and give it keyboard focus, the
     /// EWMH way: restack above its siblings, ask the WM to activate
     /// it (`_NET_ACTIVE_WINDOW`, source = application), and set the
-    /// input focus. Used by xframe-layout when a new palette
-    /// selection arrives: without this the layout window stays buried
-    /// behind the designer and the user's placement click lands on
-    /// the designer's canvas instead.
+    /// input focus. Kept as a utility for windows that must come to
+    /// the front on demand (the standalone layout that used it is
+    /// deleted; the canvas lives inside the designer now).
     pub fn activate_window(&self, win: Window) -> Result<(), Box<dyn std::error::Error>> {
         self.conn
             .configure_window(win, &ConfigureWindowAux::new().stack_mode(StackMode::ABOVE))?;

@@ -8,7 +8,6 @@ members = [
     "crates/xframe-common",
     "crates/xframe-demo",
     "crates/xframe-palette",
-    "crates/xframe-layout",
     "crates/xframe-test-runner",
     "crates/xframe-core",
     "crates/xframe-indicators",

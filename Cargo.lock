@@ -911,16 +911,6 @@ name = "xframe-indicators"
 version = "0.1.0"
 
 [[package]]
-name = "xframe-layout"
-version = "0.1.0"
-dependencies = [
- "x11rb",
- "xframe-common",
- "xframe-core",
- "xframe-widgets",
-]
-
-[[package]]
 name = "xframe-palette"
 version = "0.1.0"
 dependencies = [

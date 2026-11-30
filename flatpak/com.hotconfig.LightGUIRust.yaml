@@ -34,7 +34,6 @@ modules:
       - cargo --offline build --release --verbose
       - install -Dm755 target/release/lightgui-designer /app/share/lightgui-rust/lightgui-designer
       - install -Dm755 target/release/xframe-palette /app/share/lightgui-rust/xframe-palette
-      - install -Dm755 target/release/xframe-layout /app/share/lightgui-rust/xframe-layout
       - mkdir -p /app/share/lightgui-rust/widgets/icons
       - cp lightgui-icons/widgets/icons/* /app/share/lightgui-rust/widgets/icons/
       - install -Dm755 flatpak/lightgui-rust-launcher /app/bin/lightgui-rust

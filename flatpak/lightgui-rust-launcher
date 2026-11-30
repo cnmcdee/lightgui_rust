@@ -1,6 +1,8 @@
 #!/bin/sh
-# LightGUI Rust Flatpak launcher — start the combined IDE
-# (designer + XFrame palette + layout), mirroring the C `ide` script.
+# LightGUI Rust Flatpak launcher — start the designer.
+# The canvas lives inside the designer now (no separate layout
+# process); the XFrame palette is a separate crate but is not
+# launched — palette selection happens in-process in the designer.
 # Binaries and icons live under /app/share/lightgui-rust/.
 ROOT=/app/share/lightgui-rust
 export LIGHTGUI_ICONS="$ROOT/widgets/icons"
@@ -10,23 +12,4 @@ if [ -z "$DISPLAY" ] && [ -z "$WAYLAND_DISPLAY" ]; then
   exit 1
 fi
 
-PAL_PID=""
-LAY_PID=""
-cleanup() {
-  [ -n "$PAL_PID" ] && kill "$PAL_PID" 2>/dev/null
-  [ -n "$LAY_PID" ] && kill "$LAY_PID" 2>/dev/null
-}
-trap cleanup EXIT INT TERM
-
-(cd "$ROOT" && ./xframe-palette) &
-PAL_PID=$!
-(cd "$ROOT" && ./xframe-layout) &
-LAY_PID=$!
-
-(cd "$ROOT" && ./lightgui-designer) &
-DESIGNER_PID=$!
-wait "$DESIGNER_PID"
-STATUS=$?
-cleanup
-trap - EXIT INT TERM
-exit "$STATUS"
+exec "$ROOT/lightgui-designer" "$@"
