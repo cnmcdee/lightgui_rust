@@ -38,7 +38,7 @@ use xframe_core::{Srgb, StyleManager};
 
 /// Handles are drawn 16px; the hit test pads them by 8px on every side
 /// (a 32x32 grab target).
-const HANDLE_SIZE: i32 = 16;
+const HANDLE_SIZE: i32 = 13;
 const HANDLE_HIT_PAD: i32 = 8;
 /// Drag threshold: ignore sub-8px jitter so a double-click does not
 /// shift the widget out from under the second press.
