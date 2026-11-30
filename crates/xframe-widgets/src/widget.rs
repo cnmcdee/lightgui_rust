@@ -176,7 +176,8 @@ pub trait Widget {
         let s = self.state_mut();
         s.min = min;
         s.max = max;
-        s.value = s.value.clamp(min, max);
+        let v = s.value;
+        s.value = s.clamp_value(v);
     }
     fn step(&self) -> f64 {
         self.state().step

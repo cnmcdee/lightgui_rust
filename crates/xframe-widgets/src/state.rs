@@ -100,8 +100,17 @@ impl WidgetState {
     }
 
     /// Clamp a value into `[min, max]` (C++ `std::max(min, std::min(max, v))`).
+    /// A degenerate range (`max <= min`) pins the value to `min`: `f64::clamp`
+    /// panics when min > max, and the Inspector lets the user cross the
+    /// bounds (e.g. minimum 80 with maximum 0), which aborted the designer
+    /// from inside a GTK callback. Pinning to `min` matches the C++ widgets
+    /// (value == min -> fraction 0.0; see `RangeWidget::frac`).
     pub fn clamp_value(&self, v: f64) -> f64 {
-        v.clamp(self.min, self.max)
+        if self.max <= self.min {
+            self.min
+        } else {
+            v.clamp(self.min, self.max)
+        }
     }
 }
 

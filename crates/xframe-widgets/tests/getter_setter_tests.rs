@@ -240,3 +240,30 @@ fn indicator_widget_colours_and_view() {
     w2.set_candle_down_color(Srgb::new(255, 0, 0));
     assert_ne!(draw_inner(&w2), h0);
 }
+
+#[test]
+fn range_degenerate_min_max_does_not_panic() {
+    // Phase 3 regression: the Inspector lets the user cross minimum/maximum
+    // (e.g. minimum 80 with maximum 0); f64::clamp panics when min > max,
+    // which aborted the designer from inside a GTK callback. A degenerate
+    // range pins the value to min and reports fraction 0.0 (C++ behaviour).
+    let mut r = RangeWidget::new("GtkProgressBar", "ProgressBar", 0, 0, 200, 30);
+    r.set_min(80.0);
+    r.set_max(0.0);
+    assert_eq!(r.get_position(), 80.0);
+    assert_eq!(r.get_fraction(), 0.0);
+    r.set_position(45.0);
+    assert_eq!(r.get_position(), 80.0);
+    r.set_fraction(0.5);
+    assert_eq!(r.get_position(), 80.0);
+    // Trait set_range with crossed bounds must not panic either.
+    r.set_range(80.0, 0.0);
+    assert_eq!(r.get_position(), 80.0);
+    assert_eq!(r.get_fraction(), 0.0);
+    // Un-crossing the bounds restores normal clamping.
+    r.set_min(0.0);
+    r.set_max(100.0);
+    r.set_position(60.0);
+    assert_eq!(r.get_position(), 60.0);
+    assert_eq!(r.get_fraction(), 0.6);
+}
