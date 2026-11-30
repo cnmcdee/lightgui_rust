@@ -61,6 +61,11 @@ int main() {
     lg::Holder<GtkButton> Button_001(display, screen, window, gc, &styles, 10, 38, 100, 30);
     Button_001.w.set_text("Button_001");
     std::vector<lg::IWidget*> widgets = { &menubar, &Button_001 };
+    // Anchors (Phase 1, Flag 1): minimal anchor layout. Each anchored widget is repositioned/resized from its design geometry when the window resizes; top+left alone is static and needs no code.
+    auto apply_anchors = [&](int new_w, int new_h) {
+        (void)new_h;
+        menubar.set_bounds(0, 0, new_w, 28);
+    };
     auto redraw_all = [&]() {
         XClearWindow(display, window);
         for (lg::IWidget* wd : widgets) wd->draw();
@@ -103,6 +108,7 @@ int main() {
                 break;
             }
             case ConfigureNotify:
+                apply_anchors(event.xconfigure.width, event.xconfigure.height);
                 handled = true;
                 break;
             case ClientMessage:
