@@ -70,6 +70,15 @@ pub struct Project {
     /// Menu bar spec, one menu per line: `"File: New | Open | - | Quit"`
     /// (`"-"` is a separator). Empty = no menu bar.
     pub menubar: String,
+    /// Window border style (0 = default, 1 = none, 2 = single, 3 = dialog).
+    pub border_style: i32,
+    /// Window icon file (model-only: the generator emits it as a NOTE).
+    pub icon: String,
+    /// Window position (0 = default, 1 = center, 2 = screen center,
+    /// 3 = main form center, 4 = designed).
+    pub position: i32,
+    /// Window state (0 = normal, 1 = minimized, 2 = maximized, 3 = fullscreen).
+    pub window_state: i32,
     pub widgets: Vec<Widget>,
 }
 
@@ -82,6 +91,10 @@ impl Default for Project {
             win_height: 600,
             background: String::new(),
             menubar: String::new(),
+            border_style: 0,
+            icon: String::new(),
+            position: 0,
+            window_state: 0,
             widgets: Vec::new(),
         }
     }
@@ -127,6 +140,13 @@ pub const KTYPES: &[TypeInfo] = &[
         palette_id: "pal_checkbutton",
         def_width: 120,
         def_height: 26,
+        phase1: true,
+    },
+    TypeInfo {
+        key: "ToggleButton",
+        palette_id: "pal_togglebutton",
+        def_width: 110,
+        def_height: 30,
         phase1: true,
     },
     TypeInfo {
@@ -410,7 +430,8 @@ pub fn class_kind(class: &str) -> Option<&'static str> {
         "GtkTreeView" => "TreeView",
         "XGraph" => "Plot",
         "GtkImage" => "Image",
-        "GtkToggleButton" => "Checkbutton",
+        "GtkToggleButton" => "ToggleButton",
+        "TSpeedButton" => "ToggleButton",
         "GtkPasswordEntry" => "Entry",
         "GtkSearchEntry" => "Entry",
         "TCheckListBox" => "CheckListBox",
@@ -438,7 +459,7 @@ mod tests {
 
     #[test]
     fn types_count_and_lookup() {
-        assert_eq!(KTYPES.len(), 37);
+        assert_eq!(KTYPES.len(), 38);
         assert_eq!(find_type("Button").unwrap().def_width, 100);
         assert_eq!(find_type("StockChart").unwrap().def_height, 200);
         assert!(find_type("Nope").is_none());

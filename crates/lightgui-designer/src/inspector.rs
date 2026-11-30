@@ -295,7 +295,7 @@ pub fn refresh_props(app: &Shared) {
     match sel {
         None => {
             selected_label.set_text("Window (Root)");
-            let (title, class_name, w, h, bg, menubar) = {
+            let (title, class_name, w, h, bg, menubar, border_style, icon, position, window_state) = {
                 let a = app.borrow();
                 (
                     a.project.title.clone(),
@@ -304,6 +304,10 @@ pub fn refresh_props(app: &Shared) {
                     a.project.win_height,
                     a.project.background.clone(),
                     a.project.menubar.clone(),
+                    a.project.border_style,
+                    a.project.icon.clone(),
+                    a.project.position,
+                    a.project.window_state,
                 )
             };
             let mk_entry = |app: &Shared, text: &str, which: &'static str| {
@@ -322,6 +326,7 @@ pub fn refresh_props(app: &Shared) {
                         // "background" is handled by its own changed
                         // handler (set_project_background, validated).
                         "menubar" => a.project.menubar = text,
+                        "icon" => a.project.icon = text,
                         _ => {}
                     }
                 });
@@ -417,6 +422,58 @@ pub fn refresh_props(app: &Shared) {
                 edit_menus_dialog(&app_menus, &menubar_text);
             });
             add_row(&grid, row, "menu bar", &menus_btn.upcast());
+            row += 1;
+            // Window-level props (§2.20): border style, icon, position,
+            // window state — mirrors the C++ root Inspector.
+            let mk_win_combo = |app: &Shared, labels: &[&str], active: i32, which: &'static str| {
+                let c = gtk::ComboBoxText::new();
+                for l in labels {
+                    c.append_text(l);
+                }
+                c.set_active(Some(active as u32));
+                let app2 = app.clone();
+                c.connect_changed(move |combo| {
+                    if app2.borrow().syncing_props {
+                        return;
+                    }
+                    let Some(active) = combo.active() else { return };
+                    let mut a = app2.borrow_mut();
+                    match which {
+                        "border-style" => a.project.border_style = active as i32,
+                        "position" => a.project.position = active as i32,
+                        "window-state" => a.project.window_state = active as i32,
+                        _ => {}
+                    }
+                });
+                c
+            };
+            add_row(
+                &grid,
+                row,
+                "border-style",
+                &mk_win_combo(app, &["Default", "None", "Single", "Dialog"], border_style, "border-style").upcast(),
+            );
+            row += 1;
+            add_row(
+                &grid,
+                row,
+                "icon",
+                &mk_entry(app, &icon, "icon").upcast(),
+            );
+            row += 1;
+            add_row(
+                &grid,
+                row,
+                "position",
+                &mk_win_combo(app, &["Default", "Center", "ScreenCenter", "MainFormCenter", "Designed"], position, "position").upcast(),
+            );
+            row += 1;
+            add_row(
+                &grid,
+                row,
+                "window-state",
+                &mk_win_combo(app, &["Normal", "Minimized", "Maximized", "Fullscreen"], window_state, "window-state").upcast(),
+            );
         }
         Some((id, name, wtype, x, y, w, h, signals)) => {
             selected_label.set_text(&format!("{name}  ({wtype})"));

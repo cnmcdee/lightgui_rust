@@ -97,6 +97,14 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
             kind: K::Simple,
             builtin: false,
         }],
+        "ToggleButton" => &[EventDef {
+            signal: "toggled",
+            handler: "on_toggled",
+            label: "Toggled",
+            lazarus: "OnClick",
+            kind: K::Simple,
+            builtin: false,
+        }],
         "Radiobutton" => &[EventDef {
             signal: "toggled",
             handler: "on_toggled",

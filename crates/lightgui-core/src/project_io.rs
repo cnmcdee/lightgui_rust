@@ -4,7 +4,7 @@
 //!
 //! ```json
 //! { "format": "lightgui", "version": 1,
-//!   "window": { "title", "class_name", "width", "height", "background", "menubar" },
+//!   "window": { "title", "class_name", "width", "height", "background", "menubar", "border_style", "icon", "position", "window_state" },
 //!   "widgets": [ { "name", "type", "x", "y", "width", "height",
 //!                  "props": { name: value, ... }, "signals": [...] } ] }
 //! ```
@@ -63,9 +63,16 @@ pub fn save_to_string(p: &Project) -> String {
         json_escape(&p.background)
     ));
     o.push_str(&format!(
-        "    \"menubar\": \"{}\"\n",
+        "    \"menubar\": \"{}\",\n",
         json_escape(&p.menubar)
     ));
+    o.push_str(&format!("    \"border_style\": {},\n", p.border_style));
+    o.push_str(&format!(
+        "    \"icon\": \"{}\",\n",
+        json_escape(&p.icon)
+    ));
+    o.push_str(&format!("    \"position\": {},\n", p.position));
+    o.push_str(&format!("    \"window_state\": {}\n", p.window_state));
     o.push_str("  },\n");
     o.push_str("  \"widgets\": [");
     for (i, w) in p.widgets.iter().enumerate() {
@@ -144,6 +151,10 @@ pub fn load_from_str(text: &str, path: &str) -> Result<Project, String> {
         p.win_height = jint(win.get("height"), p.win_height);
         p.background = jstr(win.get("background"), "");
         p.menubar = jstr(win.get("menubar"), "");
+        p.border_style = jint(win.get("border_style"), 0).clamp(0, 3);
+        p.icon = jstr(win.get("icon"), "");
+        p.position = jint(win.get("position"), 0).clamp(0, 4);
+        p.window_state = jint(win.get("window_state"), 0).clamp(0, 3);
     }
     if !(50..=20000).contains(&p.win_width) {
         p.win_width = 800;
@@ -224,7 +235,7 @@ mod tests {
 
     #[test]
     fn empty_project_saves_like_cpp() {
-        let want = "{\n  \"format\": \"lightgui\",\n  \"version\": 1,\n  \"window\": {\n    \"title\": \"Main Window\",\n    \"class_name\": \"MyWindow\",\n    \"width\": 800,\n    \"height\": 600,\n    \"background\": \"\",\n    \"menubar\": \"\"\n  },\n  \"widgets\": []\n}\n";
+        let want = "{\n  \"format\": \"lightgui\",\n  \"version\": 1,\n  \"window\": {\n    \"title\": \"Main Window\",\n    \"class_name\": \"MyWindow\",\n    \"width\": 800,\n    \"height\": 600,\n    \"background\": \"\",\n    \"menubar\": \"\",\n    \"border_style\": 0,\n    \"icon\": \"\",\n    \"position\": 0,\n    \"window_state\": 0\n  },\n  \"widgets\": []\n}\n";
         assert_eq!(save_to_string(&Project::default()), want);
     }
 
