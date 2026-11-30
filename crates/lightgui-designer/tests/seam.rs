@@ -5,7 +5,9 @@
 //! (launch the generated app under X) is not run here — the designer
 //! binary's own Xvfb check covers live windows.
 //!
-//! No display is needed for the default run.
+//! XFrame-only now: the layout name IS the .fdj widget type, so every
+//! registry name maps (identity) and only names outside the registry
+//! are reported unmapped. No display is needed for the default run.
 
 use lightgui_core::{load_from_str, save_to_string};
 use lightgui_designer::palette::registry_names;
@@ -36,30 +38,28 @@ fn seam_convert_all_widgets() {
     assert_eq!(errors.len(), 1, "the malformed line warns once: {errors:?}");
 
     let res = convert(&entries, "XFrameLayout", "XFrame Layout");
+    assert_eq!(mapping_len(), 547, "identity mapping covers 547");
     assert_eq!(
         res.mapped.len(),
-        mapping_len(),
-        "mapped count equals the mapping table size"
-    );
-    assert_eq!(
-        res.mapped.len() + res.unmapped.len(),
         547,
-        "every name is accounted for (mapped or reported unmapped)"
+        "every registry name maps (identity)"
     );
+    assert!(res.unmapped.is_empty(), "nothing unmapped");
+    assert!(res.approx.is_empty(), "no approximations in identity mapping");
     assert_eq!(
         res.project.widgets.len(),
-        mapping_len(),
+        547,
         "one designer widget per mapped entry"
     );
 
-    // Every widget type is a real designer type, names are unique.
-    let designer_types: std::collections::HashSet<&str> =
-        lightgui_core::model::KTYPES.iter().map(|t| t.key).collect();
+    // Every widget type is a real registry (XFrame class) name, and
+    // names are unique.
+    let registry: std::collections::HashSet<String> = registry_names().into_iter().collect();
     let mut seen = std::collections::HashSet::new();
     for w in &res.project.widgets {
         assert!(
-            designer_types.contains(w.widget_type.as_str()),
-            "widget {} has unknown designer type {}",
+            registry.contains(&w.widget_type),
+            "widget {} has unknown XFrame type {}",
             w.name,
             w.widget_type
         );
@@ -147,11 +147,12 @@ fn seam_parse_errors_do_not_abort() {
 
 #[test]
 fn seam_unmapped_are_reported_not_forced() {
-    // IndRSI is an indicator: no designer equivalent.
-    let (entries, _) = parse_layout("IndRSI 0 0 120 40\nGtkButton 0 50 120 30\n");
+    // NotAWidget is outside the registry: reported, never forced.
+    // (IndRSI maps now — identity mapping covers every registry name.)
+    let (entries, _) = parse_layout("NotAWidget 0 0 120 40\nGtkButton 0 50 120 30\n");
     let res = convert(&entries, "X", "X");
     assert_eq!(res.mapped, vec!["GtkButton".to_string()]);
-    assert_eq!(res.unmapped, vec!["IndRSI".to_string()]);
+    assert_eq!(res.unmapped, vec!["NotAWidget".to_string()]);
     assert_eq!(res.project.widgets.len(), 1);
 }
 

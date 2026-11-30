@@ -439,6 +439,10 @@ dependencies = [
  "lightgui-support",
  "pango",
  "serde_json",
+ "x11rb",
+ "xframe-common",
+ "xframe-core",
+ "xframe-widgets",
 ]
 
 [[package]]

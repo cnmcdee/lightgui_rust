@@ -2,7 +2,7 @@
 name = "lightgui-designer"
 version = "0.1.0"
 edition = "2021"
-description = "LightGUI visual designer on gtk-rs 0.18 (GTK 3.24): GtkBuilder canvas, combined 583-entry palette, Object Inspector window, code window. Port of src/main.cpp + ui/designer.ui (lightgui eb0b5fc)."
+description = "LightGUI visual designer on gtk-rs 0.18 (GTK 3.24): XFrame-native DrawingArea canvas drawn with x11rb, XFrame-only 547-entry palette, Object Inspector window, code window. Port of src/main.cpp + ui/designer.ui (lightgui eb0b5fc)."
 license = "MIT"
 
 [[bin]]
@@ -13,6 +13,10 @@ path = "src/main.rs"
 lightgui-core = { path = "../lightgui-core" }
 lightgui-gen = { path = "../lightgui-gen" }
 lightgui-support = { path = "../lightgui-support" }
+xframe-common = { path = "../xframe-common" }
+xframe-core = { path = "../xframe-core" }
+xframe-widgets = { path = "../xframe-widgets" }
+x11rb = "0.13"
 gtk = { workspace = true }
 gdk = { workspace = true }
 gdk-pixbuf = "0.18"

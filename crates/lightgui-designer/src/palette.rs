@@ -1,8 +1,10 @@
-//! Combined palette data — read from the workspace `data/` extracts
-//! (generated from lightgui eb0b5fc; do not edit by hand).
+//! XFrame-only palette data — read from the workspace `data/`
+//! extracts (generated from lightgui eb0b5fc; do not edit by hand).
 //!
-//! * `data/palette.json`: 583 entries — 36 LightGUI types + 547 XFrame
-//!   widgets in 11 sections.
+//! * `data/palette.json`: the frozen extract still carries the old
+//!   36 LightGUI types alongside the 547 XFrame widgets in 11
+//!   sections; the designer reads the XFrame part only — the GTK
+//!   palette is gone (see `palette_counts`).
 //! * `data/registry.json`: the 547 XFrame widgets with family, section,
 //!   default size and header path.
 
@@ -35,14 +37,13 @@ fn parse_registry() -> serde_json::Value {
     serde_json::from_str(REGISTRY_JSON).expect("embedded data/registry.json must parse")
 }
 
-/// (lightgui_count, xframe_count, total) from the palette extract.
+/// (lightgui_count, xframe_count, total) as the designer sees the
+/// palette: XFrame-only, so the LightGUI count is always 0 and the
+/// total is the XFrame count (547). The extract still carries the old
+/// 36 LightGUI entries, but nothing in the designer reads them.
 pub fn palette_counts() -> (usize, usize, usize) {
-    let v = parse_palette();
-    (
-        v["lightgui_count"].as_u64().unwrap_or(0) as usize,
-        v["xframe_count"].as_u64().unwrap_or(0) as usize,
-        v["total"].as_u64().unwrap_or(0) as usize,
-    )
+    let xf = xframe_entries().len();
+    (0, xf, xf)
 }
 
 /// The 11 palette sections, in order, with their entry counts.

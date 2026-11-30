@@ -2,27 +2,25 @@
 //! `LIGHTGUI_PALETTE_SELFTEST` hooks in `src/main.cpp` (lightgui
 //! eb0b5fc).
 //!
-//! * `LIGHTGUI_SELFTEST=1` — exercises both designer phases through
-//!   the same functions the UI calls (add / select / move / resize /
-//!   delete, property set, save/load round-trip, code generation,
-//!   palette counts, window sizes), prints `SELFTEST PASS/FAIL`, and
-//!   exits with the result as the process exit code.
+//! * `LIGHTGUI_SELFTEST=1` — exercises the designer through the same
+//!   functions the UI calls (add / select / move / resize / delete,
+//!   property set, save/load round-trip, code generation, palette
+//!   counts, window sizes), prints `SELFTEST PASS/FAIL`, and exits with
+//!   the result as the process exit code.
 //! * `LIGHTGUI_PALETTE_SELFTEST=<logpath>` — drives every palette
-//!   button through its real clicked handler: the 36 LightGUI buttons
-//!   must each add one widget to the canvas, the 547 XFrame buttons
-//!   must each write their name + index to the selection file; one
+//!   button through its real clicked handler: the 547 XFrame buttons
+//!   must each arm their name + index for canvas placement; one
 //!   `PASS`/`FAIL` line per entry plus a `SUMMARY` line, exit code 0
-//!   only when every entry passes (583/583).
+//!   only when every entry passes (547/547).
 //! * `LIGHTGUI_PALETTE_DUMP=<path>` — writes the palette position dump
 //!   and keeps running.
 
 use crate::canvas::{
     add_widget, clear_canvas, delete_item, move_item, resize_item, select_item, set_prop,
 };
-use crate::palette_ui::{palette_write_dump, xframe_selection_path};
+use crate::palette_ui::palette_write_dump;
 use crate::state::Shared;
 use gtk::prelude::*;
-use lightgui_core::model::KTYPES;
 use lightgui_core::{load_from_str, load_project_file, save_project_file, save_to_string};
 use std::io::Write;
 
@@ -41,9 +39,9 @@ pub fn selftest_step(app: &Shared) {
     };
 
     // Phase 1: add / select / move / resize / delete.
-    let btn = add_widget(app, "Button");
-    let lbl = add_widget(app, "Label");
-    check(btn.is_some() && lbl.is_some(), "add Button + Label");
+    let btn = add_widget(app, "GtkButton");
+    let lbl = add_widget(app, "GtkLabel");
+    check(btn.is_some() && lbl.is_some(), "add GtkButton + GtkLabel");
     check(app.borrow().items.len() == 2, "2 items on canvas");
     let btn_id = btn.unwrap();
     let lbl_id = lbl.unwrap();
@@ -61,9 +59,9 @@ pub fn selftest_step(app: &Shared) {
                 m.x == 120 && m.y == 90 && m.width == 140 && m.height == 40,
                 "move/resize geometry",
             );
-            check(m.name == "Button_001", "first name is Button_001");
+            check(m.name == "GtkButton_001", "first name is GtkButton_001");
         } else {
-            check(false, "Button_001 still present");
+            check(false, "GtkButton_001 still present");
         }
     }
 
@@ -79,14 +77,10 @@ pub fn selftest_step(app: &Shared) {
                 a.items[i].model.props.get("label").map(String::as_str) == Some("Hello"),
                 "label stored in model",
             );
-            if let Ok(b) = a.items[i].target.clone().downcast::<gtk::Button>() {
-                check(
-                    b.label().as_deref() == Some("Hello"),
-                    "label live on Button",
-                );
-            } else {
-                check(false, "Button target is a GtkButton");
-            }
+            check(
+                a.items[i].wdg.text() == "Hello",
+                "label live on Button",
+            );
         }
     }
 
@@ -105,7 +99,7 @@ pub fn selftest_step(app: &Shared) {
         match load_from_str(&s, "<selftest>") {
             Ok(back) => {
                 check(back.widgets.len() == 1, "string round-trip keeps 1 widget");
-                check(back.widgets[0].name == "Button_001", "round-trip name");
+                check(back.widgets[0].name == "GtkButton_001", "round-trip name");
             }
             Err(e) => check(false, &format!("string round-trip load: {e}")),
         }
@@ -123,6 +117,10 @@ pub fn selftest_step(app: &Shared) {
         check(res.ok, &format!("generate ok ({})", res.error));
         check(!res.files.is_empty(), "generate writes files");
         check(
+            res.files.iter().any(|f| f.ends_with("main.cpp")),
+            "generate writes main.cpp",
+        );
+        check(
             res.files.iter().any(|f| f.ends_with("CMakeLists.txt")),
             "generate writes CMakeLists.txt",
         );
@@ -130,7 +128,7 @@ pub fn selftest_step(app: &Shared) {
 
     // Bulk ops: set a parameter on all widgets, then clear it.
     {
-        let second = add_widget(app, "Label");
+        let second = add_widget(app, "GtkLabel");
         check(second.is_some(), "add second widget for bulk test");
         match crate::bulk::bulk_set(app, "label", "Bulk", crate::bulk::BulkMode::All, "") {
             Ok(n) => check(n == 2, "bulk set touches 2 widgets"),
@@ -163,46 +161,24 @@ pub fn selftest_step(app: &Shared) {
         check(app.borrow().items.len() == 1, "canvas back to 1 widget");
     }
 
-    // Palette counts + icons (the combined 583-entry palette).
+    // Palette counts (the XFrame-only 547-entry palette).
     {
         let a = app.borrow();
-        check(
-            a.palette_fd_buttons.len() == 36,
-            "36 LightGUI palette buttons",
-        );
         check(a.xframe_buttons.len() == 547, "547 XFrame palette buttons");
-        check(
-            a.palette_icons_attached == 36,
-            "36 LightGUI palette icons attached",
-        );
         check(
             a.xframe_icons_attached == 547,
             "547 XFrame palette icons attached",
         );
     }
 
-    // Palette scrolling (from the C++ self-test): no horizontal
-    // scroll, and the LightGUI section (first 36 buttons) ends within
-    // one vertical page at scroll-top; the XFrame sections below may
-    // scroll.
+    // Palette scrolling: no horizontal scroll.
     {
         let a = app.borrow();
         let hadj = a.palette_scroll.hadjustment();
-        let vadj = a.palette_scroll.vadjustment();
         check(
             hadj.page_size() >= hadj.upper(),
             "palette has no horizontal scroll",
         );
-        match a.palette_fd_buttons.last() {
-            Some(last) => {
-                let alloc = last.allocation();
-                check(
-                    (alloc.y() + alloc.height()) as f64 <= vadj.page_size(),
-                    "LightGUI palette section fits one vertical page",
-                );
-            }
-            None => check(false, "palette has FD buttons"),
-        }
     }
 
     // Window sizes (from designer.ui defaults + code window default).
@@ -237,103 +213,53 @@ pub fn selftest_step(app: &Shared) {
     gtk::main_quit();
 }
 
-/// `LIGHTGUI_PALETTE_DUMP` / `LIGHTGUI_PALETTE_SELFTEST` step. Runs
-/// once from the idle loop.
-pub fn palette_test_step(app: &Shared) {
+/// `LIGHTGUI_PALETTE_SELFTEST=<logpath>` step. Runs once from the idle
+/// loop; drives every XFrame palette button through its real clicked
+/// handler and verifies the canvas arms that widget for placement.
+pub fn palette_test_step(app: &Shared, logpath: &str) {
     while gtk::events_pending() {
         gtk::main_iteration();
     }
-    let mut ok = true;
-    if let Ok(dump_path) = std::env::var("LIGHTGUI_PALETTE_DUMP") {
-        if !dump_path.is_empty() && !palette_write_dump(app, &dump_path) {
-            ok = false;
-        }
-    }
-    let st_path = match std::env::var("LIGHTGUI_PALETTE_SELFTEST") {
-        Ok(p) if !p.is_empty() => Some(p),
-        _ => None,
+    let (buttons, entries) = {
+        let a = app.borrow();
+        (a.xframe_buttons.clone(), a.xframe_entries.clone())
     };
-    if let Some(st_path) = st_path {
-        let mut log = match std::fs::File::create(&st_path) {
-            Ok(f) => f,
-            Err(_) => {
-                app.borrow_mut().palette_selftest_rc = 1;
-                gtk::main_quit();
-                return;
-            }
-        };
-        let mut pass = 0usize;
-        let mut fail = 0usize;
-        // Fresh canvas so the per-button counts are deterministic.
-        clear_canvas(app);
-        {
+    let mut ok = true;
+    let mut f = std::fs::File::create(logpath)
+        .unwrap_or_else(|e| panic!("palette selftest cannot open {logpath}: {e}"));
+    let mut passed = 0;
+    for (i, b) in buttons.iter().enumerate() {
+        let e = &entries[i];
+        b.clicked();
+        while gtk::events_pending() {
+            gtk::main_iteration();
+        }
+        let armed = {
             let a = app.borrow();
-            if a.palette_fd_buttons.len() != 36
-                || a.xframe_buttons.len() != 547
-                || a.xframe_icons_attached != 547
-            {
-                let _ = writeln!(
-                    log,
-                    "FAIL counts fd={} xf={} icons={}",
-                    a.palette_fd_buttons.len(),
-                    a.xframe_buttons.len(),
-                    a.xframe_icons_attached
-                );
-                fail += 1;
-            }
+            a.backend.sel_type == e.registry_index && a.backend.sel_name == e.name
+        };
+        if armed {
+            passed += 1;
+            let _ = writeln!(f, "PASS {} {}", e.name, e.registry_index);
+        } else {
+            ok = false;
+            let _ = writeln!(f, "FAIL {} {}", e.name, e.registry_index);
         }
-        let fd_buttons = app.borrow().palette_fd_buttons.clone();
-        for (i, b) in fd_buttons.iter().enumerate() {
-            let before = app.borrow().items.len();
-            b.clicked();
-            let (after, last_type) = {
-                let a = app.borrow();
-                (
-                    a.items.len(),
-                    a.items.last().map(|it| it.model.widget_type.clone()),
-                )
-            };
-            if after == before + 1 && last_type.as_deref() == Some(KTYPES[i].key) {
-                let _ = writeln!(log, "PASS FD {}", KTYPES[i].key);
-                pass += 1;
-            } else {
-                let _ = writeln!(
-                    log,
-                    "FAIL FD {} (canvas {before} -> {after})",
-                    KTYPES[i].key
-                );
-                fail += 1;
-            }
-        }
-        let sel = xframe_selection_path();
-        let xf_buttons = app.borrow().xframe_buttons.clone();
-        let xf_entries = app.borrow().xframe_entries.clone();
-        for (i, b) in xf_buttons.iter().enumerate() {
-            let e = &xf_entries[i];
-            b.clicked();
-            let (name, idx) = match std::fs::read_to_string(&sel) {
-                Ok(text) => {
-                    let mut lines = text.lines();
-                    (
-                        lines.next().unwrap_or("").to_string(),
-                        lines
-                            .next()
-                            .and_then(|l| l.trim().parse::<i32>().ok())
-                            .unwrap_or(-1),
-                    )
-                }
-                Err(_) => (String::new(), -1),
-            };
-            if name == e.name && idx == e.registry_index {
-                let _ = writeln!(log, "PASS XF {}", e.name);
-                pass += 1;
-            } else {
-                let _ = writeln!(log, "FAIL XF {} (selection {name}/{idx})", e.name);
-                fail += 1;
-            }
-        }
-        let _ = writeln!(log, "SUMMARY pass={pass} fail={fail}");
-        app.borrow_mut().palette_selftest_rc = if fail == 0 && ok { 0 } else { 1 };
-        gtk::main_quit();
     }
+    let _ = writeln!(
+        f,
+        "SUMMARY {}/{} {}",
+        passed,
+        buttons.len(),
+        if ok { "PASS" } else { "FAIL" }
+    );
+    let _ = f.flush();
+    app.borrow_mut().palette_selftest_rc = if ok { 0 } else { 1 };
+    gtk::main_quit();
+}
+
+/// `LIGHTGUI_PALETTE_DUMP=<path>` — write the palette position dump.
+pub fn palette_dump_step(app: &Shared, path: &str) {
+    palette_write_dump(app, path);
+    clear_canvas(app);
 }

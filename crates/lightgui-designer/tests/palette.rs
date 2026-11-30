@@ -1,4 +1,4 @@
-//! Palette data tests — no display needed. The live 583/583 drive
+//! Palette data tests — no display needed. The live 547/547 drive
 //! through the real buttons runs under Xvfb via the binary itself
 //! (`LIGHTGUI_PALETTE_SELFTEST=<log>`); see README.md.
 
@@ -8,9 +8,9 @@ use lightgui_designer::palette::{
 use lightgui_designer::seam::mapping_len;
 
 #[test]
-fn palette_counts_are_583() {
+fn palette_counts_are_xframe_only() {
     let (lg, xf, total) = palette_counts();
-    assert_eq!((lg, xf, total), (36, 547, 583));
+    assert_eq!((lg, xf, total), (0, 547, 547));
 }
 
 #[test]
@@ -33,7 +33,7 @@ fn palette_sections_sum_to_547() {
         );
     }
     // Palette order is section order, not registry order — but every
-    // entry's registry_index must point at its own name in the
+    // entry registry_index must point at its own name in the
     // registry, and the two lists must hold the same set of names.
     let names = registry_names();
     for e in &entries {
@@ -65,19 +65,9 @@ fn registry_families_match_brief() {
 }
 
 #[test]
-fn seam_mapping_covers_a_subset_of_registry() {
-    // Every mapped name must be a real registry widget; the mapping is
-    // a subset (indicators etc. have no GTK equivalent).
+fn seam_mapping_covers_the_whole_registry() {
+    // Identity mapping: every registry name maps to itself.
+    assert_eq!(mapping_len(), 547);
     let names: std::collections::HashSet<String> = registry_names().into_iter().collect();
-    assert!(mapping_len() < 547);
-    assert!(mapping_len() > 100);
-    for (dtype, xs) in lightgui_designer::seam::GROUPS {
-        assert!(
-            lightgui_core::model::KTYPES.iter().any(|t| t.key == *dtype),
-            "seam target {dtype} is a real designer type"
-        );
-        for n in *xs {
-            assert!(names.contains(*n), "mapped name {n} is in the registry");
-        }
-    }
+    assert_eq!(names.len(), 547);
 }

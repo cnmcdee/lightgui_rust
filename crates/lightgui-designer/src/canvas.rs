@@ -1,535 +1,831 @@
-//! Canvas: create the real GTK widget for a palette type, place it on
-//! the `GtkFixed`, drag/select/delete, and apply properties live.
+//! XFrame-native canvas: the designer canvas is a `GtkDrawingArea`
+//! (double-buffered FALSE) whose GDK-managed X window is drawn on with
+//! x11rb by the pure-X11 core below — a port of `xframe_canvas_core.cpp`
+//! (lightgui f2effa0), itself ported from the standalone layout
+//! (`widgets/layout/main_layout.cpp`). No GtkSocket, no foreign window:
+//! the socket design killed the whole app with an untrapped
+//! XInputExtension BadWindow error on toplevel close, so the canvas is a
+//! normal GDK-managed window.
 //!
-//! Port of the matching part of `src/main.cpp` (lightgui eb0b5fc):
-//! `create_inner`, `prop_target`, `create_item`, `add_widget`,
-//! `add_widget_loaded`, `clear_canvas`, `load_into_canvas`,
-//! `recompute_counters`, `move_item`, `resize_item`, `select_item`,
-//! `delete_item`, `apply_prop`, `set_prop`, plus the StockChart CSV
-//! preview (`parse_candles_csv`) and the design-time `draw` handlers
-//! for StockChart / Shape / Plot.
+//! The placed widgets are the real XFrame widgets
+//! (`xframe_widgets::create`, all 547 registry names), drawn through
+//! `CtxTarget` exactly like the standalone layout drew them. GTK signals
+//! on the DrawingArea (draw, button-press/release, motion, key-press)
+//! drive the core; the core never polls X itself (GDK owns the event
+//! queue on its own connection — the core draws through a second x11rb
+//! connection to the same display, which is fine for drawing).
+//!
+//! Interaction (same constants as the C core): 16px handles with an 8px
+//! hit pad, 450ms double-click (checked before drag), 8px drag
+//! threshold — a double-click jiggles, so sub-8px motion must not move
+//! the widget out from under the second press.
 
 use crate::inspector::refresh_props;
-use crate::state::{App, DragState, Placed, Shared};
-use gdk::EventMask;
+use crate::state::{App, Placed, Shared};
 use gtk::prelude::*;
-use lightgui_core::model::{Project, TypeInfo, Widget as ModelWidget};
-use lightgui_core::{common_props, find_prop, find_type, props_for};
+use lightgui_core::model::{Project, Widget as ModelWidget};
+use lightgui_core::{common_props, find_prop, props_for};
 use std::collections::BTreeMap;
+use std::rc::Rc;
+use std::time::Instant;
+use x11rb::connection::Connection;
+use x11rb::protocol::xproto::*;
+use xframe_common::registry;
+use xframe_common::style::FONT_DEFAULT;
+use xframe_common::target::CtxTarget;
+use xframe_common::x11::{DrawCtx, X11};
+use xframe_core::{Srgb, StyleManager};
 
-// ------------------------------------------------------------ create_inner
+/// Handles are drawn 16px; the hit test pads them by 8px on every side
+/// (a 32x32 grab target).
+const HANDLE_SIZE: i32 = 16;
+const HANDLE_HIT_PAD: i32 = 8;
+/// Drag threshold: ignore sub-8px jitter so a double-click does not
+/// shift the widget out from under the second press.
+const DRAG_THRESHOLD: i32 = 8;
+/// Double-click rule: two presses within 450ms on the same widget.
+const DBLCLICK_MS: u128 = 450;
+const MIN_W: i32 = 24;
+const MIN_H: i32 = 16;
 
-/// Build the 5x4 design-time spreadsheet grid.
-fn build_spreadsheet_grid(grid: &gtk::Grid, rows: i32, columns: i32) {
-    for c in 0..columns {
-        let h = gtk::Label::new(Some(&format!("{}", (b'A' + c as u8) as char)));
-        grid.attach(&h, c + 1, 0, 1, 1);
-    }
-    for r in 0..rows {
-        let h = gtk::Label::new(Some(&format!("{}", r + 1)));
-        grid.attach(&h, 0, r + 1, 1, 1);
-        for c in 0..columns {
-            let e = gtk::Entry::new();
-            e.set_width_chars(8);
-            grid.attach(&e, c + 1, r + 1, 1, 1);
-        }
-    }
-    grid.show_all();
+// ------------------------------------------------------------ backend
+
+/// The X11 side of the embedded canvas (mirrors the C++
+/// `XFrameCanvasCore` fields). Owned by `App`; the `DrawCtx` is built
+/// fresh for each redraw from these fields.
+pub struct CanvasBackend {
+    pub ready: bool,
+    pub x11: Option<Rc<X11>>,
+    pub xid: u32,
+    pub gc: u32,
+    pub sel_gc: u32,
+    pub font: u32,
+    pub styles: StyleManager,
+    /// Registry index of the widget the palette selected for placement
+    /// (-1 = none). In-process now — no selection file.
+    pub sel_type: i32,
+    pub sel_name: String,
+    /// Canvas clear colour (project background, else the UI theme).
+    pub bg_rgb: (u8, u8, u8),
+    pub win_w: i32,
+    pub win_h: i32,
+    pub handles_on: bool,
+    pub dragging: bool,
+    pub handle_drag: bool,
+    pub drag_handle: i32,
+    pub grab_dx: i32,
+    pub grab_dy: i32,
+    pub press_x: i32,
+    pub press_y: i32,
+    pub drag_active: bool,
+    pub drag_start_x: i32,
+    pub drag_start_y: i32,
+    pub last_press_ms: u128,
+    pub last_press_id: i64,
+    pub t0: Instant,
 }
 
-fn scrolled(child: &gtk::Widget) -> gtk::ScrolledWindow {
-    let sw = gtk::ScrolledWindow::new(None::<&gtk::Adjustment>, None::<&gtk::Adjustment>);
-    sw.set_policy(gtk::PolicyType::Automatic, gtk::PolicyType::Automatic);
-    sw.set_shadow_type(gtk::ShadowType::In);
-    sw.add(child);
-    sw
-}
-
-/// Create the real GTK widget for a palette type, in its design-time
-/// dress. Mirrors C++ `create_inner()`. Returns `(inner, target)`.
-fn create_inner(key: &str, name: &str) -> (gtk::Widget, gtk::Widget) {
-    let inner: gtk::Widget = match key {
-        "Button" => gtk::Button::with_label(name).upcast(),
-        "Label" => gtk::Label::new(Some(name)).upcast(),
-        "Entry" => {
-            let e = gtk::Entry::new();
-            e.set_placeholder_text(Some("Entry"));
-            e.upcast()
-        }
-        "Checkbutton" => gtk::CheckButton::with_label(name).upcast(),
-        "Radiobutton" => gtk::RadioButton::with_label(name).upcast(),
-        "Frame" | "GroupBox" => gtk::Frame::new(Some(name)).upcast(),
-        "Combobox" => {
-            let c = gtk::ComboBoxText::new();
-            for item in ["Item 1", "Item 2", "Item 3"] {
-                c.append_text(item);
-            }
-            c.set_active(Some(0));
-            c.upcast()
-        }
-        "Listbox" => {
-            let lb = gtk::ListBox::new();
-            for i in 1..=3 {
-                lb.insert(&gtk::Label::new(Some(&format!("Item {i}"))), -1);
-            }
-            scrolled(&lb.upcast()).upcast()
-        }
-        "Menubutton" => {
-            let b = gtk::MenuButton::new();
-            b.set_label(name);
-            b.upcast()
-        }
-        "Canvas" | "StockChart" | "Shape" | "Plot" => {
-            let f = gtk::Frame::new(None);
-            f.set_shadow_type(gtk::ShadowType::In);
-            f.add(&gtk::DrawingArea::new());
-            f.upcast()
-        }
-        "Scale" | "TrackBar" => {
-            gtk::Scale::with_range(gtk::Orientation::Horizontal, 0.0, 100.0, 1.0).upcast()
-        }
-        "Scrollbar" => gtk::Scrollbar::new(
-            gtk::Orientation::Horizontal,
-            Some(&gtk::Adjustment::new(0.0, 0.0, 100.0, 1.0, 10.0, 10.0)),
-        )
-        .upcast(),
-        "Text" | "Memo" => {
-            let tv = gtk::TextView::new();
-            if let Some(buf) = tv.buffer() {
-                buf.set_text(name);
-            }
-            scrolled(&tv.upcast()).upcast()
-        }
-        "Toplevel" => {
-            let frame = gtk::Frame::new(None);
-            frame.set_shadow_type(gtk::ShadowType::Out);
-            let bx = gtk::Box::new(gtk::Orientation::Vertical, 0);
-            bx.pack_start(&gtk::Label::new(Some(name)), false, false, 2);
-            bx.pack_start(&gtk::Label::new(Some("(secondary window)")), true, true, 0);
-            frame.add(&bx);
-            frame.upcast()
-        }
-        "Spreadsheet" => {
-            let grid = gtk::Grid::new();
-            build_spreadsheet_grid(&grid, 5, 4);
-            scrolled(&grid.upcast()).upcast()
-        }
-        "Panel" => gtk::Frame::new(None).upcast(),
-        "Image" => {
-            gtk::Image::from_icon_name(Some("image-missing"), gtk::IconSize::Dialog).upcast()
-        }
-        "Notebook" => {
-            let nb = gtk::Notebook::new();
-            nb.append_page(
-                &gtk::Label::new(Some("Page 1")),
-                Some(&gtk::Label::new(Some("Page 1"))),
-            );
-            nb.append_page(
-                &gtk::Label::new(Some("Page 2")),
-                Some(&gtk::Label::new(Some("Page 2"))),
-            );
-            nb.upcast()
-        }
-        "ScrollBox" => scrolled(&gtk::Label::new(Some("ScrollBox content")).upcast()).upcast(),
-        "Splitter" => {
-            let p = gtk::Paned::new(gtk::Orientation::Horizontal);
-            p.pack1(&gtk::Label::new(Some("Pane 1")), true, false);
-            p.pack2(&gtk::Label::new(Some("Pane 2")), true, false);
-            p.upcast()
-        }
-        "StatusBar" => {
-            let s = gtk::Statusbar::new();
-            s.push(0, "Ready");
-            s.upcast()
-        }
-        "ToolBar" => {
-            let tb = gtk::Toolbar::new();
-            for n in ["New", "Open", "Save"] {
-                let ti = gtk::ToolButton::new(None::<&gtk::Widget>, Some(n));
-                tb.insert(&ti, -1);
-            }
-            tb.upcast()
-        }
-        "MenuBar" => {
-            let bar = gtk::MenuBar::new();
-            for n in ["File", "Edit", "Help"] {
-                bar.append(&gtk::MenuItem::with_label(n));
-            }
-            bar.upcast()
-        }
-        "SpinEdit" => gtk::SpinButton::with_range(0.0, 100.0, 1.0).upcast(),
-        "ProgressBar" => gtk::ProgressBar::new().upcast(),
-        "DateTimePicker" => {
-            let bx = gtk::Box::new(gtk::Orientation::Vertical, 0);
-            bx.pack_start(&gtk::Calendar::new(), true, true, 0);
-            let e = gtk::Entry::new();
-            e.set_placeholder_text(Some("YYYY-MM-DD"));
-            bx.pack_start(&e, false, false, 0);
-            bx.upcast()
-        }
-        "ColorBox" => gtk::ColorButton::with_rgba(&gdk::RGBA::new(0.21, 0.51, 0.89, 1.0)).upcast(),
-        "ListView" | "TreeView" | "StringGrid" => scrolled(&gtk::TreeView::new().upcast()).upcast(),
-        _ => gtk::Label::new(Some(name)).upcast(),
-    };
-    let target = prop_target(key, &inner);
-    (inner, target)
-}
-
-/// The widget that receives properties: unwrap scrolled wrappers.
-/// Mirrors C++ `prop_target()`.
-fn prop_target(type_key: &str, inner: &gtk::Widget) -> gtk::Widget {
-    match type_key {
-        "Listbox" | "Text" | "Memo" | "ListView" | "TreeView" | "StringGrid" => {
-            if let Ok(sw) = inner.clone().downcast::<gtk::ScrolledWindow>() {
-                if let Some(child) = sw.child() {
-                    if let Ok(vp) = child.clone().downcast::<gtk::Viewport>() {
-                        if let Some(gc) = vp.child() {
-                            return gc;
-                        }
-                    }
-                    return child;
-                }
-            }
-            inner.clone()
-        }
-        "Canvas" | "StockChart" | "Shape" | "Plot" => {
-            if let Ok(f) = inner.clone().downcast::<gtk::Frame>() {
-                if let Some(c) = f.child() {
-                    return c;
-                }
-            }
-            inner.clone()
-        }
-        "DateTimePicker" => {
-            if let Ok(b) = inner.clone().downcast::<gtk::Box>() {
-                if let Some(first) = b.children().into_iter().next() {
-                    return first;
-                }
-            }
-            inner.clone()
-        }
-        _ => inner.clone(),
-    }
-}
-
-// ------------------------------------------------------------ CSV preview
-
-/// Parse a Massive-format aggregates CSV (columns matched by header
-/// name). Mirrors C++ `parse_candles_csv()`; returns (open, high, low,
-/// close) bars.
-pub fn parse_candles_csv(path: &str) -> Vec<[f64; 4]> {
-    let text = match std::fs::read_to_string(path) {
-        Ok(t) => t,
-        Err(_) => return Vec::new(),
-    };
-    let mut lines = text.lines();
-    let Some(header) = lines.next() else {
-        return Vec::new();
-    };
-    let cols: Vec<&str> = header.split(',').map(|c| c.trim()).collect();
-    let idx = |name: &str| cols.iter().position(|c| *c == name);
-    let (Some(io), Some(ih), Some(il), Some(ic)) =
-        (idx("open"), idx("high"), idx("low"), idx("close"))
-    else {
-        return Vec::new();
-    };
-    let mut out = Vec::new();
-    for line in lines {
-        if line.trim().is_empty() {
-            continue;
-        }
-        let f: Vec<&str> = line.split(',').map(|c| c.trim()).collect();
-        let need = *[io, ih, il, ic].iter().max().unwrap();
-        if f.len() <= need {
-            continue;
-        }
-        let parse = |i: usize| f[i].parse::<f64>().unwrap_or(0.0);
-        let (o, h, l, c) = (parse(io), parse(ih), parse(il), parse(ic));
-        if h == 0.0 && l == 0.0 && c == 0.0 {
-            continue;
-        }
-        out.push([o, h, l, c]);
-    }
-    out
-}
-
-/// Deterministic fake candles until a data file loads (seeded walk
-/// from 100.0, mirroring the C++ `fake_candles()` preview).
-fn fake_candles() -> Vec<[f64; 4]> {
-    let mut state: u64 = 42;
-    let mut price = 100.0f64;
-    let mut out = Vec::new();
-    for _ in 0..30 {
-        state = state.wrapping_mul(6364136223846793005).wrapping_add(1);
-        let r = ((state >> 33) as f64) / (1u64 << 31) as f64 - 0.5;
-        let o = price;
-        price = (price + r * 4.0).max(1.0);
-        let c = price;
-        out.push([o, o.max(c) + 0.8, o.min(c) - 0.8, c]);
-    }
-    out
-}
-
-// ------------------------------------------------------------ draw handlers
-
-fn on_chart_draw(
-    app: &Shared,
-    id: u64,
-    area: &gtk::DrawingArea,
-    cr: &cairo::Context,
-) -> glib::Propagation {
-    let candles = {
-        let a = app.borrow();
-        a.find_index(id)
-            .map(|i| a.items[i].candles.clone())
-            .unwrap_or_default()
-    };
-    let (w, h) = (
-        area.allocated_width() as f64,
-        area.allocated_height() as f64,
+/// `default` / `dark` styles, exactly as registered by every C++ demo
+/// main (`add_style_ex`, C++ arg order fill/outline/line/text/radius/
+/// linewidth/font — the Rust `add_style_ex` takes the same order).
+fn register_styles(styles: &mut StyleManager) {
+    styles.add_style_ex(
+        "default",
+        Srgb::new(225, 225, 225),
+        Srgb::new(120, 120, 120),
+        Srgb::new(60, 60, 60),
+        Srgb::new(20, 20, 20),
+        6,
+        1,
+        FONT_DEFAULT,
     );
-    cr.set_source_rgb(1.0, 1.0, 1.0);
-    cr.paint().ok();
-    if candles.is_empty() {
-        return glib::Propagation::Proceed;
+    styles.add_style_ex(
+        "dark",
+        Srgb::new(45, 45, 48),
+        Srgb::new(20, 20, 22),
+        Srgb::new(200, 200, 200),
+        Srgb::new(240, 240, 240),
+        6,
+        1,
+        FONT_DEFAULT,
+    );
+}
+
+pub fn canvas_backend() -> CanvasBackend {
+    let mut styles = StyleManager::new();
+    register_styles(&mut styles);
+    styles.set_active_style_by_name("default");
+    CanvasBackend {
+        ready: false,
+        x11: None,
+        xid: 0,
+        gc: 0,
+        sel_gc: 0,
+        font: 0,
+        styles,
+        sel_type: -1,
+        sel_name: String::new(),
+        bg_rgb: (255, 255, 255),
+        win_w: 800,
+        win_h: 600,
+        handles_on: false,
+        dragging: false,
+        handle_drag: false,
+        drag_handle: -1,
+        grab_dx: 0,
+        grab_dy: 0,
+        press_x: 0,
+        press_y: 0,
+        drag_active: false,
+        drag_start_x: 0,
+        drag_start_y: 0,
+        last_press_ms: 0,
+        last_press_id: -1,
+        t0: Instant::now(),
     }
-    let mut lo = f64::MAX;
-    let mut hi = f64::MIN;
-    for c in &candles {
-        lo = lo.min(c[2]);
-        hi = hi.max(c[1]);
+}
+
+// ------------------------------------------------------------ colours
+
+/// Parse a designer colour: `"#rrggbb"`, `"#rgb"`, `"rgb(r,g,b)"`, or a
+/// basic colour name. Loaded .fdj files may carry any form; the designer
+/// canonicalises Color props to `rgb(...)`. Port of the C++ generator
+/// `parse_color`.
+pub fn parse_color(v: &str) -> Option<(i32, i32, i32)> {
+    let s = v.trim();
+    if s.is_empty() {
+        return None;
     }
-    if hi <= lo {
-        hi = lo + 1.0;
+    let low = s.to_ascii_lowercase();
+    let named: Option<(i32, i32, i32)> = match low.as_str() {
+        "black" => Some((0, 0, 0)),
+        "white" => Some((255, 255, 255)),
+        "red" => Some((255, 0, 0)),
+        "green" => Some((0, 128, 0)),
+        "blue" => Some((0, 0, 255)),
+        "yellow" => Some((255, 255, 0)),
+        "cyan" => Some((0, 255, 255)),
+        "magenta" => Some((255, 0, 255)),
+        "gray" | "grey" => Some((128, 128, 128)),
+        "orange" => Some((255, 165, 0)),
+        "purple" => Some((128, 0, 128)),
+        _ => None,
+    };
+    if let Some(c) = named {
+        return Some(c);
     }
-    let bw = w / candles.len() as f64;
-    for (i, c) in candles.iter().enumerate() {
-        let x = i as f64 * bw + bw * 0.2;
-        let y = |v: f64| 4.0 + (hi - v) / (hi - lo) * (h - 8.0);
-        let up = c[3] >= c[0];
-        if up {
-            cr.set_source_rgb(0.16, 0.65, 0.27);
+    if let Some(h) = s.strip_prefix("#") {
+        if !h.is_ascii() {
+            return None;
+        }
+        let h = if h.len() == 3 {
+            let b = h.as_bytes();
+            format!(
+                "{}{}{}{}{}{}",
+                b[0] as char, b[0] as char, b[1] as char, b[1] as char, b[2] as char,
+                b[2] as char
+            )
         } else {
-            cr.set_source_rgb(0.85, 0.2, 0.2);
+            h.to_string()
+        };
+        if h.len() != 6 {
+            return None;
         }
-        cr.set_line_width(1.0);
-        cr.move_to(x + bw * 0.3, y(c[1]));
-        cr.line_to(x + bw * 0.3, y(c[2]));
-        cr.stroke().ok();
-        cr.rectangle(
-            x,
-            y(c[0].max(c[3])),
-            bw * 0.6,
-            (y(c[0].min(c[3])) - y(c[0].max(c[3]))).abs().max(1.0),
-        );
-        cr.fill().ok();
+        let r = i32::from_str_radix(&h[0..2], 16).ok()?;
+        let g = i32::from_str_radix(&h[2..4], 16).ok()?;
+        let b = i32::from_str_radix(&h[4..6], 16).ok()?;
+        return Some((r, g, b));
     }
-    glib::Propagation::Proceed
+    if low.starts_with("rgb(") && s.ends_with(")") {
+        let inner = &s[4..s.len() - 1];
+        let parts: Vec<&str> = inner.split(",").collect();
+        if parts.len() < 3 {
+            return None;
+        }
+        let r = parts[0].trim().parse::<i32>().ok()?;
+        let g = parts[1].trim().parse::<i32>().ok()?;
+        let b = parts[2].trim().parse::<i32>().ok()?;
+        let clamp = |v: i32| v.clamp(0, 255);
+        return Some((clamp(r), clamp(g), clamp(b)));
+    }
+    None
 }
 
-fn on_shape_draw(
-    app: &Shared,
-    id: u64,
-    area: &gtk::DrawingArea,
-    cr: &cairo::Context,
-) -> glib::Propagation {
-    let shape = {
-        let a = app.borrow();
-        a.find_index(id)
-            .and_then(|i| a.items[i].model.props.get("shape").cloned())
-            .unwrap_or_else(|| "0".to_string())
+// ------------------------------------------------------------ state file
+
+/// Where the canvas rewrites its placed-widget state after every
+/// mutation (mirrors the C core `xframe_core_state_path`).
+pub fn canvas_state_path() -> std::path::PathBuf {
+    std::env::var("LIGHTGUI_XFRAME_STATE")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|_| {
+            std::path::PathBuf::from("/tmp/lightgui-xframe-canvas-state.txt")
+        })
+}
+
+fn write_state(a: &App) {
+    let mut text = String::new();
+    for p in &a.items {
+        text.push_str(&format!(
+            "{} {} {} {} {} {} selected={} handles={} border={} {} {}\n",
+            p.id,
+            p.model.widget_type,
+            p.model.x,
+            p.model.y,
+            p.model.width,
+            p.model.height,
+            if Some(p.id) == a.selected { 1 } else { 0 },
+            if a.backend.handles_on && Some(p.id) == a.selected {
+                1
+            } else {
+                0
+            },
+            p.border_width,
+            if p.border_color.is_empty() {
+                "-".to_string()
+            } else {
+                p.border_color.clone()
+            },
+            p.border_radius,
+        ));
+    }
+    let _ = std::fs::write(canvas_state_path(), text);
+}
+
+// ------------------------------------------------------------ handles
+
+/// Centre of a handle: corners sit on the widget corners, edge handles
+/// on the edge midpoints.
+fn handle_center(x: i32, y: i32, w: i32, h: i32, hi: usize) -> (i32, i32) {
+    let cx = x + w / 2;
+    let cy = y + h / 2;
+    let xs = [x, cx, x + w, x + w, x + w, cx, x, x];
+    let ys = [y, y, y, cy, y + h, y + h, y + h, cy];
+    (xs[hi], ys[hi])
+}
+
+fn handle_rect(x: i32, y: i32, w: i32, h: i32, hi: usize) -> (i32, i32) {
+    let (cx, cy) = handle_center(x, y, w, h, hi);
+    (cx - HANDLE_SIZE / 2, cy - HANDLE_SIZE / 2)
+}
+
+fn handle_at(a: &App, mx: i32, my: i32) -> Option<usize> {
+    if !a.backend.handles_on {
+        return None;
+    }
+    let Some(sel) = a.selected else {
+        return None;
     };
-    let (w, h) = (
-        area.allocated_width() as f64,
-        area.allocated_height() as f64,
-    );
-    cr.set_source_rgb(1.0, 1.0, 1.0);
-    cr.paint().ok();
-    cr.set_source_rgb(0.21, 0.51, 0.89);
-    cr.set_line_width(2.0);
-    match shape.as_str() {
-        "1" => {
-            cr.save().ok();
-            cr.translate(w / 2.0, h / 2.0);
-            cr.scale(w / 2.0 - 4.0, h / 2.0 - 4.0);
-            cr.arc(0.0, 0.0, 1.0, 0.0, 2.0 * std::f64::consts::PI);
-            cr.restore().ok();
-            cr.stroke().ok();
+    let p = a.items.iter().find(|it| it.id == sel)?;
+    for hi in 0..8 {
+        let (hx, hy) = handle_rect(
+            p.model.x,
+            p.model.y,
+            p.model.width,
+            p.model.height,
+            hi,
+        );
+        if mx >= hx - HANDLE_HIT_PAD
+            && mx <= hx + HANDLE_SIZE + HANDLE_HIT_PAD
+            && my >= hy - HANDLE_HIT_PAD
+            && my <= hy + HANDLE_SIZE + HANDLE_HIT_PAD
+        {
+            return Some(hi);
         }
-        "2" => {
-            cr.move_to(4.0, h - 4.0);
-            cr.line_to(w - 4.0, 4.0);
-            cr.stroke().ok();
+    }
+    None
+}
+
+fn apply_handle_drag(p: &mut Placed, hi: usize, dx: i32, dy: i32) {
+    let (mut x, mut y, mut w, mut h) =
+        (p.model.x, p.model.y, p.model.width, p.model.height);
+    match hi {
+        0 => {
+            x += dx;
+            y += dy;
+            w -= dx;
+            h -= dy;
         }
-        "3" => {
-            cr.move_to(w / 2.0, 4.0);
-            cr.line_to(w - 4.0, h - 4.0);
-            cr.line_to(4.0, h - 4.0);
-            cr.close_path();
-            cr.stroke().ok();
+        1 => {
+            y += dy;
+            h -= dy;
+        }
+        2 => {
+            y += dy;
+            w += dx;
+            h -= dy;
+        }
+        3 => {
+            w += dx;
+        }
+        4 => {
+            w += dx;
+            h += dy;
+        }
+        5 => {
+            h += dy;
+        }
+        6 => {
+            x += dx;
+            w -= dx;
+            h += dy;
         }
         _ => {
-            cr.rectangle(4.0, 4.0, w - 8.0, h - 8.0);
-            cr.stroke().ok();
+            x += dx;
+            w -= dx;
         }
     }
-    glib::Propagation::Proceed
+    if w < MIN_W {
+        w = MIN_W;
+    }
+    if h < MIN_H {
+        h = MIN_H;
+    }
+    if x < 0 {
+        x = 0;
+    }
+    if y < 0 {
+        y = 0;
+    }
+    p.model.x = x;
+    p.model.y = y;
+    p.model.width = w;
+    p.model.height = h;
+    p.wdg.set_bounds(x, y, w, h);
 }
 
-fn on_plot_draw(
-    _app: &Shared,
-    _id: u64,
-    area: &gtk::DrawingArea,
-    cr: &cairo::Context,
-) -> glib::Propagation {
-    let (w, h) = (
-        area.allocated_width() as f64,
-        area.allocated_height() as f64,
+// ------------------------------------------------------------ X11 setup
+
+extern "C" {
+    fn gdk_x11_window_get_xid(window: *mut std::ffi::c_void) -> u64;
+}
+
+/// The DrawingArea X window id, via GDK (the area is a normal
+/// GDK-managed window — this only reads its id, it creates nothing).
+fn drawing_area_xid(area: &gtk::DrawingArea) -> Option<u32> {
+    let w = area.window()?;
+    let xid = unsafe { gdk_x11_window_get_xid(w.as_ptr() as *mut _) };
+    if xid == 0 {
+        None
+    } else {
+        Some(xid as u32)
+    }
+}
+
+/// Realize hook: the area now has an X window, so the core can attach.
+/// Runs once (guarded by `ready`).
+pub fn realize_canvas(app: &Shared) {
+    let xid = {
+        let a = app.borrow();
+        if a.backend.ready {
+            return;
+        }
+        match drawing_area_xid(&a.canvas_area) {
+            Some(x) => x,
+            None => {
+                eprintln!("xframe-canvas: area has no XID");
+                return;
+            }
+        }
+    };
+    let x11 = match X11::connect() {
+        Ok(x) => Rc::new(x),
+        Err(e) => {
+            eprintln!("xframe-canvas: X11 connect failed: {e}");
+            return;
+        }
+    };
+    let gc = match x11.conn.generate_id() {
+        Ok(id) => id,
+        Err(_) => return,
+    };
+    let _ = x11.conn.create_gc(gc, xid, &CreateGCAux::new());
+    let sel_gc = match x11.conn.generate_id() {
+        Ok(id) => id,
+        Err(_) => return,
+    };
+    let _ = x11.conn.create_gc(
+        sel_gc,
+        xid,
+        &CreateGCAux::new().line_style(LineStyle::ON_OFF_DASH),
     );
-    cr.set_source_rgb(1.0, 1.0, 1.0);
-    cr.paint().ok();
-    cr.set_source_rgb(0.21, 0.51, 0.89);
-    cr.set_line_width(1.5);
-    for i in 0..=100 {
-        let x = i as f64 / 100.0 * w;
-        let y = h / 2.0 - (i as f64 / 100.0 * 4.0 * std::f64::consts::PI).sin() * (h / 3.0);
-        if i == 0 {
-            cr.move_to(x, y);
-        } else {
-            cr.line_to(x, y);
+    let font = match x11.open_font(&[FONT_DEFAULT, "fixed"]) {
+        Ok(f) => f,
+        Err(e) => {
+            eprintln!("xframe-canvas: no font: {e}");
+            0
+        }
+    };
+    {
+        let mut a = app.borrow_mut();
+        a.backend.x11 = Some(x11.clone());
+        a.backend.xid = xid;
+        a.backend.gc = gc;
+        a.backend.sel_gc = sel_gc;
+        a.backend.font = font;
+        a.backend.ready = true;
+        let (w, h) = (
+            a.canvas_area.allocated_width(),
+            a.canvas_area.allocated_height(),
+        );
+        if w > 0 {
+            a.backend.win_w = w;
+        }
+        if h > 0 {
+            a.backend.win_h = h;
         }
     }
-    cr.stroke().ok();
-    glib::Propagation::Proceed
+    // Resolve the style fonts through the live target (without this,
+    // draw_text draws no text — same as the standalone layout).
+    {
+        let mut a = app.borrow_mut();
+        let x11 = a.backend.x11.clone().unwrap();
+        let ctx = DrawCtx::new(&x11, xid, gc, font);
+        ctx.bind_font();
+        let mut target = CtxTarget::new(&ctx);
+        if !a.backend.styles.resolve_font("default", &mut target)
+            && !a.backend.styles.resolve_font("dark", &mut target)
+        {
+            eprintln!("xframe-canvas: warning: no font resolved, labels will be blank");
+        }
+    }
+    redraw_canvas(app);
+}
+
+/// Redraw the whole canvas: background, dotted grid, every placed
+/// widget, then the selection outline + handles. No-op until realized.
+pub fn redraw_canvas(app: &Shared) {
+    let mut a = app.borrow_mut();
+    if !a.backend.ready {
+        return;
+    }
+    let Some(x11) = a.backend.x11.clone() else {
+        return;
+    };
+    let (xid, gc, sel_gc, win_w, win_h, bg) = (
+        a.backend.xid,
+        a.backend.gc,
+        a.backend.sel_gc,
+        a.backend.win_w,
+        a.backend.win_h,
+        a.backend.bg_rgb,
+    );
+    let font = a.backend.font;
+    let ctx = DrawCtx::new(&x11, xid, gc, font);
+    ctx.bind_font();
+    ctx.clear(bg.0, bg.1, bg.2, win_w as u16, win_h as u16);
+    let mut pts = Vec::new();
+    let mut gx = 24;
+    while gx < win_w {
+        let mut gy = 24;
+        while gy < win_h {
+            pts.push((gx as i16, gy as i16));
+            gy += 24;
+        }
+        gx += 24;
+    }
+    ctx.draw_points(&pts, 225, 225, 228);
+    {
+        let mut target = CtxTarget::new(&ctx);
+        let a = &mut *a;
+        let (items, styles) = (&a.items, &mut a.backend.styles);
+        for p in items.iter() {
+            p.wdg.draw(&mut target, styles);
+        }
+    }
+    if let Some(sel) = a.selected {
+        if let Some(p) = a.items.iter().find(|it| it.id == sel) {
+            let (px, py, pw, ph) =
+                (p.model.x, p.model.y, p.model.width, p.model.height);
+            let handles_on = a.backend.handles_on;
+            let _ = x11.conn.change_gc(
+                sel_gc,
+                &ChangeGCAux::new().foreground(ctx.color(37, 99, 235)),
+            );
+            let _ = x11.conn.poly_rectangle(
+                xid,
+                sel_gc,
+                &[Rectangle {
+                    x: (px - 2) as i16,
+                    y: (py - 2) as i16,
+                    width: (pw + 4) as u16,
+                    height: (ph + 4) as u16,
+                }],
+            );
+            if handles_on {
+                for hi in 0..8 {
+                    let (hx, hy) =
+                        handle_rect(px, py, pw, ph, hi);
+                    ctx.fill_rect(
+                        hx as i16,
+                        hy as i16,
+                        HANDLE_SIZE as u16,
+                        HANDLE_SIZE as u16,
+                        255,
+                        127,
+                        0,
+                    );
+                    ctx.draw_rect(
+                        hx as i16,
+                        hy as i16,
+                        (HANDLE_SIZE - 1) as u16,
+                        (HANDLE_SIZE - 1) as u16,
+                        0,
+                        0,
+                        0,
+                    );
+                }
+            }
+        }
+    }
+    ctx.flush();
+}
+
+/// Resize the canvas area (and the core) to the project window size.
+pub fn set_canvas_size(app: &Shared, w: i32, h: i32) {
+    let (w, h) = (w.max(50), h.max(50));
+    {
+        let mut a = app.borrow_mut();
+        a.canvas_area.set_size_request(w, h);
+        a.backend.win_w = w;
+        a.backend.win_h = h;
+    }
+    redraw_canvas(app);
+}
+
+/// Set the canvas clear colour from a CSS colour string (`""` = the
+/// current UI theme background). Does not touch the project.
+pub fn set_canvas_background(app: &Shared, raw: &str) {
+    let css = if raw.is_empty() {
+        lightgui_support::theme::theme_current().background
+    } else {
+        raw.to_string()
+    };
+    if let Some((r, g, b)) = parse_color(&css) {
+        app.borrow_mut().backend.bg_rgb = (r as u8, g as u8, b as u8);
+    }
+    redraw_canvas(app);
+}
+
+// ------------------------------------------------------------ input
+
+/// Button press on the canvas. Ports `xframe_core_button_press`:
+/// handle grab first, then the double-click check (before drag), then
+/// select + arm a drag; an empty click clears the selection and places
+/// the pending palette widget, if any.
+pub fn canvas_button_press(app: &Shared, x: i32, y: i32, button: u32) {
+    if button != 1 {
+        return;
+    }
+    if let Some(hi) = handle_at(&app.borrow(), x, y) {
+        let mut a = app.borrow_mut();
+        a.backend.handle_drag = true;
+        a.backend.drag_handle = hi as i32;
+        a.backend.drag_start_x = x;
+        a.backend.drag_start_y = y;
+        return;
+    }
+    // Topmost placed widget containing the point.
+    let hit = {
+        let a = app.borrow();
+        a.items
+            .iter()
+            .rev()
+            .find(|p| {
+                x >= p.model.x
+                    && x <= p.model.x + p.model.width
+                    && y >= p.model.y
+                    && y <= p.model.y + p.model.height
+            })
+            .map(|p| p.id)
+    };
+    let t = app.borrow().backend.t0.elapsed().as_millis();
+    if let Some(id) = hit {
+        // Double-click rule: two presses within 450ms on the same
+        // widget show the handles, regardless of a small jiggle
+        // between them — the first press may drag the widget a few px;
+        // the widget follows the pointer (grab offset is fixed), so the
+        // second press still lands on it. Checked BEFORE drag starts.
+        let dbl = {
+            let a = app.borrow();
+            id as i64 == a.backend.last_press_id
+                && t - a.backend.last_press_ms < DBLCLICK_MS
+        };
+        {
+            let mut a = app.borrow_mut();
+            a.backend.last_press_ms = t;
+            a.backend.last_press_id = id as i64;
+            if dbl {
+                a.selected = Some(id);
+                a.backend.handles_on = true;
+                write_state(&a);
+            } else {
+                a.selected = Some(id);
+                a.backend.handles_on = false;
+                a.backend.dragging = true;
+                a.backend.drag_active = false;
+                a.backend.press_x = x;
+                a.backend.press_y = y;
+                if let Some(i) = a.find_index(id) {
+                    a.backend.grab_dx = x - a.items[i].model.x;
+                    a.backend.grab_dy = y - a.items[i].model.y;
+                }
+                write_state(&a);
+            }
+        }
+        redraw_canvas(app);
+        refresh_props(app);
+        return;
+    }
+    // Empty click: clear selection/handles; place the pending palette
+    // widget centred on the click, if one is pending.
+    let place = {
+        let mut a = app.borrow_mut();
+        a.backend.last_press_ms = t;
+        a.backend.last_press_id = -1;
+        if a.backend.handles_on || a.selected.is_some() {
+            a.backend.handles_on = false;
+            a.selected = None;
+            write_state(&a);
+        }
+        if a.backend.sel_type >= 0 {
+            let idx = a.backend.sel_type as usize;
+            registry::WIDGETS.get(idx).map(|m| {
+                (
+                    m.name.to_string(),
+                    x - m.default_w as i32 / 2,
+                    y - m.default_h as i32 / 2,
+                    m.default_w as i32,
+                    m.default_h as i32,
+                )
+            })
+        } else {
+            None
+        }
+    };
+    if let Some((name, px, py, w, h)) = place {
+        place_widget(app, &name, px, py, w, h);
+    }
+    redraw_canvas(app);
+    refresh_props(app);
+}
+
+/// Button release on the canvas. Ports `xframe_core_button_release`.
+pub fn canvas_button_release(app: &Shared, x: i32, y: i32, _button: u32) {
+    let (was_drag, sel) = {
+        let mut a = app.borrow_mut();
+        let was = a.backend.handle_drag || a.backend.dragging;
+        a.backend.dragging = false;
+        a.backend.handle_drag = false;
+        a.backend.drag_handle = -1;
+        (was, a.selected)
+    };
+    if was_drag {
+        {
+            let a = app.borrow();
+            write_state(&a);
+        }
+        redraw_canvas(app);
+        refresh_props(app);
+    }
+    // Forward release to the selected widget (click states).
+    if let Some(id) = sel {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.on_button_release(x, y, 1);
+        }
+    }
+}
+
+/// Pointer motion on the canvas. Ports `xframe_core_motion`: handle
+/// drag, then move drag (gated by the 8px threshold), else hover.
+pub fn canvas_motion(app: &Shared, x: i32, y: i32) {
+    let dragging = {
+        let a = app.borrow();
+        a.backend.handle_drag || a.backend.dragging
+    };
+    if dragging {
+        let moved = {
+            let mut a = app.borrow_mut();
+            if a.backend.handle_drag {
+                let sel = a.selected;
+                let mut moved = false;
+                if let Some(sel) = sel {
+                    let (dx, dy) =
+                        (x - a.backend.drag_start_x, y - a.backend.drag_start_y);
+                    a.backend.drag_start_x = x;
+                    a.backend.drag_start_y = y;
+                    let hi = a.backend.drag_handle as usize;
+                    if let Some(i) = a.find_index(sel) {
+                        apply_handle_drag(&mut a.items[i], hi, dx, dy);
+                        write_state(&a);
+                        moved = true;
+                    }
+                }
+                moved
+            } else {
+                let sel = a.selected;
+                let mut moved = false;
+                if let Some(sel) = sel {
+                    if !a.backend.drag_active {
+                        if (x - a.backend.press_x).abs() <= DRAG_THRESHOLD
+                            && (y - a.backend.press_y).abs() <= DRAG_THRESHOLD
+                        {
+                            return;
+                        }
+                        a.backend.drag_active = true;
+                    }
+                    let (gx, gy) = (a.backend.grab_dx, a.backend.grab_dy);
+                    if let Some(i) = a.find_index(sel) {
+                        let (nx, ny) = ((x - gx).max(0), (y - gy).max(0));
+                        let (nw, nh) =
+                            (a.items[i].model.width, a.items[i].model.height);
+                        a.items[i].model.x = nx;
+                        a.items[i].model.y = ny;
+                        a.items[i].wdg.set_bounds(nx, ny, nw, nh);
+                        write_state(&a);
+                        moved = true;
+                    }
+                }
+                moved
+            }
+        };
+        if moved {
+            redraw_canvas(app);
+        }
+        return;
+    }
+    // Forward motion to the hovered widget (hover states). No redraw
+    // here, mirroring the C core.
+    let mut a = app.borrow_mut();
+    for p in a.items.iter_mut() {
+        if p.wdg.contains(x, y) {
+            p.wdg.on_motion(x, y);
+        }
+    }
+}
+
+/// Key press on the canvas: Delete/BackSpace/Escape only. Returns true
+/// when handled (every other key must propagate to the main window).
+pub fn canvas_key(app: &Shared, key: gdk::keys::Key) -> bool {
+    if key == gdk::keys::constants::Delete || key == gdk::keys::constants::BackSpace
+    {
+        let sel = app.borrow().selected;
+        if let Some(id) = sel {
+            delete_item(app, id);
+            return true;
+        }
+        return false;
+    }
+    if key == gdk::keys::constants::Escape {
+        let had = {
+            let mut a = app.borrow_mut();
+            let had = a.backend.handles_on || a.selected.is_some();
+            a.backend.handles_on = false;
+            a.selected = None;
+            if had {
+                write_state(&a);
+            }
+            had
+        };
+        if had {
+            redraw_canvas(app);
+            refresh_props(app);
+        }
+        return had;
+    }
+    false
 }
 
 // ------------------------------------------------------------ item ops
 
-/// Create + place one widget. Mirrors C++ `create_item()`. Returns the
-/// new item id.
+/// Create one widget at explicit geometry. Returns the new item id, or
+/// `None` when the registry name has no creatable widget.
 pub fn create_item(
     app: &Shared,
-    t: &TypeInfo,
+    meta: &registry::WidgetMeta,
     name: String,
     x: i32,
     y: i32,
     w: i32,
     h: i32,
-) -> u64 {
-    let (inner, target) = create_inner(t.key, &name);
-    let css = gtk::CssProvider::new();
-    inner
-        .style_context()
-        .add_provider(&css, gtk::STYLE_PROVIDER_PRIORITY_USER);
-    let eventbox = gtk::EventBox::new();
-    eventbox.set_above_child(true);
-    eventbox.add_events(
-        EventMask::BUTTON_PRESS_MASK
-            | EventMask::BUTTON_RELEASE_MASK
-            | EventMask::POINTER_MOTION_MASK,
-    );
-    eventbox.add(&inner);
-    eventbox.set_size_request(w, h);
-
+) -> Option<u64> {
+    let mut wdg = xframe_widgets::create(meta.name)?;
+    wdg.set_bounds(x, y, w, h);
+    wdg.set_text(&name);
     let id = {
         let mut a = app.borrow_mut();
         let id = a.next_id;
         a.next_id += 1;
         id
     };
-
-    // Drag / select: press records the drag origin, motion moves the
-    // item on the Fixed, release ends the drag and refreshes the pane.
-    {
-        let app2 = app.clone();
-        eventbox.connect_button_press_event(move |_, ev| {
-            if ev.button() == 1 {
-                let drag = {
-                    let a = app2.borrow();
-                    a.find_index(id).map(|i| DragState {
-                        id,
-                        start_x: ev.position().0,
-                        start_y: ev.position().1,
-                        orig_x: a.items[i].model.x,
-                        orig_y: a.items[i].model.y,
-                    })
-                };
-                if let Some(d) = drag {
-                    app2.borrow_mut().drag = Some(d);
-                }
-                select_item(&app2, Some(id));
-            }
-            glib::Propagation::Proceed
-        });
-    }
-    {
-        let app2 = app.clone();
-        eventbox.connect_motion_notify_event(move |_, ev| {
-            let drag = {
-                let a = app2.borrow();
-                a.drag
-                    .as_ref()
-                    .filter(|d| d.id == id)
-                    .map(|d| (d.start_x, d.start_y, d.orig_x, d.orig_y))
-            };
-            if let Some((sx, sy, ox, oy)) = drag {
-                let (dx, dy) = (ev.position().0 - sx, ev.position().1 - sy);
-                move_item(&app2, id, ox + dx as i32, oy + dy as i32);
-            }
-            glib::Propagation::Proceed
-        });
-    }
-    {
-        let app2 = app.clone();
-        eventbox.connect_button_release_event(move |_, _| {
-            let was_drag = {
-                let mut a = app2.borrow_mut();
-                let was = a.drag.as_ref().map(|d| d.id == id).unwrap_or(false);
-                if was {
-                    a.drag = None;
-                }
-                was
-            };
-            if was_drag {
-                refresh_props(&app2);
-            }
-            glib::Propagation::Proceed
-        });
-    }
-
-    let candles = if t.key == "StockChart" {
-        fake_candles()
-    } else {
-        Vec::new()
-    };
-    if t.key == "StockChart" {
-        if let Ok(area) = target.clone().downcast::<gtk::DrawingArea>() {
-            let app2 = app.clone();
-            area.connect_draw(move |a, cr| on_chart_draw(&app2, id, a, cr));
-        }
-    }
-    if t.key == "Shape" {
-        if let Ok(area) = target.clone().downcast::<gtk::DrawingArea>() {
-            let app2 = app.clone();
-            area.connect_draw(move |a, cr| on_shape_draw(&app2, id, a, cr));
-        }
-    }
-    if t.key == "Plot" {
-        if let Ok(area) = target.clone().downcast::<gtk::DrawingArea>() {
-            let app2 = app.clone();
-            area.connect_draw(move |a, cr| on_plot_draw(&app2, id, a, cr));
-        }
-    }
-
     {
         let mut a = app.borrow_mut();
-        a.canvas.put(&eventbox, x, y);
-        eventbox.show_all();
         a.items.push(Placed {
             id,
             model: ModelWidget {
                 name,
-                widget_type: t.key.to_string(),
+                widget_type: meta.name.to_string(),
                 x,
                 y,
                 width: w,
@@ -537,66 +833,83 @@ pub fn create_item(
                 props: BTreeMap::new(),
                 signals: Vec::new(),
             },
-            eventbox,
-            inner,
-            target,
-            css,
-            candles,
+            wdg,
+            style_name: String::new(),
+            border_width: 0,
+            border_color: String::new(),
+            border_radius: 0,
         });
     }
-    id
+    Some(id)
 }
 
-/// Add a widget of the given palette type to the canvas. Mirrors C++
-/// `add_widget()`: cascade offset, name, seeded property defaults,
-/// select + status.
-pub fn add_widget(app: &Shared, type_key: &str) -> Option<u64> {
-    let t = find_type(type_key)?;
-    if !t.phase1 {
-        let msg = format!("{type_key} arrives in Phase 5 — not placed");
-        app.borrow().status(&msg);
-        return None;
+/// Seed the model property defaults for a new widget: the label/text
+/// props show the widget name, every other default comes from the
+/// property table. Mirrors the old `add_widget` seeding.
+fn seed_defaults(app: &Shared, id: u64, class_name: &str) {
+    let defs: Vec<lightgui_core::props::PropDef> = props_for(class_name)
+        .iter()
+        .copied()
+        .chain(common_props().iter().copied())
+        .collect();
+    let name = {
+        let a = app.borrow();
+        a.find_index(id)
+            .map(|i| a.items[i].model.name.clone())
+            .unwrap_or_default()
+    };
+    for def in defs {
+        if def.name == "label" || def.name == "text" {
+            let _ = set_prop(app, id, def.name, &name);
+        } else if !def.def.is_empty() {
+            let value = def.def.to_string();
+            let _ = set_prop(app, id, def.name, &value);
+        }
     }
+}
+
+/// Place one widget of the given registry class at explicit geometry
+/// (canvas-click placement): create, seed, select, status.
+fn place_widget(app: &Shared, class_name: &str, x: i32, y: i32, w: i32, h: i32) {
+    let Some(meta) = registry::by_name(class_name) else {
+        return;
+    };
+    let name = {
+        let mut a = app.borrow_mut();
+        a.next_name(class_name)
+    };
+    let Some(id) = create_item(app, meta, name.clone(), x, y, w, h) else {
+        return;
+    };
+    seed_defaults(app, id, class_name);
+    select_item(app, Some(id));
+    let n = app.borrow().items.len();
+    app.borrow()
+        .status(&format!("{name} placed — {n} widget(s) on canvas"));
+}
+
+/// Add a widget of the given registry class to the canvas at the
+/// cascade offset (self-test / programmatic placement). The palette
+/// buttons do not call this any more: they arm a pending placement and
+/// the canvas click places it.
+pub fn add_widget(app: &Shared, type_key: &str) -> Option<u64> {
+    let meta = registry::by_name(type_key)?;
     let (name, off) = {
         let mut a = app.borrow_mut();
         let off = 20 + (a.cascade % 8) * 24;
         a.cascade += 1;
         (a.next_name(type_key), off)
     };
-    let id = create_item(app, t, name.clone(), off, off, t.def_width, t.def_height);
-    // Seed the model's property defaults (the label-ish types were
-    // created showing their name, which is their label default).
-    let defs: Vec<lightgui_core::props::PropDef> = props_for(type_key)
-        .iter()
-        .copied()
-        .chain(common_props().iter().copied())
-        .collect();
-    for def in defs {
-        if def.name == "label" {
-            {
-                let mut a = app.borrow_mut();
-                if let Some(i) = a.find_index(id) {
-                    a.items[i]
-                        .model
-                        .props
-                        .insert("label".to_string(), name.clone());
-                }
-            }
-            apply_prop(app, id, "label", &name);
-        } else if !def.def.is_empty() {
-            let value = def.def.to_string();
-            {
-                let mut a = app.borrow_mut();
-                if let Some(i) = a.find_index(id) {
-                    a.items[i]
-                        .model
-                        .props
-                        .insert(def.name.to_string(), value.clone());
-                }
-            }
-            apply_prop(app, id, def.name, &value);
-        }
-    }
+    let id = create_item(
+        app,
+        meta,
+        name.clone(),
+        off,
+        off,
+        meta.default_w as i32,
+        meta.default_h as i32,
+    )?;
+    seed_defaults(app, id, type_key);
     select_item(app, Some(id));
     let n = app.borrow().items.len();
     app.borrow()
@@ -606,13 +919,11 @@ pub fn add_widget(app: &Shared, type_key: &str) -> Option<u64> {
 
 /// Recreate one widget from a loaded project: same name and geometry,
 /// with every stored property re-validated through `set_prop` as it is
-/// applied. Mirrors C++ `add_widget_loaded()`.
+/// applied. Unknown types — including every legacy GTK palette key —
+/// are dropped, not migrated: .fdj is XFrame-only now.
 pub fn add_widget_loaded(app: &Shared, m: &ModelWidget) -> Option<u64> {
-    let t = find_type(&m.widget_type)?;
-    if !t.phase1 {
-        return None;
-    }
-    let id = create_item(app, t, m.name.clone(), m.x, m.y, m.width, m.height);
+    let meta = registry::by_name(&m.widget_type)?;
+    let id = create_item(app, meta, m.name.clone(), m.x, m.y, m.width, m.height)?;
     let props_copy = m.props.clone();
     {
         let mut a = app.borrow_mut();
@@ -643,28 +954,25 @@ pub fn add_widget_loaded(app: &Shared, m: &ModelWidget) -> Option<u64> {
     Some(id)
 }
 
-/// Remove every widget from the canvas. Mirrors C++ `clear_canvas()`.
+/// Remove every widget from the canvas.
 pub fn clear_canvas(app: &Shared) {
-    let boxes: Vec<gtk::EventBox> = {
+    {
         let mut a = app.borrow_mut();
-        let boxes: Vec<gtk::EventBox> = a.items.iter().map(|it| it.eventbox.clone()).collect();
-        let canvas = a.canvas.clone();
-        for eb in &boxes {
-            canvas.remove(eb);
-        }
         a.items.clear();
         a.counters.clear();
         a.cascade = 0;
         a.selected = None;
-        a.drag = None;
-        boxes
-    };
-    drop(boxes);
+        a.backend.handles_on = false;
+        a.backend.dragging = false;
+        a.backend.handle_drag = false;
+        write_state(&a);
+    }
+    redraw_canvas(app);
     refresh_props(app);
 }
 
 /// After a load, name counters must continue past the loaded names so
-/// new widgets don't collide. Mirrors C++ `recompute_counters()`.
+/// new widgets do not collide. Mirrors C++ `recompute_counters()`.
 pub fn recompute_counters(app: &Shared) {
     let pairs: Vec<(String, i32)> = {
         let a = app.borrow();
@@ -672,7 +980,7 @@ pub fn recompute_counters(app: &Shared) {
             .iter()
             .filter_map(|it| {
                 let n = &it.model.name;
-                let us = n.rfind('_')?;
+                let us = n.rfind("_")?;
                 let num = &n[us + 1..];
                 if num.is_empty() || !num.bytes().all(|c| c.is_ascii_digit()) {
                     return None;
@@ -692,7 +1000,6 @@ pub fn recompute_counters(app: &Shared) {
 }
 
 /// Replace the whole canvas + window state with a loaded project.
-/// Mirrors C++ `load_into_canvas()`.
 pub fn load_into_canvas(app: &Shared, p: &Project) {
     clear_canvas(app);
     {
@@ -703,8 +1010,9 @@ pub fn load_into_canvas(app: &Shared, p: &Project) {
         a.project.menubar = p.menubar.clone();
         a.project.win_width = p.win_width;
         a.project.win_height = p.win_height;
-        a.canvas.set_size_request(p.win_width, p.win_height);
     }
+    set_canvas_size(app, p.win_width, p.win_height);
+    set_canvas_background(app, &p.background.clone());
     let mut skipped = 0;
     for w in &p.widgets {
         if add_widget_loaded(app, w).is_none() {
@@ -717,7 +1025,7 @@ pub fn load_into_canvas(app: &Shared, p: &Project) {
     app.borrow().status(&format!(
         "Loaded {n} widget(s){}",
         if skipped > 0 {
-            format!(" — {skipped} skipped")
+            format!(" — {skipped} skipped (GTK widgets are dropped — XFrame-only)")
         } else {
             String::new()
         }
@@ -725,75 +1033,81 @@ pub fn load_into_canvas(app: &Shared, p: &Project) {
 }
 
 pub fn move_item(app: &Shared, id: u64, x: i32, y: i32) {
-    let eb = {
+    {
         let mut a = app.borrow_mut();
-        let Some(i) = a.find_index(id) else { return };
+        let Some(i) = a.find_index(id) else {
+            return;
+        };
+        let (w, h) = (a.items[i].model.width, a.items[i].model.height);
         a.items[i].model.x = x;
         a.items[i].model.y = y;
-        a.items[i].eventbox.clone()
-    };
-    app.borrow().canvas.move_(&eb, x, y);
+        a.items[i].wdg.set_bounds(x, y, w, h);
+        write_state(&a);
+    }
+    redraw_canvas(app);
 }
 
 pub fn resize_item(app: &Shared, id: u64, w: i32, h: i32) {
-    let eb = {
+    {
         let mut a = app.borrow_mut();
-        let Some(i) = a.find_index(id) else { return };
+        let Some(i) = a.find_index(id) else {
+            return;
+        };
+        let (x, y) = (a.items[i].model.x, a.items[i].model.y);
         a.items[i].model.width = w;
         a.items[i].model.height = h;
-        a.items[i].eventbox.clone()
-    };
-    eb.set_size_request(w, h);
+        a.items[i].wdg.set_bounds(x, y, w, h);
+        write_state(&a);
+    }
+    redraw_canvas(app);
 }
 
-/// Select an item (or nothing): outline class + inspector refresh.
-/// Mirrors C++ `select_item()`.
+/// Select an item (or nothing): redraw + inspector refresh. Handles
+/// always turn off here — they are only armed by a double-click.
 pub fn select_item(app: &Shared, sel: Option<u64>) {
     {
         let mut a = app.borrow_mut();
         a.selected = sel;
-        for it in &a.items {
-            let ctx = it.eventbox.style_context();
-            if Some(it.id) == sel {
-                ctx.add_class("sel");
-            } else {
-                ctx.remove_class("sel");
-            }
-        }
+        a.backend.handles_on = false;
+        write_state(&a);
     }
+    redraw_canvas(app);
     refresh_props(app);
 }
 
 pub fn delete_item(app: &Shared, id: u64) {
-    let eb = {
+    let name = {
         let mut a = app.borrow_mut();
-        let Some(i) = a.find_index(id) else { return };
-        let eb = a.items[i].eventbox.clone();
+        let Some(i) = a.find_index(id) else {
+            return;
+        };
         let name = a.items[i].model.name.clone();
         a.items.remove(i);
         if a.selected == Some(id) {
             a.selected = None;
+            a.backend.handles_on = false;
         }
-        a.canvas.remove(&eb);
-        app_status_name(&a, &name);
-        eb
+        write_state(&a);
+        name
     };
-    drop(eb);
+    app.borrow().status(&format!("Deleted {name}"));
+    redraw_canvas(app);
     refresh_props(app);
-}
-
-fn app_status_name(a: &App, name: &str) {
-    a.status(&format!("Deleted {name}"));
 }
 
 // ------------------------------------------------------------ properties
 
-/// Rebuild the per-widget CSS from its background/foreground props.
-/// Mirrors C++ `refresh_item_css()`.
-fn refresh_item_css(app: &Shared, id: u64) {
-    let (css, bg, fg, bw, bc, br) = {
+/// Rebuild the per-widget style clone from its background/foreground/
+/// border props — the same mechanism as the generator per-widget styles:
+/// a style named `w<id>_style` cloned from the default, with the border
+/// colour as its line colour, radius and linewidth from the border
+/// props. Called on every background/foreground/border change.
+fn refresh_item_style(app: &Shared, id: u64) {
+    let (bg, fg, bw, bc, br) = {
         let a = app.borrow();
-        let Some(i) = a.find_index(id) else { return };
+        let Some(i) = a.find_index(id) else {
+            return;
+        };
         let get = |name: &str| {
             a.items[i]
                 .model
@@ -803,7 +1117,6 @@ fn refresh_item_css(app: &Shared, id: u64) {
                 .unwrap_or_default()
         };
         (
-            a.items[i].css.clone(),
             get("background"),
             get("foreground"),
             get("border-width"),
@@ -811,133 +1124,74 @@ fn refresh_item_css(app: &Shared, id: u64) {
             get("border-radius"),
         )
     };
-    let mut text = String::new();
-    if !bg.is_empty() {
-        text.push_str(&format!("* {{ background-color: {bg}; }}"));
-    }
-    if !fg.is_empty() {
-        text.push_str(&format!("* {{ color: {fg}; }}"));
-    }
-    let bwidth: i32 = bw.parse().unwrap_or(0);
-    let bradius: i32 = br.parse().unwrap_or(0);
-    if bwidth > 0 && !bc.is_empty() {
-        text.push_str(&format!("* {{ border: {bwidth}px solid {bc}; }}"));
-    }
-    if bradius > 0 {
-        text.push_str(&format!("* {{ border-radius: {bradius}px; }}"));
-    }
-    let _ = css.load_from_data(text.as_bytes());
-}
-
-
-/// Rebuild a ComboBoxText's items from its "items" prop (pipe-separated)
-/// and restore the "active" index. Mirrors C++ `rebuild_combobox()`.
-fn rebuild_combobox(app: &Shared, id: u64) {
-    let (target, items, active) = {
-        let a = app.borrow();
-        let Some(i) = a.find_index(id) else { return };
-        (
-            a.items[i].target.clone(),
-            a.items[i]
-                .model
-                .props
-                .get("items")
-                .cloned()
-                .unwrap_or_else(|| "Item 1|Item 2|Item 3".to_string()),
-            a.items[i]
-                .model
-                .props
-                .get("active")
-                .and_then(|v| v.parse::<i32>().ok())
-                .unwrap_or(0),
-        )
+    let has_bg = parse_color(&bg).is_some();
+    let has_fg = parse_color(&fg).is_some();
+    let has_bc = parse_color(&bc).is_some();
+    let bw_i: i32 = bw.parse().unwrap_or(0);
+    let br_i: i32 = br.parse().unwrap_or(0);
+    let needed = has_bg || has_fg || bw_i > 0 || br_i > 0 || has_bc;
+    let mut a = app.borrow_mut();
+    let Some(i) = a.find_index(id) else {
+        return;
     };
-    if let Ok(c) = target.downcast::<gtk::ComboBoxText>() {
-        c.remove_all();
-        let mut n = 0i32;
-        for item in items.split('|') {
-            let item = item.trim();
-            if !item.is_empty() {
-                c.append_text(item);
-                n += 1;
-            }
+    let style_name = format!("w{id}_style");
+    if !needed {
+        if !a.items[i].style_name.is_empty() {
+            let old = a.items[i].style_name.clone();
+            a.items[i].wdg.set_style_name("");
+            a.items[i].style_name = String::new();
+            a.backend.styles.delete_style(&old);
         }
-        let active = active.clamp(-1, n - 1);
-        if active >= 0 {
-            c.set_active(Some(active as u32));
-        } else {
-            c.set_active(None);
-        }
+        a.items[i].border_width = 0;
+        a.items[i].border_color = String::new();
+        a.items[i].border_radius = 0;
+        drop(a);
+        redraw_canvas(app);
+        return;
     }
+    let (mut fr, mut fg2, mut fb) = (225, 225, 225);
+    if let Some((r, g, b)) = parse_color(&bg) {
+        fr = r;
+        fg2 = g;
+        fb = b;
+    }
+    let (mut tr, mut tg, mut tb) = (20, 20, 20);
+    if let Some((r, g, b)) = parse_color(&fg) {
+        tr = r;
+        tg = g;
+        tb = b;
+    }
+    let (mut lr, mut lg, mut lb) = (60, 60, 60);
+    if let Some((r, g, b)) = parse_color(&bc) {
+        lr = r;
+        lg = g;
+        lb = b;
+    }
+    let radius = if br_i > 0 { br_i } else { 6 };
+    let linewidth = if bw_i > 0 { bw_i } else { 1 };
+    a.backend.styles.delete_style(&style_name);
+    a.backend.styles.add_style_ex(
+        &style_name,
+        Srgb::new(fr, fg2, fb),
+        Srgb::new(120, 120, 120),
+        Srgb::new(lr, lg, lb),
+        Srgb::new(tr, tg, tb),
+        radius,
+        linewidth,
+        FONT_DEFAULT,
+    );
+    a.items[i].wdg.set_style_name(&style_name);
+    a.items[i].style_name = style_name;
+    a.items[i].border_width = bw_i;
+    a.items[i].border_color = bc;
+    a.items[i].border_radius = br_i;
+    drop(a);
+    redraw_canvas(app);
 }
 
-/// Rebuild a ListBox's rows from its "items" prop (pipe-separated).
-/// Mirrors C++ `rebuild_listbox()`.
-fn rebuild_listbox(app: &Shared, id: u64) {
-    let (target, items) = {
-        let a = app.borrow();
-        let Some(i) = a.find_index(id) else { return };
-        (
-            a.items[i].target.clone(),
-            a.items[i]
-                .model
-                .props
-                .get("items")
-                .cloned()
-                .unwrap_or_else(|| "Item 1|Item 2|Item 3".to_string()),
-        )
-    };
-    if let Ok(lb) = target.downcast::<gtk::ListBox>() {
-        for child in lb.children() {
-            lb.remove(&child);
-        }
-        for item in items.split('|') {
-            let item = item.trim();
-            if !item.is_empty() {
-                lb.insert(&gtk::Label::new(Some(item)), -1);
-            }
-        }
-        lb.show_all();
-    }
-}
-
-/// Reconfigure a Scrollbar's adjustment from its props. Mirrors C++
-/// `rebuild_scrollbar()`.
-fn rebuild_scrollbar(app: &Shared, id: u64) {
-    let (target, vals) = {
-        let a = app.borrow();
-        let Some(i) = a.find_index(id) else { return };
-        let get = |name: &str, dflt: f64| {
-            a.items[i]
-                .model
-                .props
-                .get(name)
-                .and_then(|v| v.parse::<f64>().ok())
-                .unwrap_or(dflt)
-        };
-        (
-            a.items[i].target.clone(),
-            (
-                get("value", 0.0),
-                get("lower", 0.0),
-                get("upper", 100.0),
-                get("step-increment", 1.0),
-                get("page-increment", 10.0),
-                get("page-size", 10.0),
-            ),
-        )
-    };
-    if let Ok(r) = target.downcast::<gtk::Range>() {
-        let adj = r.adjustment();
-        let (value, lower, upper, step, page, psize) = vals;
-        adj.configure(value, lower, upper, step, page, psize);
-    }
-}
-
-/// Apply one validated property value to the live widget. Mirrors C++
-/// `apply_prop()`. Properties with no live effect (layout-only, or
-/// consumed by the generator) stay model-only — the generator still
-/// emits them.
+/// Apply one validated property value to the live widget. Properties
+/// with no live effect (layout-only, or consumed by the generator)
+/// stay model-only — the generator still emits them.
 pub fn apply_prop(app: &Shared, id: u64, name: &str, value: &str) {
     if name == "background"
         || name == "foreground"
@@ -945,135 +1199,84 @@ pub fn apply_prop(app: &Shared, id: u64, name: &str, value: &str) {
         || name == "border-color"
         || name == "border-radius"
     {
-        refresh_item_css(app, id);
+        refresh_item_style(app, id);
         return;
     }
-    let (wtype, mname, inner, target, eventbox) = {
+    let (wtype, mname) = {
         let a = app.borrow();
-        let Some(i) = a.find_index(id) else { return };
+        let Some(i) = a.find_index(id) else {
+            return;
+        };
         (
             a.items[i].model.widget_type.clone(),
             a.items[i].model.name.clone(),
-            a.items[i].inner.clone(),
-            a.items[i].target.clone(),
-            a.items[i].eventbox.clone(),
         )
     };
-    // GtkRange has no "value" GObject property in GTK 3 — the value
-    // lives in its adjustment.
+    if name == "label" || name == "text" {
+        // Text/Memo: empty text falls back to the widget name.
+        let kind = lightgui_core::class_kind(&wtype).unwrap_or("");
+        let text = if value.is_empty() && (kind == "Text" || kind == "Memo") {
+            mname.as_str()
+        } else {
+            value
+        };
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_text(text);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
     if name == "value" {
-        if let Ok(r) = target.clone().downcast::<gtk::Range>() {
-            r.set_value(value.parse::<f64>().unwrap_or(0.0));
-            return;
+        let v = value.parse::<f64>().unwrap_or(0.0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_value(v);
         }
-        if let Ok(pb) = target.clone().downcast::<gtk::ProgressBar>() {
-            pb.set_fraction(value.parse::<f64>().unwrap_or(0.0).clamp(0.0, 1.0));
-            return;
-        }
-    }
-    // ComboBox / Listbox items and the Scrollbar adjustment rebuild
-    // the live widget from the props (same as ToolBar/MenuBar/TreeView).
-    if wtype == "Combobox" && (name == "items" || name == "active") {
-        rebuild_combobox(app, id);
+        drop(a);
+        redraw_canvas(app);
         return;
     }
-    if wtype == "Listbox" && name == "items" {
-        rebuild_listbox(app, id);
-        return;
-    }
-    if wtype == "Scrollbar"
-        && (name == "lower"
-            || name == "upper"
-            || name == "step-increment"
-            || name == "page-increment"
-            || name == "page-size")
-    {
-        rebuild_scrollbar(app, id);
-        return;
-    }
-    // Toplevel is a window, not a child widget: its title goes to the
-    // design-time header label.
-    if wtype == "Toplevel" && name == "title" {
-        if let Ok(frame) = inner.clone().downcast::<gtk::Frame>() {
-            if let Some(bx) = frame.child().and_then(|w| w.downcast::<gtk::Box>().ok()) {
-                if let Some(first) = bx.children().into_iter().next() {
-                    if let Ok(l) = first.downcast::<gtk::Label>() {
-                        l.set_text(if value.is_empty() { &mname } else { value });
+    if name == "active" {
+        let kind = lightgui_core::class_kind(&wtype).unwrap_or("");
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            if kind == "Combobox" {
+                if let Ok(idx) = value.parse::<i32>() {
+                    if idx >= 0 {
+                        a.items[i].wdg.select(idx as usize);
                     }
                 }
+            } else {
+                a.items[i].wdg.set_checked(value == "true");
             }
         }
+        drop(a);
+        redraw_canvas(app);
         return;
-    }
-    // StockChart: a data-file (re)loads the candles; everything redraws.
-    if wtype == "StockChart" && name == "data-file" && !value.is_empty() {
-        let candles = parse_candles_csv(value);
-        if !candles.is_empty() {
-            let mut a = app.borrow_mut();
-            if let Some(i) = a.find_index(id) {
-                a.items[i].candles = candles;
-            }
-        }
-        target.queue_draw();
-        return;
-    }
-    if name == "label" {
-        if let Ok(b) = target.clone().downcast::<gtk::Button>() {
-            b.set_label(value);
-            return;
-        }
-        if let Ok(l) = target.clone().downcast::<gtk::Label>() {
-            l.set_text(value);
-            return;
-        }
-        if let Ok(f) = target.clone().downcast::<gtk::Frame>() {
-            f.set_label(Some(value));
-            return;
-        }
-    }
-    if name == "text" {
-        if let Ok(e) = target.clone().downcast::<gtk::Entry>() {
-            e.set_text(value);
-            return;
-        }
-        if let Ok(tv) = target.clone().downcast::<gtk::TextView>() {
-            if let Some(buf) = tv.buffer() {
-                // Text/Memo: empty text falls back to the widget name.
-                let text = if value.is_empty() && (wtype == "Text" || wtype == "Memo") {
-                    mname.as_str()
-                } else {
-                    value
-                };
-                buf.set_text(text);
-            }
-            return;
-        }
-        if let Ok(l) = target.clone().downcast::<gtk::Label>() {
-            l.set_text(value);
-            return;
-        }
-        if let Ok(b) = target.clone().downcast::<gtk::Button>() {
-            b.set_label(value);
-            return;
-        }
     }
     if name == "sensitive" {
-        eventbox.set_sensitive(value == "true");
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_enabled(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
         return;
     }
     if name == "visible" {
-        eventbox.set_visible(value != "false");
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_visible(value != "false");
+        }
+        drop(a);
+        redraw_canvas(app);
         return;
     }
-    if name == "tooltip" {
-        eventbox.set_tooltip_text(Some(value));
-        return;
-    }
-    // Spreadsheet rows/columns, Shape/Plot draw params and the rest are
-    // model-only at design time; the generator emits them.
-    if wtype == "Shape" || wtype == "Plot" {
-        target.queue_draw();
-    }
+    // Items lists, ranges, StockChart data-file, Shape/Plot draw params
+    // and the rest are model-only at design time; the generator emits
+    // them. No live change, no redraw.
 }
 
 /// Validate + store + apply one property. Mirrors C++ `set_prop()`.

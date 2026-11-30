@@ -349,17 +349,19 @@ pub fn refresh_props(app: &Shared) {
                     }
                     let v = spin.value() as i32;
                     let mut a = app2.borrow_mut();
-                    match which {
+                    let (w, h) = match which {
                         "width" => {
                             a.project.win_width = v;
-                            a.canvas.set_size_request(v, a.project.win_height);
+                            (v, a.project.win_height)
                         }
                         "height" => {
                             a.project.win_height = v;
-                            a.canvas.set_size_request(a.project.win_width, v);
+                            (a.project.win_width, v)
                         }
-                        _ => {}
-                    }
+                        _ => (a.project.win_width, a.project.win_height),
+                    };
+                    drop(a);
+                    crate::canvas::set_canvas_size(&app2, w, h);
                 });
                 s
             };

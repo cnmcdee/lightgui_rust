@@ -4,20 +4,22 @@
 //! main window loads from the Glade file (embedded verbatim) via
 //! `GtkBuilder`; the palette, Object Inspector and code windows are
 //! separate top-level windows, parked in a cascade instead of over the
-//! canvas. The palette is the combined 583-entry palette (36 LightGUI
-//! buttons from the `.ui` + 547 XFrame buttons built in code from
-//! `data/palette.json`). Canvas widgets are real GTK widgets on a
-//! `GtkFixed`; click to select, drag to move, Delete removes. The
-//! inspector edits the selected widget's properties (per-type tables
-//! in `lightgui-core`) and events; File → Generate emits C++/GTK via
+//! canvas. The palette is the XFrame-only 547-entry palette (built in
+//! code from `data/palette.json`). The canvas is a `GtkDrawingArea`
+//! (double-buffered FALSE) drawn on with x11rb by the XFrame-native
+//! core in `canvas.rs` — the placed widgets are the real XFrame widget
+//! classes; click to select, drag to move, double-click for resize
+//! handles, Delete removes. The inspector edits the selected widget's
+//! properties (per-type tables in `lightgui-core`, resolved through the
+//! XFrame class name) and events; File → Generate emits C++/XFrame via
 //! `lightgui-gen`; File → Open/Save use `.fdj` projects via
-//! `lightgui-core`.
+//! `lightgui-core` (XFrame-only: legacy GTK widgets are dropped on
+//! load, never migrated).
 //!
-//! The six top-level windows of the combined IDE (`./ide` in the C
-//! repo) are: this designer's four (main, palette, inspector, code)
-//! plus the XFrame palette and XFrame layout windows, which live in
-//! the sibling `xframe-palette` / `xframe-layout` crates and talk to
-//! this designer through the shared selection file.
+//! The four top-level windows of the designer are main, palette,
+//! inspector and code. There is no separate layout process any more:
+//! the standalone `xframe-layout` crate is deleted and the palette
+//! talks to the canvas in-process (no selection file).
 //!
 //! Scope notes (owned by sibling crates, not stubbed here): the GDB
 //! debugger (`lightgui-debug`), the codeview widget / themes /
@@ -28,10 +30,8 @@
 //! Test hooks (same names as the C++ designer):
 //! * `LIGHTGUI_SELFTEST=1` — see `selftest::selftest_step`.
 //! * `LIGHTGUI_PALETTE_SELFTEST=<logpath>` — see
-//!   `selftest::palette_test_step` (583/583).
+//!   `selftest::palette_test_step` (547/547).
 //! * `LIGHTGUI_PALETTE_DUMP=<path>` — palette position dump.
-//! * `LIGHTGUI_SELECTION=<path>` — XFrame selection file (default
-//!   `/tmp/lightgui-selection.txt`).
 //! * `LIGHTGUI_ICONS=<dir>` — XFrame `.ico` directory.
 
 mod bulk;
@@ -44,16 +44,16 @@ mod state;
 mod theme_ui;
 mod version;
 
-use canvas::{add_widget, load_into_canvas};
+use canvas::{canvas_button_press, canvas_button_release, canvas_key, canvas_motion, load_into_canvas, realize_canvas, redraw_canvas, set_canvas_size};
 use codeview::{
     monitor_geometry, open_code_file_tab, open_code_view, refresh_code_view, save_code_view,
     toggle_code_view,
 };
 use gtk::prelude::*;
 use inspector::refresh_props;
-use lightgui_core::model::{Project, KTYPES};
+use lightgui_core::model::Project;
 use lightgui_core::{load_project_file, save_project_file};
-use palette_ui::{palette_attach_icons, palette_build_xframe_sections};
+use palette_ui::palette_build_xframe_sections;
 use state::{App, Shared};
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -137,7 +137,7 @@ fn main() {
     let main_window: gtk::Window = builder
         .object("main_window")
         .expect("designer.ui is missing main_window");
-    let canvas: gtk::Fixed = builder
+    let canvas_area: gtk::DrawingArea = builder
         .object("canvas")
         .expect("designer.ui is missing canvas");
     let statusbar: gtk::Statusbar = builder
@@ -178,14 +178,6 @@ fn main() {
         .expect("designer.ui is missing root_box");
     root_box.remove(&menubar);
 
-    let canvas_css = gtk::CssProvider::new();
-    // The canvas viewport carries the window-background CSS (see
-    // bulk::set_project_background, mirroring C++ g_canvas_css).
-    if let Some(viewport) = canvas.parent() {
-        viewport
-            .style_context()
-            .add_provider(&canvas_css, gtk::STYLE_PROVIDER_PRIORITY_USER);
-    }
     let gen_dir =
         std::env::temp_dir().join(format!("lightgui-designer-gen-{}", std::process::id()));
     let app: Shared = Rc::new(RefCell::new(App {
@@ -197,7 +189,7 @@ fn main() {
         cascade: 0,
         syncing_props: false,
         main_window: main_window.clone(),
-        canvas: canvas.clone(),
+        canvas_area: canvas_area.clone(),
         statusbar: statusbar.clone(),
         status_ctx,
         props_grid: props_grid.clone(),
@@ -211,42 +203,105 @@ fn main() {
         code_notebook: None,
         code_tabs: Vec::new(),
         menubar: Some(menubar),
-        palette_fd_buttons: Vec::new(),
         xframe_buttons: Vec::new(),
         xframe_entries: Vec::new(),
-        palette_icons_attached: 0,
         xframe_icons_attached: 0,
         selftest_rc: 1,
         palette_selftest_rc: 1,
-        drag: None,
-        canvas_css,
+        backend: canvas::canvas_backend(),
         gen_dir,
     }));
 
-    // Palette buttons -> add_widget(type).
-    for t in KTYPES {
-        if let Some(b) = builder.object::<gtk::Button>(t.palette_id) {
-            let app2 = app.clone();
-            let key = t.key;
-            b.connect_clicked(move |_| {
-                add_widget(&app2, key);
-            });
-            app.borrow_mut().palette_fd_buttons.push(b);
-        }
-    }
-    palette_attach_icons(&app, &builder);
-    // Combined palette: the XFrame entries in their sections, appended
-    // below the 36 LightGUI buttons.
+    // XFrame-only palette: the 547 XFrame entries in their sections,
+    // built in code (the .ui carries no palette buttons any more).
+    // Clicking one arms it for placement; the canvas click places it.
     palette_build_xframe_sections(&app, &palette_box);
 
-    // Clicking empty canvas deselects: the GtkFixed has no window of
-    // its own, so empty-area presses land on its parent viewport.
-    if let Some(viewport) = canvas.parent() {
-        viewport.add_events(gdk::EventMask::BUTTON_PRESS_MASK);
+    // The XFrame canvas: a GtkDrawingArea (double-buffered FALSE) whose
+    // GDK-managed X window the canvas core draws on with x11rb. GTK
+    // signals drive the core (see canvas.rs).
+    canvas_area.set_can_focus(true);
+    canvas_area.set_property("double-buffered", false);
+    canvas_area.add_events(
+        gdk::EventMask::EXPOSURE_MASK
+            | gdk::EventMask::BUTTON_PRESS_MASK
+            | gdk::EventMask::BUTTON_RELEASE_MASK
+            | gdk::EventMask::POINTER_MOTION_MASK
+            | gdk::EventMask::KEY_PRESS_MASK
+            | gdk::EventMask::STRUCTURE_MASK,
+    );
+    {
         let app2 = app.clone();
-        viewport.connect_button_press_event(move |_, _| {
-            crate::canvas::select_item(&app2, None);
-            glib::Propagation::Proceed
+        canvas_area.connect_realize(move |_| {
+            realize_canvas(&app2);
+        });
+    }
+    {
+        let app2 = app.clone();
+        canvas_area.connect_draw(move |_, _| {
+            redraw_canvas(&app2);
+            glib::Propagation::Stop
+        });
+    }
+    {
+        let app2 = app.clone();
+        canvas_area.connect_size_allocate(move |_, alloc| {
+            let (w, h) = (alloc.width(), alloc.height());
+            let changed = {
+                let mut a = app2.borrow_mut();
+                if a.backend.win_w != w || a.backend.win_h != h {
+                    a.backend.win_w = w;
+                    a.backend.win_h = h;
+                    true
+                } else {
+                    false
+                }
+            };
+            if changed {
+                redraw_canvas(&app2);
+            }
+        });
+    }
+    {
+        let app2 = app.clone();
+        canvas_area.connect_button_press_event(move |area, ev| {
+            area.grab_focus();
+            canvas_button_press(
+                &app2,
+                ev.position().0 as i32,
+                ev.position().1 as i32,
+                ev.button(),
+            );
+            glib::Propagation::Stop
+        });
+    }
+    {
+        let app2 = app.clone();
+        canvas_area.connect_button_release_event(move |_, ev| {
+            canvas_button_release(
+                &app2,
+                ev.position().0 as i32,
+                ev.position().1 as i32,
+                ev.button(),
+            );
+            glib::Propagation::Stop
+        });
+    }
+    {
+        let app2 = app.clone();
+        canvas_area.connect_motion_notify_event(move |_, ev| {
+            canvas_motion(&app2, ev.position().0 as i32, ev.position().1 as i32);
+            glib::Propagation::Stop
+        });
+    }
+    {
+        let app2 = app.clone();
+        canvas_area.connect_key_press_event(move |_, ev| {
+            if canvas_key(&app2, ev.keyval()) {
+                glib::Propagation::Stop
+            } else {
+                glib::Propagation::Proceed
+            }
         });
     }
 
@@ -265,9 +320,12 @@ fn main() {
             {
                 let mut a = app2.borrow_mut();
                 a.project = Project::default();
-                a.canvas
-                    .set_size_request(a.project.win_width, a.project.win_height);
             }
+            let (w, h) = {
+                let a = app2.borrow();
+                (a.project.win_width, a.project.win_height)
+            };
+            set_canvas_size(&app2, w, h);
             refresh_props(&app2);
             app2.borrow().status("New project");
         });
@@ -333,8 +391,8 @@ fn main() {
                 .program_name("LightGUI Designer")
                 .version(&crate::version::version_string())
                 .comments(
-                    "Visual GTK designer — Rust port of LightGUI.\n\
-                     547 widgets, six windows, GDB step debugger.",
+                    "Visual XFrame designer — Rust port of LightGUI.\n\
+                     547 widgets, four windows, GDB step debugger.",
                 )
                 .website("https://github.com/cnmcdee/lightgui_rust")
                 .build();
@@ -493,12 +551,17 @@ fn main() {
             glib::ControlFlow::Break
         });
     }
-    let pal_dump = std::env::var_os("LIGHTGUI_PALETTE_DUMP").is_some();
     let pal_selftest = std::env::var_os("LIGHTGUI_PALETTE_SELFTEST").is_some();
-    if pal_dump || pal_selftest {
+    if let Some(path) = std::env::var("LIGHTGUI_PALETTE_DUMP").ok() {
         let app2 = app.clone();
         glib::idle_add_local(move || {
-            selftest::palette_test_step(&app2);
+            selftest::palette_dump_step(&app2, &path);
+            glib::ControlFlow::Break
+        });
+    } else if let Some(log) = std::env::var("LIGHTGUI_PALETTE_SELFTEST").ok() {
+        let app2 = app.clone();
+        glib::idle_add_local(move || {
+            selftest::palette_test_step(&app2, &log);
             glib::ControlFlow::Break
         });
     }
@@ -524,7 +587,7 @@ fn current_project(app: &Shared) -> Project {
 fn on_generate(app: &Shared) {
     let parent = app.borrow().main_window.clone();
     let dlg = gtk::FileChooserDialog::builder()
-        .title("Generate C++/GTK project")
+        .title("Generate C++/XFrame project")
         .transient_for(&parent)
         .action(gtk::FileChooserAction::SelectFolder)
         .build();

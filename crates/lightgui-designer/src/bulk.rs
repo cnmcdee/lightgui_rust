@@ -121,17 +121,10 @@ pub fn set_project_background(app: &Shared, raw: &str) {
     if !raw.is_empty() && gdk::RGBA::parse(raw).is_err() {
         return;
     }
-    let mut a = app.borrow_mut();
-    a.project.background = raw.to_string();
+    app.borrow_mut().project.background = raw.to_string();
     // Clearing the project background reveals the UI theme background
     // (mirrors C++ apply_canvas_background()).
-    let bg = if raw.is_empty() {
-        lightgui_support::theme::theme_current().background
-    } else {
-        raw.to_string()
-    };
-    let css = format!("* {{ background: {bg}; }}");
-    let _ = a.canvas_css.load_from_data(css.as_bytes());
+    crate::canvas::set_canvas_background(app, raw);
 }
 
 /// Apply a colour from the palette: to the selected widget, or to the
