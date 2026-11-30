@@ -2,7 +2,7 @@
 name = "lightgui-gen"
 version = "0.1.0"
 edition = "2021"
-description = "LightGUI code generator: turns a designed window into a compilable C++/GTK project (one standalone class per widget). Port of src/generator.cpp / src/generator.h (lightgui eb0b5fc); emits C++/GTK byte-identically."
+description = "LightGUI code generator: turns a designed window into a compilable C++/XFrame project (one main.cpp). Port of src/generator.cpp / src/generator.h (lightgui f2effa0); emits C++/XFrame byte-identically."
 license = "MIT"
 
 [dependencies]

@@ -1,15 +1,17 @@
 //! Byte-identity fixture test for the generator.
 //!
-//! Ports `tests/gen_matrix.cpp` from lightgui (eb0b5fc): builds the same
+//! Ports `tests/gen_matrix.cpp` from lightgui (f2effa0): builds the same
 //! 16 designs through the Rust generator and diffs every emitted file
 //! byte-for-byte against the C++ generator's output in `tests/fixtures/`
-//! (copied from `/opt/lightgui/tests/out/`, generated files only —
-//! `*.h`, `*.cpp`, `Makefile`, `CMakeLists.txt`).
+//! (regenerated from the C++ `gen_matrix` harness into /tmp and copied
+//! here — the 4 generated files per case: `main.cpp`, `CMakeLists.txt`,
+//! `Makefile`, `README.md`).
 //!
-//! The StockChart cases embed absolute CSV paths (`load_csv("...")` /
-//! `add_compare("...")`). Those paths are read back out of the expected
-//! fixture file and fed in as the input props, so the comparison is
-//! independent of where the C++ fixtures were generated.
+//! The StockChart cases embed absolute CSV paths (recorded in `main.cpp`
+//! as `//   data-file: "..."` / `//   compare-files: "..."` NOTE lines).
+//! Those paths are read back out of the expected fixture file and fed in
+//! as the input props, so the comparison is independent of where the C++
+//! fixtures were generated.
 
 use lightgui_core::cnum::fmt_g;
 use lightgui_core::{
@@ -47,13 +49,13 @@ fn mk(type_: &str, name: &str, x: i32, y: i32) -> Widget {
     w
 }
 
-/// Extract the string argument of `load_csv("...")` /
-/// `add_compare("...")` from an expected fixture file.
-fn extract_call_arg(text: &str, call: &str) -> String {
-    let pat = format!("{call}(\"");
+/// Extract the quoted value of a `//   <key>: "..."` NOTE line from an
+/// expected fixture `main.cpp` (StockChart data-file / compare-files).
+fn extract_note_arg(text: &str, key: &str) -> String {
+    let pat = format!("//   {key}: \"");
     let start = text
         .find(&pat)
-        .unwrap_or_else(|| panic!("{call} not in fixture"));
+        .unwrap_or_else(|| panic!("{key} not in fixture"));
     let rest = &text[start + pat.len()..];
     let end = rest.find('"').unwrap();
     rest[..end].to_string()
@@ -329,7 +331,7 @@ fn build_cases() -> Vec<(String, Project)> {
         cases.push(("12_window_huge".to_string(), p));
     }
     {
-        let mut p = Project {
+        let p = Project {
             win_width: 50,
             win_height: 50,
             background: "red".to_string(),
@@ -339,11 +341,11 @@ fn build_cases() -> Vec<(String, Project)> {
     }
 
     // 11-13. StockChart cases: CSV paths come from the fixtures so the
-    // generated load_csv/add_compare lines match byte-for-byte.
+    // generated NOTE lines match byte-for-byte.
     let fx = fixtures_dir();
-    let csv14 = extract_call_arg(
-        &std::fs::read_to_string(fx.join("14_stockchart/StockChart_001.cpp")).unwrap(),
-        "load_csv",
+    let csv14 = extract_note_arg(
+        &std::fs::read_to_string(fx.join("14_stockchart/main.cpp")).unwrap(),
+        "data-file",
     );
     {
         let mut p = Project::default();
@@ -355,9 +357,9 @@ fn build_cases() -> Vec<(String, Project)> {
         p.widgets.push(mk("Label", "Label_001", 10, 340));
         cases.push(("14_stockchart".to_string(), p));
     }
-    let csv15 = extract_call_arg(
-        &std::fs::read_to_string(fx.join("15_stockchart_indicators/StockChart_001.cpp")).unwrap(),
-        "load_csv",
+    let csv15 = extract_note_arg(
+        &std::fs::read_to_string(fx.join("15_stockchart_indicators/main.cpp")).unwrap(),
+        "data-file",
     );
     {
         let mut p = Project::default();
@@ -375,9 +377,9 @@ fn build_cases() -> Vec<(String, Project)> {
         p.widgets.push(chart);
         cases.push(("15_stockchart_indicators".to_string(), p));
     }
-    let chart16 = std::fs::read_to_string(fx.join("16_stockchart_pro/StockChart_001.cpp")).unwrap();
-    let csv16 = extract_call_arg(&chart16, "load_csv");
-    let qqq16 = extract_call_arg(&chart16, "add_compare");
+    let chart16 = std::fs::read_to_string(fx.join("16_stockchart_pro/main.cpp")).unwrap();
+    let csv16 = extract_note_arg(&chart16, "data-file");
+    let qqq16 = extract_note_arg(&chart16, "compare-files");
     {
         let mut p = Project {
             win_width: 1024,

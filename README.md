@@ -1,7 +1,7 @@
 # lightgui_rust — LightGUI ported to Rust
 
 Rust port of [LightGUI](https://github.com/cnmcdee/lightgui)
-(HEAD `eb0b5fc`): a C++/GTK form designer with 547 XFrame widgets.
+(HEAD `eb0b5fc`): an XFrame-native form designer with 547 XFrame widgets.
 See `PORTING_PLAN.md` for the survey and module map.
 
 ## Workspace
@@ -9,7 +9,7 @@ See `PORTING_PLAN.md` for the survey and module map.
 | Crate | C++ source | Status |
 |---|---|---|
 | `crates/lightgui-core` | `src/model.h`, `src/props.h`, `src/events.h`, `src/project_io.cpp`, `canonicalize()` in `src/main.cpp` | done |
-| `crates/lightgui-gen` | `src/generator.cpp` / `src/generator.h` (emits C++/GTK, byte-identical) | in progress |
+| `crates/lightgui-gen` | `src/generator.cpp` / `src/generator.h` (emits C++/XFrame, byte-identical) | done |
 | `crates/lightgui-debug` | `src/debugger.cpp` / `src/debugger.h` (GDB/MI) | in progress |
 | `crates/lightgui-support` | data extraction (registry, palette, indicators) | in progress |
 

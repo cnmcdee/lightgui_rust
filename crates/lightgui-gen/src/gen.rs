@@ -1,18 +1,28 @@
-//! Code generator — port of `src/generator.cpp` (lightgui eb0b5fc).
+//! Code generator — transliteration of `src/generator.cpp` (lightgui
+//! f2effa0, step 4 of the unified XFrame-native canvas).
 //!
-//! Every emitter here mirrors its C++ counterpart line-for-line in
-//! output: string building follows the same order, the same indentation
-//! (including the two unindented `Scale`/`Scrollbar` creation lines),
-//! and the same helpers (`esc_c` octal escapes, `%g` doubles).
+//! Turns the designed window (`Project` + widgets) into a compilable,
+//! self-contained C++/XFrame project. The output is ALL CODE — one
+//! `main.cpp` that opens the display, creates the top-level window,
+//! sets up the `SStyle_Manager`, constructs one `lg::Holder<T>` per
+//! placed widget (T is the XFrame class for the widget), applies the
+//! widget's properties through the getter/setter API, wires connected
+//! signals to stub handlers via the widgets' `std::function`
+//! callbacks, and runs an X event loop dispatching through
+//! `lg::IWidget` — plus a `CMakeLists.txt`, a `Makefile`, and a
+//! `README.md`. No GTK, no `.ui` file.
+//!
+//! The generator keeps emitting C++ (it does not emit Rust); the
+//! acceptance test is byte-identical output against the C++
+//! generator's fixtures (`tests/fixtures/`, regenerated from the C++
+//! `gen_matrix` harness).
 
-use crate::chart_template::chart_methods;
-use crate::cmake::cmake_lists_text;
+use crate::ns_classes::XFRAME_NS_CLASSES;
 use lightgui_core::canonicalize::trim_c;
 use lightgui_core::cnum::{atof_c, atoi_c, fmt_g};
-use lightgui_core::events::{find_event, EventDef, EventKind};
+use lightgui_core::events::{find_event, EventKind};
 use lightgui_core::model::{Project, Widget};
-use lightgui_core::props::{find_prop, PropKind};
-use std::collections::{BTreeMap, BTreeSet};
+use lightgui_core::{class_kind, looks_like_class};
 use std::path::Path;
 
 pub struct GenResult {
@@ -40,51 +50,6 @@ pub fn esc_c(s: &str) -> String {
         }
     }
     String::from_utf8(out).expect("esc_c produced invalid UTF-8")
-}
-
-/// GTK constant name for an enum property value, or `""` if unmapped.
-fn enum_const(prop: &str, v: i32) -> &'static str {
-    let table: &[&str] = match prop {
-        "relief" => &["GTK_RELIEF_NORMAL", "GTK_RELIEF_HALF", "GTK_RELIEF_NONE"],
-        "shadow-type" => &[
-            "GTK_SHADOW_NONE",
-            "GTK_SHADOW_IN",
-            "GTK_SHADOW_OUT",
-            "GTK_SHADOW_ETCHED_IN",
-            "GTK_SHADOW_ETCHED_OUT",
-        ],
-        "selection-mode" => &[
-            "GTK_SELECTION_NONE",
-            "GTK_SELECTION_SINGLE",
-            "GTK_SELECTION_BROWSE",
-            "GTK_SELECTION_MULTIPLE",
-        ],
-        "direction" => &[
-            "GTK_ARROW_UP",
-            "GTK_ARROW_DOWN",
-            "GTK_ARROW_LEFT",
-            "GTK_ARROW_RIGHT",
-            "GTK_ARROW_NONE",
-        ],
-        "wrap-mode" => &[
-            "GTK_WRAP_NONE",
-            "GTK_WRAP_CHAR",
-            "GTK_WRAP_WORD",
-            "GTK_WRAP_WORD_CHAR",
-        ],
-        "orientation" => &["GTK_ORIENTATION_HORIZONTAL", "GTK_ORIENTATION_VERTICAL"],
-        "toolbar-style" => &[
-            "GTK_TOOLBAR_ICONS",
-            "GTK_TOOLBAR_TEXT",
-            "GTK_TOOLBAR_BOTH",
-            "GTK_TOOLBAR_BOTH_HORIZ",
-        ],
-        _ => return "",
-    };
-    if v < 0 || (v as usize) >= table.len() {
-        return "";
-    }
-    table[v as usize]
 }
 
 /// Format a stored double for a C++ literal (varargs need a real double:
@@ -117,39 +82,96 @@ fn split_on(sep: char, spec: &str) -> Vec<String> {
     out
 }
 
-/// Split an indicators spec (`"SMA(20), MACD(12,26,9), RSI"`) into its
-/// individual specs — commas inside parentheses don't split.
-fn split_indicator_specs(spec: &str) -> Vec<String> {
-    let mut out = Vec::new();
-    let mut depth = 0i32;
-    let mut start = 0usize;
-    let bytes = spec.as_bytes();
-    let mut i = 0usize;
-    while i <= bytes.len() {
-        if i == bytes.len() || (bytes[i] == b',' && depth == 0) {
-            let one = trim_c(&spec[start..i]);
-            if !one.is_empty() {
-                out.push(one.to_string());
-            }
-            start = i + 1;
-        } else if bytes[i] == b'(' {
-            depth += 1;
-        } else if bytes[i] == b')' {
-            depth -= 1;
-        }
-        i += 1;
+fn prop_or(w: &Widget, name: &str, dflt: &str) -> String {
+    w.props
+        .get(name)
+        .cloned()
+        .unwrap_or_else(|| dflt.to_string())
+}
+
+fn prop_bool(w: &Widget, name: &str, dflt: bool) -> bool {
+    match w.props.get(name) {
+        None => dflt,
+        Some(v) => v == "true" || v == "1",
     }
-    out
 }
 
-/// Split a compare-files spec (`"a.csv, b.csv"`) on commas.
-fn split_compare_files(spec: &str) -> Vec<String> {
-    split_on(',', spec)
+fn prop_int(w: &Widget, name: &str, dflt: i32) -> i32 {
+    match w.props.get(name) {
+        None => dflt,
+        Some(v) => atoi_c(v),
+    }
 }
 
-/// Split a drawings spec (`"trend ...; hline ..."`) on semicolons.
-fn split_drawings_specs(spec: &str) -> Vec<String> {
-    split_on(';', spec)
+/// Parse a designer colour: `#rrggbb`, `#rgb`, `rgb(r,g,b)`, or a basic
+/// colour name. The designer canonicalises Color props to `rgb(...)`,
+/// but loaded .fdj files may carry the other forms.
+fn parse_color(v: &str) -> Option<(i32, i32, i32)> {
+    let s = trim_c(v);
+    if s.is_empty() {
+        return None;
+    }
+    let low = s.to_ascii_lowercase();
+    let named: Option<(i32, i32, i32)> = match low.as_str() {
+        "black" => Some((0, 0, 0)),
+        "white" => Some((255, 255, 255)),
+        "red" => Some((255, 0, 0)),
+        "green" => Some((0, 128, 0)),
+        "blue" => Some((0, 0, 255)),
+        "yellow" => Some((255, 255, 0)),
+        "cyan" => Some((0, 255, 255)),
+        "magenta" => Some((255, 0, 255)),
+        "gray" | "grey" => Some((128, 128, 128)),
+        "orange" => Some((255, 165, 0)),
+        "purple" => Some((128, 0, 128)),
+        _ => None,
+    };
+    if let Some(rgb) = named {
+        return Some(rgb);
+    }
+    if let Some(h) = s.strip_prefix('#') {
+        let h = if h.len() == 3 {
+            let mut e = String::with_capacity(6);
+            for c in h.chars() {
+                e.push(c);
+                e.push(c);
+            }
+            e
+        } else {
+            h.to_string()
+        };
+        if h.len() != 6 {
+            return None;
+        }
+        let r = i32::from_str_radix(&h[0..2], 16).ok()?;
+        let g = i32::from_str_radix(&h[2..4], 16).ok()?;
+        let b = i32::from_str_radix(&h[4..6], 16).ok()?;
+        return Some((r, g, b));
+    }
+    if low.starts_with("rgb(") && s.ends_with(')') {
+        let inner = &s[4..s.len() - 1];
+        let parts = split_on(',', inner);
+        if parts.len() < 3 {
+            return None;
+        }
+        let r = parts[0].parse::<i32>().ok()?;
+        let g = parts[1].parse::<i32>().ok()?;
+        let b = parts[2].parse::<i32>().ok()?;
+        return Some((r, g, b));
+    }
+    None
+}
+
+/// `"r, g, b"` for a `*_rgb(...)` call, or `""` when the prop is
+/// absent/unparsable.
+fn prop_rgb_args(w: &Widget, name: &str) -> String {
+    let Some(v) = w.props.get(name) else {
+        return String::new();
+    };
+    match parse_color(v) {
+        Some((r, g, b)) => format!("{r}, {g}, {b}"),
+        None => String::new(),
+    }
 }
 
 fn sanitize_class(raw: &str) -> String {
@@ -168,11 +190,58 @@ fn sanitize_class(raw: &str) -> String {
     out
 }
 
+/// Widget name -> C++ identifier (names are already Button_001-style,
+/// but loaded projects could carry anything).
+fn sanitize_ident(raw: &str) -> String {
+    let mut out = String::new();
+    for c in raw.chars() {
+        if c.is_ascii_alphanumeric() || c == '_' {
+            out.push(c);
+        }
+    }
+    if out.is_empty() {
+        out = "widget".to_string();
+    }
+    if out.chars().next().is_some_and(|c| c.is_ascii_digit()) {
+        out = format!("w_{out}");
+    }
+    out
+}
+
+/// Identifier fragment from a label (`"Save As"` -> `"save_as"`).
+fn id_part(label: &str) -> String {
+    let mut out = String::new();
+    for c in label.chars() {
+        if c.is_ascii_alphanumeric() {
+            out.push(c.to_ascii_lowercase());
+        } else if !out.is_empty() && !out.ends_with('_') {
+            out.push('_');
+        }
+    }
+    while out.ends_with('_') {
+        out.pop();
+    }
+    if out.is_empty() {
+        "item".to_string()
+    } else {
+        out
+    }
+}
+
+/// Signal name -> identifier fragment (`"value-changed"` ->
+/// `"value_changed"`).
+fn sig_part(signal: &str) -> String {
+    signal
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
+        .collect()
+}
+
 // ---------------------------------------------------------------- menus
 
-pub struct MenuDef {
-    pub label: String,
-    pub items: Vec<String>,
+struct MenuDef {
+    label: String,
+    items: Vec<String>,
 }
 
 /// Parse the designer's menu spec: one `"Label: Item | Item | -"` per line.
@@ -201,1475 +270,1545 @@ fn parse_menus(spec: &str) -> Vec<MenuDef> {
     out
 }
 
-/// Identifier fragment from a menu label (`"Save As"` -> `"save_as"`).
-fn menu_id_part(label: &str) -> String {
-    let mut out = String::new();
-    for c in label.chars() {
-        if c.is_ascii_alphanumeric() {
-            out.push(c.to_ascii_lowercase());
-        } else if !out.is_empty() && !out.ends_with('_') {
-            out.push('_');
+// ------------------------------------------------------- type -> XFrame class
+//
+// One row per designer palette type. `fill` names the setter the
+// generated code uses for the common background prop, or "" when the
+// class has no such setter (then a per-widget style clone carries the
+// colour instead — see emit_widget_styles). `srgb` marks setters taking
+// Srgb{r, g, b} rather than (r, g, b) ints. The setter names below were
+// verified against widgets/components/<Cls>/<Cls>.h (getter/setter pass,
+// Nov 29 2026); only setters that exist on that class are named, so the
+// generated code always compiles.
+//
+// Foreground (`text`) is ALWAYS "" — it rides the per-widget style.
+// The widgets' set_text_color_rgb only affects the DISABLED text, while
+// the enabled text colour comes from the style — verified by rendering
+// Nov 30 2026. The one exception in the other direction: ComboBox fill
+// is "" too, because set_fill_color_rgb colours only the dropdown list,
+// not the main field.
+
+#[derive(Clone, Copy)]
+struct XFrameMap {
+    key: &'static str,  // designer palette type key
+    cls: &'static str,  // XFrame class (widgets/common/registry.h)
+    fill: &'static str, // background setter, "" = none (use a style)
+    text: &'static str, // foreground setter, "" = none (use a style)
+    fill_srgb: bool,    // fill setter takes Srgb, not (r, g, b)
+    text_srgb: bool,
+}
+
+static K_XFRAME_MAP: &[XFrameMap] = &[
+    XFrameMap {
+        key: "Button",
+        cls: "GtkButton",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "Label",
+        cls: "GtkLabel",
+        fill: "set_fill_color_rgb",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "Entry",
+        cls: "GtkEntry",
+        fill: "set_fill_color_rgb",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "Checkbutton",
+        cls: "GtkCheckButton",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "Radiobutton",
+        cls: "GtkRadioButton",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "Frame",
+        cls: "GtkFrame",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "Combobox",
+        cls: "GtkComboBoxText",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "Listbox",
+        cls: "GtkListBox",
+        fill: "set_frame_background_color_rgb",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "Menubutton",
+        cls: "GtkMenuButton",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "Canvas",
+        cls: "GtkDrawingArea",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "Scale",
+        cls: "GtkScale",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "Scrollbar",
+        cls: "GtkScrollbar",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "Text",
+        cls: "GtkTextView",
+        fill: "set_fill_color_rgb",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "Toplevel",
+        cls: "GtkWindow",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "Spreadsheet",
+        cls: "XSpreadsheet",
+        fill: "set_white_color_rgb",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "StockChart",
+        cls: "StockCandlestickChart",
+        fill: "set_bg_color",
+        text: "",
+        fill_srgb: true,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "Memo",
+        cls: "TMemo",
+        fill: "set_fill_color_rgb",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "GroupBox",
+        cls: "GtkFrame",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "Panel",
+        cls: "GtkFrame",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "Image",
+        cls: "GtkImage",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "Shape",
+        cls: "GtkDrawingArea",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "Notebook",
+        cls: "GtkNotebook",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "ScrollBox",
+        cls: "GtkScrolledWindow",
+        fill: "set_viewport_background_color_rgb",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "Splitter",
+        cls: "GtkPaned",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "StatusBar",
+        cls: "GtkStatusbar",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "ToolBar",
+        cls: "GtkToolbar",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "MenuBar",
+        cls: "GtkMenuBar",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "SpinEdit",
+        cls: "GtkSpinButton",
+        fill: "set_fill_color_rgb",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "TrackBar",
+        cls: "GtkScale",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "ProgressBar",
+        cls: "GtkProgressBar",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "DateTimePicker",
+        cls: "GtkCalendar",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "ColorBox",
+        cls: "GtkColorButton",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "ListView",
+        cls: "GtkListView",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "TreeView",
+        cls: "GtkTreeView",
+        fill: "",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "StringGrid",
+        cls: "XSpreadsheet",
+        fill: "set_white_color_rgb",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+    XFrameMap {
+        key: "Plot",
+        cls: "XGraph",
+        fill: "set_white_color_rgb",
+        text: "",
+        fill_srgb: false,
+        text_srgb: false,
+    },
+];
+
+fn find_map(key: &str) -> Option<&'static XFrameMap> {
+    K_XFRAME_MAP.iter().find(|m| m.key == key)
+}
+
+/// Namespace-qualify a widget class name for use as a C++ type. Most
+/// classes are global, but 165 indicator classes live in `xframe::`.
+fn qualified_class(cls: &str) -> String {
+    if XFRAME_NS_CLASSES.binary_search(&cls).is_ok() {
+        format!("xframe::{cls}")
+    } else {
+        cls.to_string()
+    }
+}
+
+/// A widget resolved to its XFrame class. `kind` is the prop/event
+/// branch key: the palette key for mapped rows, the class kind for
+/// direct class names.
+struct Resolved<'a> {
+    w: &'a Widget,
+    cls: &'a str,
+    kind: String,
+    map: XFrameMap,
+    var: String,
+}
+
+fn resolve(w: &Widget) -> Option<Resolved<'_>> {
+    if let Some(m) = find_map(&w.widget_type) {
+        return Some(Resolved {
+            w,
+            cls: m.cls,
+            kind: m.key.to_string(),
+            map: *m,
+            var: sanitize_ident(&w.name),
+        });
+    }
+    if looks_like_class(&w.widget_type) {
+        let kind = class_kind(&w.widget_type)
+            .unwrap_or(&w.widget_type)
+            .to_string();
+        return Some(Resolved {
+            w,
+            cls: &w.widget_type,
+            kind,
+            map: XFrameMap {
+                key: "",
+                cls: "",
+                fill: "",
+                text: "",
+                fill_srgb: false,
+                text_srgb: false,
+            },
+            var: sanitize_ident(&w.name),
+        });
+    }
+    None
+}
+
+// ------------------------------------------------------- per-widget styles
+//
+// Colours the widget class cannot take directly (no fill/text setter)
+// and the Inspector border props ride on a per-widget style cloned from
+// the default: add_style_ex(<var>_style, fill, outline, line, text,
+// radius, linewidth, font) + set_style_name. This is the same mechanism
+// the canvas uses for borders.
+
+struct StyleSpec {
+    needed: bool,
+    fill_r: i32,
+    fill_g: i32,
+    fill_b: i32,
+    line_r: i32,
+    line_g: i32,
+    line_b: i32,
+    text_r: i32,
+    text_g: i32,
+    text_b: i32,
+    radius: i32,
+    linewidth: i32,
+}
+
+fn style_for(w: &Widget, m: &XFrameMap) -> StyleSpec {
+    let mut s = StyleSpec {
+        needed: false,
+        fill_r: 225,
+        fill_g: 225,
+        fill_b: 225,
+        line_r: 60,
+        line_g: 60,
+        line_b: 60,
+        text_r: 20,
+        text_g: 20,
+        text_b: 20,
+        radius: 6,
+        linewidth: 1,
+    };
+    let has_bg =
+        w.props.contains_key("background") && parse_color(&prop_or(w, "background", "")).is_some();
+    let has_fg =
+        w.props.contains_key("foreground") && parse_color(&prop_or(w, "foreground", "")).is_some();
+    let bw = prop_int(w, "border-width", 0);
+    let br = prop_int(w, "border-radius", 0);
+    let has_bc = w.props.contains_key("border-color")
+        && parse_color(&prop_or(w, "border-color", "")).is_some();
+    s.needed = (has_bg && m.fill.is_empty())
+        || (has_fg && m.text.is_empty())
+        || bw > 0
+        || br > 0
+        || has_bc;
+    if !s.needed {
+        return s;
+    }
+    if has_bg && m.fill.is_empty() {
+        if let Some((r, g, b)) = parse_color(&prop_or(w, "background", "")) {
+            s.fill_r = r;
+            s.fill_g = g;
+            s.fill_b = b;
         }
     }
-    while out.ends_with('_') {
-        out.pop();
+    if has_fg && m.text.is_empty() {
+        if let Some((r, g, b)) = parse_color(&prop_or(w, "foreground", "")) {
+            s.text_r = r;
+            s.text_g = g;
+            s.text_b = b;
+        }
     }
-    if out.is_empty() {
-        "item".to_string()
+    if has_bc {
+        if let Some((r, g, b)) = parse_color(&prop_or(w, "border-color", "")) {
+            s.line_r = r;
+            s.line_g = g;
+            s.line_b = b;
+        }
+    }
+    if br > 0 {
+        s.radius = br;
+    }
+    if bw > 0 {
+        s.linewidth = bw;
+    }
+    s
+}
+
+fn emit_widget_styles(o: &mut String, widgets: &[Widget]) {
+    for w in widgets {
+        let Some(r) = resolve(w) else {
+            continue;
+        };
+        let s = style_for(w, &r.map);
+        if !s.needed {
+            continue;
+        }
+        let var = &r.var;
+        o.push_str(&format!(
+            "    styles.add_style_ex(\"{var}_style\", Srgb{{{}}}, Srgb{{120, 120, 120}}, Srgb{{{}}}, Srgb{{{}}}, {}, {}, \"-misc-fixed-medium-r-normal--13-*\");\n",
+            format!("{}, {}, {}", s.fill_r, s.fill_g, s.fill_b),
+            format!("{}, {}, {}", s.line_r, s.line_g, s.line_b),
+            format!("{}, {}, {}", s.text_r, s.text_g, s.text_b),
+            s.radius,
+            s.linewidth,
+        ));
+    }
+}
+
+// ------------------------------------------------------- widget properties
+//
+// One setter call per designer prop, but ONLY where the mapped XFrame
+// class has that setter (verified against the widget headers). A prop
+// with no setter on the class is left out — the generated code must
+// compile for every design, and a wrong guess would not. Unmapped
+// design data is noted in a comment where the loss is visible
+// (Shape/Canvas/Plot/StockChart), and in the generated README.
+
+fn emit_color_call(o: &mut String, var: &str, setter: &str, srgb: bool, rgb_args: &str) {
+    if srgb {
+        o.push_str(&format!("    {var}.w.{setter}(Srgb{{{rgb_args}}});\n"));
     } else {
-        out
+        o.push_str(&format!("    {var}.w.{setter}({rgb_args});\n"));
     }
 }
 
-fn menu_item_id(m: &MenuDef, item: &str) -> String {
-    format!("menu_{}_{}", menu_id_part(&m.label), menu_id_part(item))
-}
-
-// ------------------------------------------------------- mouse stub sets
-// The Python generator's nine handlers per widget, in its order. In a
-// widget class the handlers are unprefixed (Button_001::buttonPress1);
-// in the window class the root set keeps the Root_001_ prefix.
-
-const K_PRESS: [&str; 3] = ["buttonPress1", "buttonPress2", "buttonPress3"];
-const K_DBL: [&str; 3] = ["dblbuttonPress1", "dblbuttonPress2", "dblbuttonPress3"];
-const K_REL: [&str; 3] = ["buttonRelease1", "buttonRelease2", "buttonRelease3"];
-
-struct StubNames {
-    prefix: &'static str,
-    press: &'static str,
-    release: &'static str,
-}
-
-const K_WIDGET_STUBS: StubNames = StubNames {
-    prefix: "",
-    press: "on_press",
-    release: "on_release",
-};
-const K_ROOT_STUBS: StubNames = StubNames {
-    prefix: "Root_001_",
-    press: "on_Root_001_press",
-    release: "on_Root_001_release",
-};
-
-fn stub_decls(o: &mut String, n: &StubNames) {
-    for h in K_PRESS {
-        o.push_str(&format!(
-            "    void {}{}(GdkEventButton* event);\n",
-            n.prefix, h
-        ));
-    }
-    for h in K_DBL {
-        o.push_str(&format!(
-            "    void {}{}(GdkEventButton* event);\n",
-            n.prefix, h
-        ));
-    }
-    for h in K_REL {
-        o.push_str(&format!(
-            "    void {}{}(GdkEventButton* event);\n",
-            n.prefix, h
-        ));
-    }
-    o.push_str(&format!(
-        "    static gboolean {}(GtkWidget*, GdkEventButton*, gpointer self);\n",
-        n.press
-    ));
-    o.push_str(&format!(
-        "    static gboolean {}(GtkWidget*, GdkEventButton*, gpointer self);\n",
-        n.release
-    ));
-}
-
-fn stub_defs(o: &mut String, cls: &str, n: &StubNames) {
-    for h in K_PRESS.iter().chain(K_DBL.iter()).chain(K_REL.iter()) {
-        o.push_str(&format!(
-            "\nvoid {cls}::{}{h}(GdkEventButton*) {{\n    // Code block here\n}}\n",
-            n.prefix
-        ));
-    }
-    o.push_str(&format!(
-        "\ngboolean {cls}::{}(GtkWidget*, GdkEventButton* e, gpointer self) {{\n",
-        n.press
-    ));
-    o.push_str(&format!("    auto* me = static_cast<{cls}*>(self);\n"));
-    o.push_str("    if (e->type == GDK_2BUTTON_PRESS) {\n");
-    o.push_str(&format!(
-        "        if (e->button == 1) me->{}{}(e);\n",
-        n.prefix, K_DBL[0]
-    ));
-    o.push_str(&format!(
-        "        else if (e->button == 2) me->{}{}(e);\n",
-        n.prefix, K_DBL[1]
-    ));
-    o.push_str(&format!(
-        "        else if (e->button == 3) me->{}{}(e);\n",
-        n.prefix, K_DBL[2]
-    ));
-    o.push_str("    } else {\n");
-    o.push_str(&format!(
-        "        if (e->button == 1) me->{}{}(e);\n",
-        n.prefix, K_PRESS[0]
-    ));
-    o.push_str(&format!(
-        "        else if (e->button == 2) me->{}{}(e);\n",
-        n.prefix, K_PRESS[1]
-    ));
-    o.push_str(&format!(
-        "        else if (e->button == 3) me->{}{}(e);\n",
-        n.prefix, K_PRESS[2]
-    ));
-    o.push_str("    }\n    return FALSE;\n}\n");
-    o.push_str(&format!(
-        "\ngboolean {cls}::{}(GtkWidget*, GdkEventButton* e, gpointer self) {{\n",
-        n.release
-    ));
-    o.push_str(&format!("    auto* me = static_cast<{cls}*>(self);\n"));
-    o.push_str(&format!(
-        "    if (e->button == 1) me->{}{}(e);\n",
-        n.prefix, K_REL[0]
-    ));
-    o.push_str(&format!(
-        "    else if (e->button == 2) me->{}{}(e);\n",
-        n.prefix, K_REL[1]
-    ));
-    o.push_str(&format!(
-        "    else if (e->button == 3) me->{}{}(e);\n",
-        n.prefix, K_REL[2]
-    ));
-    o.push_str("    return FALSE;\n}\n");
-}
-
-/// Connect a widget's press/release dispatchers (the .bind() equivalent).
-fn connect_mouse(cls: &str, target: &str, n: &StubNames, indent: usize) -> String {
-    let p = " ".repeat(indent);
+/// Recursive GtkTreeView::Node aggregate: `"Root/Leaf"` ->
+/// `GtkTreeView::Node{{"Root"}, {GtkTreeView::Node{{"Leaf"}, {}, true}}, true}`
+fn tree_node_expr(segs: &[String], i: usize) -> String {
     let mut o = String::new();
     o.push_str(&format!(
-        "{p}gtk_widget_add_events({target}, GDK_BUTTON_PRESS_MASK | GDK_BUTTON_RELEASE_MASK);\n"
+        "GtkTreeView::Node{{{{\"{}\"}}, {{",
+        esc_c(&segs[i])
     ));
-    o.push_str(&format!(
-        "{p}g_signal_connect({target}, \"button-press-event\",\n{p}                 G_CALLBACK(&{cls}::{}), this);\n",
-        n.press
-    ));
-    o.push_str(&format!(
-        "{p}g_signal_connect({target}, \"button-release-event\",\n{p}                 G_CALLBACK(&{cls}::{}), this);\n",
-        n.release
-    ));
+    if i + 1 < segs.len() {
+        o.push_str(&tree_node_expr(segs, i + 1));
+    }
+    o.push_str("}, true}");
     o
 }
 
-// ------------------------------------------------------- event handlers
+fn emit_widget_props(o: &mut String, w: &Widget, m: &XFrameMap, var: &str, kind: &str) {
+    let t = kind;
+    let has = |n: &str| w.props.get(n).is_some_and(|v| !v.is_empty());
 
-/// The connected signals of one widget (`Widget.signals`, validated
-/// against the event table, de-duplicated). Builtin events (Shape/Plot/
-/// StockChart draw) are already wired by the generator and are left out
-/// here so they are never connected twice.
-fn connected_events(w: &Widget) -> Vec<&'static EventDef> {
-    let mut out = Vec::new();
-    let mut seen = BTreeSet::new();
-    for s in &w.signals {
-        let Some(d) = find_event(&w.widget_type, s) else {
+    // Text / label first: the designer seeds label-ish props with the
+    // widget name, so set_text(label) reproduces what the designer shows.
+    if t == "Frame" || t == "GroupBox" || t == "Panel" {
+        if has("label") {
+            o.push_str(&format!(
+                "    {var}.w.set_label(\"{}\");\n",
+                esc_c(&prop_or(w, "label", ""))
+            ));
+        }
+    } else if t == "StatusBar" {
+        if has("text") {
+            o.push_str(&format!(
+                "    {var}.w.set_text(\"{}\");\n",
+                esc_c(&prop_or(w, "text", ""))
+            ));
+        }
+    } else if has("label") {
+        o.push_str(&format!(
+            "    {var}.w.set_text(\"{}\");\n",
+            esc_c(&prop_or(w, "label", ""))
+        ));
+    } else if has("text") {
+        o.push_str(&format!(
+            "    {var}.w.set_text(\"{}\");\n",
+            esc_c(&prop_or(w, "text", ""))
+        ));
+    }
+
+    if t == "Label" {
+        if w.props.contains_key("xalign") {
+            o.push_str(&format!(
+                "    {var}.w.set_xalign({});\n",
+                fmt_double(&prop_or(w, "xalign", "0.5"))
+            ));
+        }
+        if w.props.contains_key("yalign") {
+            o.push_str(&format!(
+                "    {var}.w.set_yalign({});\n",
+                fmt_double(&prop_or(w, "yalign", "0.5"))
+            ));
+        }
+        if w.props.contains_key("wrap") {
+            o.push_str(&format!(
+                "    {var}.w.set_wrap({});\n",
+                if prop_bool(w, "wrap", false) {
+                    "true"
+                } else {
+                    "false"
+                }
+            ));
+        }
+        if w.props.contains_key("selectable") {
+            o.push_str(&format!(
+                "    {var}.w.set_selectable({});\n",
+                if prop_bool(w, "selectable", false) {
+                    "true"
+                } else {
+                    "false"
+                }
+            ));
+        }
+    } else if t == "Entry" {
+        if has("placeholder-text") {
+            o.push_str(&format!(
+                "    {var}.w.set_placeholder_text(\"{}\");\n",
+                esc_c(&prop_or(w, "placeholder-text", ""))
+            ));
+        }
+        if w.props.contains_key("max-length") {
+            o.push_str(&format!(
+                "    {var}.w.set_max_length({});\n",
+                prop_int(w, "max-length", 0)
+            ));
+        }
+        if w.props.contains_key("editable") {
+            o.push_str(&format!(
+                "    {var}.w.set_editable({});\n",
+                if prop_bool(w, "editable", true) {
+                    "true"
+                } else {
+                    "false"
+                }
+            ));
+        }
+    } else if t == "Checkbutton" {
+        if w.props.contains_key("active") {
+            o.push_str(&format!(
+                "    {var}.w.set_active({});\n",
+                if prop_bool(w, "active", false) {
+                    "true"
+                } else {
+                    "false"
+                }
+            ));
+        }
+        if w.props.contains_key("inconsistent") {
+            o.push_str(&format!(
+                "    {var}.w.set_inconsistent({});\n",
+                if prop_bool(w, "inconsistent", false) {
+                    "true"
+                } else {
+                    "false"
+                }
+            ));
+        }
+    } else if t == "Radiobutton" {
+        if w.props.contains_key("active") {
+            o.push_str(&format!(
+                "    {var}.w.set_active({});\n",
+                if prop_bool(w, "active", false) {
+                    "true"
+                } else {
+                    "false"
+                }
+            ));
+        }
+    } else if t == "Combobox" {
+        if has("items") {
+            for item in split_on('|', &prop_or(w, "items", "")) {
+                o.push_str(&format!("    {var}.w.append_text(\"{}\");\n", esc_c(&item)));
+            }
+        }
+        if w.props.contains_key("active") {
+            o.push_str(&format!(
+                "    {var}.w.set_active({});\n",
+                prop_int(w, "active", 0)
+            ));
+        }
+    } else if t == "Listbox" {
+        if has("items") {
+            for item in split_on('|', &prop_or(w, "items", "")) {
+                o.push_str(&format!("    {var}.w.add_row(\"{}\");\n", esc_c(&item)));
+            }
+        }
+    } else if t == "Scale" {
+        if w.props.contains_key("value") {
+            o.push_str(&format!(
+                "    {var}.w.set_value({});\n",
+                fmt_double(&prop_or(w, "value", "0"))
+            ));
+        }
+        if w.props.contains_key("draw-value") {
+            o.push_str(&format!(
+                "    {var}.w.set_draw_value({});\n",
+                if prop_bool(w, "draw-value", true) {
+                    "true"
+                } else {
+                    "false"
+                }
+            ));
+        }
+    } else if t == "Scrollbar" {
+        if w.props.contains_key("upper") {
+            o.push_str(&format!(
+                "    {var}.w.set_upper({});\n",
+                fmt_double(&prop_or(w, "upper", "100"))
+            ));
+        }
+        if w.props.contains_key("page-size") {
+            o.push_str(&format!(
+                "    {var}.w.set_page_size({});\n",
+                fmt_double(&prop_or(w, "page-size", "10"))
+            ));
+        }
+        if w.props.contains_key("step-increment") {
+            o.push_str(&format!(
+                "    {var}.w.set_step({});\n",
+                fmt_double(&prop_or(w, "step-increment", "1"))
+            ));
+        }
+        if w.props.contains_key("value") {
+            o.push_str(&format!(
+                "    {var}.w.set_value({});\n",
+                fmt_double(&prop_or(w, "value", "0"))
+            ));
+        }
+    } else if t == "Text" {
+        if w.props.contains_key("editable") {
+            o.push_str(&format!(
+                "    {var}.w.set_editable({});\n",
+                if prop_bool(w, "editable", true) {
+                    "true"
+                } else {
+                    "false"
+                }
+            ));
+        }
+        if w.props.contains_key("wrap-mode") {
+            o.push_str(&format!(
+                "    {var}.w.set_wrap_mode({});\n",
+                if prop_int(w, "wrap-mode", 0) != 0 {
+                    "true"
+                } else {
+                    "false"
+                }
+            ));
+        }
+    } else if t == "Memo" {
+        if w.props.contains_key("wrap-mode") {
+            o.push_str(&format!(
+                "    {var}.w.set_wordwrap({});\n",
+                if prop_int(w, "wrap-mode", 0) != 0 {
+                    "true"
+                } else {
+                    "false"
+                }
+            ));
+        }
+    } else if t == "Notebook" {
+        if has("pages") {
+            for page in split_on('|', &prop_or(w, "pages", "")) {
+                o.push_str(&format!("    {var}.w.append_page(\"{}\");\n", esc_c(&page)));
+            }
+        }
+        if w.props.contains_key("page") {
+            o.push_str(&format!(
+                "    {var}.w.set_current_page({});\n",
+                prop_int(w, "page", 0)
+            ));
+        }
+    } else if t == "Splitter" {
+        if w.props.contains_key("position") {
+            o.push_str(&format!(
+                "    {var}.w.set_position({});\n",
+                prop_int(w, "position", 100)
+            ));
+        }
+        if w.props.contains_key("orientation") {
+            o.push_str(&format!(
+                "    {var}.w.set_orientation({});\n",
+                prop_int(w, "orientation", 0)
+            ));
+        }
+    } else if t == "ToolBar" {
+        if has("items") {
+            o.push_str(&format!("    {var}.w.set_items({{"));
+            let mut first = true;
+            for item in split_on('|', &prop_or(w, "items", "")) {
+                if !first {
+                    o.push_str(", ");
+                }
+                first = false;
+                o.push_str(&format!("\"{}\"", esc_c(&item)));
+            }
+            o.push_str("});\n");
+        }
+    } else if t == "MenuBar" {
+        if has("menus") {
+            o.push_str(&format!("    {var}.w.set_items({{"));
+            let mut first = true;
+            for item in split_on('|', &prop_or(w, "menus", "")) {
+                if !first {
+                    o.push_str(", ");
+                }
+                first = false;
+                o.push_str(&format!("\"{}\"", esc_c(&item)));
+            }
+            o.push_str("});\n");
+        }
+    } else if t == "SpinEdit" {
+        let lo = prop_int(w, "minimum", 0);
+        let hi = prop_int(w, "maximum", 100);
+        if w.props.contains_key("minimum") || w.props.contains_key("maximum") {
+            o.push_str(&format!(
+                "    {var}.w.set_range({}, {});\n",
+                fmt_double(&lo.to_string()),
+                fmt_double(&hi.to_string())
+            ));
+        }
+        if w.props.contains_key("step") {
+            o.push_str(&format!(
+                "    {var}.w.set_increments({}, 10.0);\n",
+                fmt_double(&prop_or(w, "step", "1"))
+            ));
+        }
+        if w.props.contains_key("value") {
+            o.push_str(&format!(
+                "    {var}.w.set_value({});\n",
+                fmt_double(&prop_or(w, "value", "0"))
+            ));
+        }
+        if w.props.contains_key("digits") {
+            o.push_str(&format!(
+                "    {var}.w.set_digits({});\n",
+                prop_int(w, "digits", 0)
+            ));
+        }
+        if w.props.contains_key("wrap") {
+            o.push_str(&format!(
+                "    {var}.w.set_wrap({});\n",
+                if prop_bool(w, "wrap", false) {
+                    "true"
+                } else {
+                    "false"
+                }
+            ));
+        }
+    } else if t == "TrackBar" {
+        let lo = prop_int(w, "minimum", 0);
+        let hi = prop_int(w, "maximum", 100);
+        if w.props.contains_key("minimum") || w.props.contains_key("maximum") {
+            o.push_str(&format!(
+                "    {var}.w.set_range({}, {});\n",
+                fmt_double(&lo.to_string()),
+                fmt_double(&hi.to_string())
+            ));
+        }
+        if w.props.contains_key("step") {
+            o.push_str(&format!(
+                "    {var}.w.set_step({});\n",
+                fmt_double(&prop_or(w, "step", "1"))
+            ));
+        }
+        if w.props.contains_key("value") {
+            o.push_str(&format!(
+                "    {var}.w.set_value({});\n",
+                fmt_double(&prop_or(w, "value", "0"))
+            ));
+        }
+        if w.props.contains_key("draw-value") {
+            o.push_str(&format!(
+                "    {var}.w.set_draw_value({});\n",
+                if prop_bool(w, "draw-value", true) {
+                    "true"
+                } else {
+                    "false"
+                }
+            ));
+        }
+        if w.props.contains_key("orientation") {
+            o.push_str(&format!(
+                "    {var}.w.set_orientation_vertical({});\n",
+                if prop_int(w, "orientation", 0) != 0 {
+                    "true"
+                } else {
+                    "false"
+                }
+            ));
+        }
+    } else if t == "ProgressBar" {
+        if w.props.contains_key("fraction") {
+            o.push_str(&format!(
+                "    {var}.w.set_fraction({});\n",
+                fmt_double(&prop_or(w, "fraction", "0"))
+            ));
+        }
+        if w.props.contains_key("show-text") {
+            o.push_str(&format!(
+                "    {var}.w.set_show_text({});\n",
+                if prop_bool(w, "show-text", false) {
+                    "true"
+                } else {
+                    "false"
+                }
+            ));
+        }
+    } else if t == "DateTimePicker" {
+        if has("date") {
+            let date = prop_or(w, "date", "");
+            let parts: Vec<&str> = date.split('-').collect();
+            if parts.len() == 3 {
+                if let (Ok(y), Ok(mo), Ok(d)) = (
+                    parts[0].parse::<i32>(),
+                    parts[1].parse::<i32>(),
+                    parts[2].parse::<i32>(),
+                ) {
+                    o.push_str(&format!("    {var}.w.set_date({y}, {mo}, {d});\n"));
+                }
+            }
+        }
+        if w.props.contains_key("show-heading") {
+            o.push_str(&format!(
+                "    {var}.w.set_show_heading({});\n",
+                if prop_bool(w, "show-heading", true) {
+                    "true"
+                } else {
+                    "false"
+                }
+            ));
+        }
+        if w.props.contains_key("show-day-names") {
+            o.push_str(&format!(
+                "    {var}.w.set_show_day_names({});\n",
+                if prop_bool(w, "show-day-names", true) {
+                    "true"
+                } else {
+                    "false"
+                }
+            ));
+        }
+    } else if t == "ColorBox" {
+        let rgb = prop_rgb_args(w, "color");
+        if !rgb.is_empty() {
+            emit_color_call(o, var, "set_color_rgb", false, &rgb);
+        }
+    } else if t == "ListView" {
+        if has("items") {
+            for row in split_on(';', &prop_or(w, "items", "")) {
+                o.push_str(&format!("    {var}.w.add_item(\"{}\");\n", esc_c(&row)));
+            }
+        }
+    } else if t == "TreeView" {
+        if has("items") {
+            let mut roots: Vec<String> = Vec::new();
+            for path in split_on(';', &prop_or(w, "items", "")) {
+                let segs = split_on('/', &path);
+                if !segs.is_empty() {
+                    roots.push(tree_node_expr(&segs, 0));
+                }
+            }
+            o.push_str(&format!("    {var}.w.set_roots({{"));
+            let mut first = true;
+            for r in &roots {
+                if !first {
+                    o.push_str(", ");
+                }
+                first = false;
+                o.push_str(r);
+            }
+            o.push_str("});\n");
+        }
+    } else if t == "Spreadsheet" || t == "StringGrid" {
+        let cols = prop_int(w, "columns", 4);
+        let rows = prop_int(w, "rows", 5);
+        if w.props.contains_key("columns") || w.props.contains_key("rows") {
+            o.push_str(&format!("    {var}.w.set_size({cols}, {rows});\n"));
+        }
+    } else if t == "Toplevel" {
+        if has("title") {
+            o.push_str(&format!(
+                "    {var}.w.set_title(\"{}\");\n",
+                esc_c(&prop_or(w, "title", ""))
+            ));
+        } else {
+            o.push_str(&format!("    {var}.w.set_title(\"{}\");\n", esc_c(&w.name)));
+        }
+        if w.props.contains_key("resizable") {
+            o.push_str(&format!(
+                "    {var}.w.set_resizable({});\n",
+                if prop_bool(w, "resizable", true) {
+                    "true"
+                } else {
+                    "false"
+                }
+            ));
+        }
+    } else if t == "Image" {
+        if has("file") {
+            o.push_str(&format!(
+                "    {var}.w.set_filename(\"{}\");\n",
+                esc_c(&prop_or(w, "file", ""))
+            ));
+        }
+        if w.props.contains_key("pixel-size") {
+            o.push_str(&format!(
+                "    {var}.w.set_pixel_size({});\n",
+                prop_int(w, "pixel-size", -1)
+            ));
+        }
+    } else if t == "StockChart" {
+        // StockCandlestickChart draws its seeded preview series; the old
+        // GTK chart's CSV/indicator/drawing engine has no counterpart in
+        // the XFrame widget API, so the design data is recorded here for
+        // hand-wiring instead of silently dropped.
+        let up = prop_rgb_args(w, "up-color");
+        let down = prop_rgb_args(w, "down-color");
+        if !up.is_empty() {
+            emit_color_call(o, var, "set_up_color", true, &up);
+        }
+        if !down.is_empty() {
+            emit_color_call(o, var, "set_down_color", true, &down);
+        }
+        if has("data-file")
+            || has("indicators")
+            || has("drawings")
+            || has("compare-files")
+            || w.props.contains_key("scale-mode")
+        {
+            o.push_str("    // NOTE: StockChart design data not representable through the StockCandlestickChart API:\n");
+            if has("data-file") {
+                o.push_str(&format!(
+                    "    //   data-file: \"{}\"\n",
+                    esc_c(&prop_or(w, "data-file", ""))
+                ));
+            }
+            if has("indicators") {
+                o.push_str(&format!(
+                    "    //   indicators: \"{}\"\n",
+                    esc_c(&prop_or(w, "indicators", ""))
+                ));
+            }
+            if has("drawings") {
+                o.push_str(&format!(
+                    "    //   drawings: \"{}\"\n",
+                    esc_c(&prop_or(w, "drawings", ""))
+                ));
+            }
+            if has("compare-files") {
+                o.push_str(&format!(
+                    "    //   compare-files: \"{}\"\n",
+                    esc_c(&prop_or(w, "compare-files", ""))
+                ));
+            }
+            if w.props.contains_key("scale-mode") {
+                o.push_str(&format!(
+                    "    //   scale-mode: {} (0 = price, 1 = percent)\n",
+                    prop_or(w, "scale-mode", "0")
+                ));
+            }
+        }
+    } else if t == "Shape" {
+        o.push_str(&format!(
+            "    // NOTE: Shape (\"{}\", fill \"{}\") has no XFrame counterpart; drawn as a plain area.\n",
+            esc_c(&prop_or(w, "shape", "0")),
+            esc_c(&prop_or(w, "fill-color", ""))
+        ));
+    } else if t == "Canvas" {
+        o.push_str("    // NOTE: Canvas has no XFrame counterpart; drawn as a plain area.\n");
+    } else if t == "Plot" {
+        o.push_str(&format!(
+            "    // NOTE: Plot line colour \"{}\" is not representable through the XGraph API.\n",
+            esc_c(&prop_or(w, "line-color", ""))
+        ));
+    }
+
+    // Common background / foreground: direct setter where the class has
+    // one, otherwise the per-widget style clone (emitted above).
+    if !m.fill.is_empty() {
+        let rgb = prop_rgb_args(w, "background");
+        if !rgb.is_empty() {
+            emit_color_call(o, var, m.fill, m.fill_srgb, &rgb);
+        }
+    }
+    if !m.text.is_empty() {
+        let rgb = prop_rgb_args(w, "foreground");
+        if !rgb.is_empty() {
+            emit_color_call(o, var, m.text, m.text_srgb, &rgb);
+        }
+    }
+    if style_for(w, m).needed {
+        o.push_str(&format!("    {var}.w.set_style_name(\"{var}_style\");\n"));
+    }
+}
+
+// ------------------------------------------------------- event handlers
+//
+// A connected GTK signal becomes a stub handler plus a wiring line that
+// assigns the mapped XFrame widget's std::function callback. The stub
+// prints the same "EVENT <Widget> <signal>" trace the old generator's
+// stubs printed, so behaviour stays observable. Signals with no XFrame
+// callback on the class (e.g. row-activated) still get their stub —
+// kept for hand-wiring — with a NOTE and no wiring line. Builtin draw
+// events are skipped: the widget already draws itself.
+
+fn stub_name(w: &Widget, signal: &str) -> String {
+    format!("on_{}_{}", sanitize_ident(&w.name), sig_part(signal))
+}
+
+/// The XFrame callback member for (kind, signal), or "" when the class
+/// has none. Returns (callback, lambda_params, pass_args).
+fn event_callback(kind: &str, signal: &str) -> (&'static str, &'static str, &'static str) {
+    match signal {
+        "clicked" => ("on_click", "", ""),
+        "toggled" => ("on_toggled", "bool", ""),
+        "changed" => {
+            if kind == "Memo" {
+                ("on_change", "", "")
+            } else if kind == "Spreadsheet" {
+                ("on_cell_change", "int col, int row", "col, row")
+            } else {
+                ("on_changed", "", "")
+            }
+        }
+        "activate" => ("on_activate", "", ""),
+        "value-changed" => {
+            if kind == "SpinEdit" {
+                ("on_value_changed", "double", "")
+            } else {
+                ("on_value_changed", "", "")
+            }
+        }
+        "row-selected" => ("on_row_selected", "int", ""),
+        "switch-page" => ("on_page_changed", "int", ""),
+        "day-selected" => ("on_day_selected", "", ""),
+        "month-changed" => ("on_month_changed", "", ""),
+        "color-set" => ("on_color_set", "Srgb", ""),
+        "cursor-changed" => ("on_selection_changed", "", ""),
+        "delete-event" => ("on_close", "", ""),
+        _ => ("", "", ""),
+    }
+}
+
+/// Stub function definitions for one widget's connected signals.
+fn emit_event_stubs(o: &mut String, w: &Widget) {
+    for sig in &w.signals {
+        let Some(d) = find_event(&w.widget_type, sig) else {
             continue;
         };
         if d.builtin {
             continue;
         }
-        if !seen.insert(s.clone()) {
+        if d.kind == EventKind::ItemClicked {
+            for item in split_on('|', &prop_or(w, "items", "New|Open|Save")) {
+                let stub = format!("on_{}_clicked_{}", sanitize_ident(&w.name), id_part(&item));
+                o.push_str(&format!(
+                    "void {stub}() {{\n    std::printf(\"EVENT {} clicked {}\\n\");\n}}\n\n",
+                    esc_c(&w.name),
+                    esc_c(&item)
+                ));
+            }
             continue;
         }
-        out.push(d);
+        if d.kind == EventKind::ItemActivate {
+            for menu in split_on('|', &prop_or(w, "menus", "File|Edit|Help")) {
+                let stub = format!("on_{}_activate_{}", sanitize_ident(&w.name), id_part(&menu));
+                o.push_str(&format!(
+                    "void {stub}() {{\n    std::printf(\"EVENT {} activate {}\\n\");\n}}\n\n",
+                    esc_c(&w.name),
+                    esc_c(&menu)
+                ));
+            }
+            continue;
+        }
+        let stub = stub_name(w, sig);
+        o.push_str(&format!("void {stub}("));
+        let kind = class_kind(&w.widget_type).unwrap_or(&w.widget_type);
+        if kind == "Spreadsheet" && sig == "changed" {
+            o.push_str("int col, int row");
+        }
+        o.push_str(&format!(
+            ") {{\n    std::printf(\"EVENT {} {}",
+            esc_c(&w.name),
+            esc_c(sig)
+        ));
+        if kind == "Spreadsheet" && sig == "changed" {
+            o.push_str(" col=%d row=%d\\n\", col, row");
+        } else {
+            o.push_str("\\n\"");
+        }
+        o.push_str(");\n}\n\n");
     }
-    out
 }
 
-/// Identifier fragments for per-item handlers (ToolBar tool buttons,
-/// MenuBar top-level items) from the widget's items/menus property.
-fn event_item_ids(w: &Widget) -> Vec<String> {
-    let spec = if w.widget_type == "ToolBar" {
-        w.prop_or("items", "New|Open|Save")
-    } else if w.widget_type == "MenuBar" {
-        w.prop_or("menus", "File|Edit|Help")
+/// Wiring lines for one widget's connected signals (after construction).
+fn emit_event_wiring(o: &mut String, w: &Widget, var: &str, kind: &str) {
+    for sig in &w.signals {
+        let Some(d) = find_event(&w.widget_type, sig) else {
+            continue;
+        };
+        if d.builtin {
+            continue;
+        }
+        if d.kind == EventKind::ItemClicked {
+            let items = split_on('|', &prop_or(w, "items", "New|Open|Save"));
+            o.push_str(&format!(
+                "    {var}.w.on_activate = [](int index) {{\n        switch (index) {{\n"
+            ));
+            for (i, item) in items.iter().enumerate() {
+                o.push_str(&format!(
+                    "            case {i}: on_{}_clicked_{}(); break;\n",
+                    sanitize_ident(&w.name),
+                    id_part(item)
+                ));
+            }
+            o.push_str("            default: break;\n        }\n    };\n");
+            continue;
+        }
+        if d.kind == EventKind::ItemActivate {
+            let menus = split_on('|', &prop_or(w, "menus", "File|Edit|Help"));
+            o.push_str(&format!(
+                "    {var}.w.on_activate = [](int menu, int item) {{\n        (void)item;\n        switch (menu) {{\n"
+            ));
+            for (i, menu) in menus.iter().enumerate() {
+                o.push_str(&format!(
+                    "            case {i}: on_{}_activate_{}(); break;\n",
+                    sanitize_ident(&w.name),
+                    id_part(menu)
+                ));
+            }
+            o.push_str("            default: break;\n        }\n    };\n");
+            continue;
+        }
+        let (cb, params, args) = event_callback(kind, sig);
+        if cb.is_empty() {
+            o.push_str(&format!(
+                "    // NOTE: no XFrame callback for \"{sig}\" on this widget; {} is kept for hand-wiring.\n",
+                stub_name(w, sig)
+            ));
+            continue;
+        }
+        let stub = stub_name(w, sig);
+        o.push_str(&format!(
+            "    {var}.w.{cb} = []({params}) {{ {stub}({args}); }};\n"
+        ));
+    }
+}
+
+// ------------------------------------------------------- main.cpp emitter
+
+fn emit_main_cpp(project: &Project, widgets: &[Widget]) -> String {
+    let menus = parse_menus(&project.menubar);
+    let menubar_h: i32 = if menus.is_empty() { 0 } else { 28 };
+    let win_w = if project.win_width > 0 {
+        project.win_width
     } else {
-        return Vec::new();
+        800
     };
-    split_on('|', spec)
-        .iter()
-        .map(|name| menu_id_part(name))
-        .collect()
-}
-
-fn event_connected(w: &Widget, signal: &str) -> bool {
-    w.signals.iter().any(|s| s == signal)
-}
-
-/// One g_signal_connect line (4-space indent) for a plain event.
-fn event_connect_line(w: &Widget, d: &EventDef, target: &str) -> String {
-    let cb = format!("{}_cb", d.handler);
-    match d.kind {
-        EventKind::BufferChanged => format!(
-            "    g_signal_connect(gtk_text_view_get_buffer(GTK_TEXT_VIEW({target})), \"{signal}\", G_CALLBACK(&{name}::{cb}), this);\n",
-            signal = d.signal,
-            name = w.name
-        ),
-        EventKind::Draw => format!(
-            "    g_signal_connect({target}, \"{signal}\", G_CALLBACK(&{name}::{handler}), this);\n",
-            signal = d.signal,
-            name = w.name,
-            handler = d.handler
-        ),
-        _ => format!(
-            "    g_signal_connect({target}, \"{signal}\", G_CALLBACK(&{name}::{cb}), this);\n",
-            signal = d.signal,
-            name = w.name
-        ),
-    }
-}
-
-/// All g_signal_connect lines for a widget's connected events (the
-/// per-item and per-cell kinds are emitted where the items/cells are
-/// created instead).
-fn event_connect_lines(w: &Widget, target: &str) -> String {
-    let mut o = String::new();
-    for d in connected_events(w) {
-        if matches!(
-            d.kind,
-            EventKind::ItemClicked | EventKind::ItemActivate | EventKind::CellChanged
-        ) {
-            continue;
-        }
-        o.push_str(&event_connect_line(w, d, target));
-    }
-    o
-}
-
-/// Handler declarations for the widget class header.
-fn event_handler_decls(o: &mut String, w: &Widget) {
-    let evs = connected_events(w);
-    if evs.is_empty() {
-        return;
-    }
-    o.push_str("\n    // Event handlers (connected signals — see events.h)\n");
-    for d in evs {
-        match d.kind {
-            EventKind::Simple | EventKind::BufferChanged | EventKind::CellChanged => {
-                o.push_str(&format!("    void {}();\n", d.handler));
-                o.push_str(&format!(
-                    "    static void {}_cb(GtkWidget*, gpointer);\n",
-                    d.handler
-                ));
-            }
-            EventKind::SwitchPage => {
-                o.push_str(&format!("    void {}(guint page);\n", d.handler));
-                o.push_str(&format!(
-                    "    static void {}_cb(GtkNotebook*, GtkWidget*, guint, gpointer);\n",
-                    d.handler
-                ));
-            }
-            EventKind::RowActivated => {
-                o.push_str(&format!("    void {}(GtkTreePath* path);\n", d.handler));
-                o.push_str(&format!(
-                    "    static void {}_cb(GtkTreeView*, GtkTreePath*, GtkTreeViewColumn*, gpointer);\n",
-                    d.handler
-                ));
-            }
-            EventKind::RowSelected => {
-                o.push_str(&format!("    void {}();\n", d.handler));
-                o.push_str(&format!(
-                    "    static void {}_cb(GtkListBox*, GtkListBoxRow*, gpointer);\n",
-                    d.handler
-                ));
-            }
-            EventKind::DeleteEvent => {
-                o.push_str(&format!("    bool {}();\n", d.handler));
-                o.push_str(&format!(
-                    "    static gboolean {}_cb(GtkWidget*, GdkEvent*, gpointer);\n",
-                    d.handler
-                ));
-            }
-            EventKind::Draw => {
-                o.push_str(&format!(
-                    "    static gboolean {}(GtkWidget*, cairo_t*, gpointer);\n",
-                    d.handler
-                ));
-            }
-            EventKind::ItemClicked => {
-                for id in event_item_ids(w) {
-                    o.push_str(&format!("    void {}_{}();\n", d.handler, id));
-                    o.push_str(&format!(
-                        "    static void {}_{}_cb(GtkToolButton*, gpointer);\n",
-                        d.handler, id
-                    ));
-                }
-            }
-            EventKind::ItemActivate => {
-                for id in event_item_ids(w) {
-                    o.push_str(&format!("    void {}_{}();\n", d.handler, id));
-                    o.push_str(&format!(
-                        "    static void {}_{}_cb(GtkMenuItem*, gpointer);\n",
-                        d.handler, id
-                    ));
-                }
-            }
-        }
-    }
-}
-
-/// The trace line a stub prints under LIGHTGUI_EVENT_TRACE (compiled
-/// into generated apps only when the test harness defines the macro).
-fn event_trace(w: &Widget, d: &EventDef, detail: &str) -> String {
-    format!(
-        "#ifdef LIGHTGUI_EVENT_TRACE\n    std::fprintf(stderr, \"EVENT {} {}{}\\n\");\n#endif\n",
-        w.name, d.signal, detail
-    )
-}
-
-/// Handler definitions for the widget class .cpp: the member stub the
-/// user fills in, plus the static trampoline GTK calls.
-fn event_handler_defs(o: &mut String, w: &Widget) {
-    for d in connected_events(w) {
-        let cb = format!("{}_cb", d.handler);
-        match d.kind {
-            EventKind::Simple | EventKind::BufferChanged | EventKind::CellChanged => {
-                o.push_str(&format!(
-                    "\nvoid {name}::{handler}() {{\n    // Code block here\n{trace}}}\n\nvoid {name}::{cb}(GtkWidget*, gpointer self) {{\n    auto* me = static_cast<{name}*>(self);\n    me->{handler}();\n}}\n",
-                    name = w.name,
-                    handler = d.handler,
-                    trace = event_trace(w, d, ""),
-                    cb = cb
-                ));
-            }
-            EventKind::SwitchPage => {
-                o.push_str(&format!(
-                    "\nvoid {name}::{handler}(guint page) {{\n    // Code block here\n{trace}    (void)page;\n}}\n\nvoid {name}::{cb}(GtkNotebook*, GtkWidget*, guint page, gpointer self) {{\n    auto* me = static_cast<{name}*>(self);\n    me->{handler}(page);\n}}\n",
-                    name = w.name,
-                    handler = d.handler,
-                    trace = event_trace(w, d, ""),
-                    cb = cb
-                ));
-            }
-            EventKind::RowActivated => {
-                o.push_str(&format!(
-                    "\nvoid {name}::{handler}(GtkTreePath* path) {{\n    // Code block here\n{trace}    (void)path;\n}}\n\nvoid {name}::{cb}(GtkTreeView*, GtkTreePath* path, GtkTreeViewColumn*, gpointer self) {{\n    auto* me = static_cast<{name}*>(self);\n    me->{handler}(path);\n}}\n",
-                    name = w.name,
-                    handler = d.handler,
-                    trace = event_trace(w, d, ""),
-                    cb = cb
-                ));
-            }
-            EventKind::RowSelected => {
-                o.push_str(&format!(
-                    "\nvoid {name}::{handler}() {{\n    // Code block here\n{trace}}}\n\nvoid {name}::{cb}(GtkListBox*, GtkListBoxRow*, gpointer self) {{\n    auto* me = static_cast<{name}*>(self);\n    me->{handler}();\n}}\n",
-                    name = w.name,
-                    handler = d.handler,
-                    trace = event_trace(w, d, ""),
-                    cb = cb
-                ));
-            }
-            EventKind::DeleteEvent => {
-                o.push_str(&format!(
-                    "\nbool {name}::{handler}() {{\n    // Code block here — return true to stop the window closing.\n{trace}    return false;\n}}\n\ngboolean {name}::{cb}(GtkWidget*, GdkEvent*, gpointer self) {{\n    auto* me = static_cast<{name}*>(self);\n    return me->{handler}() ? TRUE : FALSE;\n}}\n",
-                    name = w.name,
-                    handler = d.handler,
-                    trace = event_trace(w, d, ""),
-                    cb = cb
-                ));
-            }
-            EventKind::Draw => {
-                o.push_str(&format!(
-                    "\ngboolean {name}::{handler}(GtkWidget*, cairo_t*, gpointer) {{\n    // Code block here — draw with cairo.\n{trace}    return FALSE;\n}}\n",
-                    name = w.name,
-                    handler = d.handler,
-                    trace = event_trace(w, d, "")
-                ));
-            }
-            EventKind::ItemClicked => {
-                for id in event_item_ids(w) {
-                    let h = format!("{}_{}", d.handler, id);
-                    o.push_str(&format!(
-                        "\nvoid {name}::{h}() {{\n    // Code block here\n{trace}}}\n\nvoid {name}::{h}_cb(GtkToolButton*, gpointer self) {{\n    auto* me = static_cast<{name}*>(self);\n    me->{h}();\n}}\n",
-                        name = w.name,
-                        trace = event_trace(w, d, &format!(" {id}")),
-                        h = h
-                    ));
-                }
-            }
-            EventKind::ItemActivate => {
-                for id in event_item_ids(w) {
-                    let h = format!("{}_{}", d.handler, id);
-                    o.push_str(&format!(
-                        "\nvoid {name}::{h}() {{\n    // Code block here\n{trace}}}\n\nvoid {name}::{h}_cb(GtkMenuItem*, gpointer self) {{\n    auto* me = static_cast<{name}*>(self);\n    me->{h}();\n}}\n",
-                        name = w.name,
-                        trace = event_trace(w, d, &format!(" {id}")),
-                        h = h
-                    ));
-                }
-            }
-        }
-    }
-}
-
-/// g_object_set lines for a widget's stored properties, one per property
-/// (one steppable line each). Skips colours (CSS) and per-type properties
-/// consumed at creation time.
-fn prop_lines(w: &Widget, target: &str, skip: &BTreeSet<&str>) -> String {
-    let mut o = String::new();
-    for (name, value) in &w.props {
-        if name == "background"
-            || name == "foreground"
-            || name == "border-width"
-            || name == "border-color"
-            || name == "border-radius"
-        {
-            continue;
-        }
-        if skip.contains(name.as_str()) {
-            continue;
-        }
-        let Some(def) = find_prop(&w.widget_type, name) else {
-            continue;
-        };
-        if (w.widget_type == "Scale" || w.widget_type == "TrackBar") && name == "value" {
-            o.push_str(&format!(
-                "    gtk_range_set_value(GTK_RANGE({target}), {});\n",
-                fmt_double(value)
-            ));
-            continue;
-        }
-        let v = match def.kind {
-            PropKind::Str => format!("\"{}\"", esc_c(value)),
-            PropKind::Bool => {
-                if value == "true" {
-                    "TRUE".to_string()
-                } else {
-                    "FALSE".to_string()
-                }
-            }
-            PropKind::Int => value.clone(),
-            PropKind::Double => fmt_double(value),
-            PropKind::Enum => {
-                let c = enum_const(name, atoi_c(value));
-                if c.is_empty() {
-                    value.clone()
-                } else {
-                    c.to_string()
-                }
-            }
-            PropKind::Color => continue,
-        };
-        o.push_str(&format!(
-            "    g_object_set({target}, \"{name}\", {v}, nullptr);\n"
-        ));
-    }
-    o
-}
-
-/// A widget's own colours as a small CSS block on its style context.
-fn colour_lines(w: &Widget, target: &str) -> String {
-    let bg = w.props.get("background");
-    let fg = w.props.get("foreground");
-    let bw = w
-        .props
-        .get("border-width")
-        .map(|s| s.as_str())
-        .unwrap_or("0");
-    let bc = w
-        .props
-        .get("border-color")
-        .map(|s| s.as_str())
-        .unwrap_or("");
-    let br = w
-        .props
-        .get("border-radius")
-        .map(|s| s.as_str())
-        .unwrap_or("0");
-    let bwidth: i32 = bw.parse().unwrap_or(0);
-    let bradius: i32 = br.parse().unwrap_or(0);
-    let has_border = (bwidth > 0 && !bc.is_empty()) || bradius > 0;
-    if bg.is_none() && fg.is_none() && !has_border {
-        return String::new();
-    }
-    let mut body = String::new();
-    if let Some(bg) = bg {
-        body.push_str(&format!("background: {bg}; "));
-    }
-    if let Some(fg) = fg {
-        body.push_str(&format!("color: {fg}; "));
-    }
-    if bwidth > 0 && !bc.is_empty() {
-        body.push_str(&format!("border: {bwidth}px solid {bc}; "));
-    }
-    if bradius > 0 {
-        body.push_str(&format!("border-radius: {bradius}px; "));
-    }
-    let mut o = String::new();
-    o.push_str("    GtkCssProvider* css = gtk_css_provider_new();\n");
-    o.push_str(&format!(
-        "    gtk_css_provider_load_from_data(css, \"* {{ {body}}}\", -1, nullptr);\n"
-    ));
-    o.push_str(&format!(
-        "    gtk_style_context_add_provider(gtk_widget_get_style_context({target}),\n                                       GTK_STYLE_PROVIDER(css), GTK_STYLE_PROVIDER_PRIORITY_USER);\n"
-    ));
-    o
-}
-
-// ------------------------------------------------------- widget classes
-
-/// `"YYYY-MM-DD"` -> (y, m, d), `None` on garbage (sscanf semantics:
-/// `%d-%d-%d` must match in full, trailing junk after the day ignored).
-fn scan_int(b: &[u8], i: &mut usize) -> Option<i32> {
-    while *i < b.len() && b[*i].is_ascii_whitespace() {
-        *i += 1;
-    }
-    let mut neg = false;
-    if *i < b.len() && (b[*i] == b'-' || b[*i] == b'+') {
-        neg = b[*i] == b'-';
-        *i += 1;
-    }
-    let mut v: i64 = 0;
-    let mut nd = 0usize;
-    while *i < b.len() && b[*i].is_ascii_digit() {
-        v = v.saturating_mul(10).saturating_add((b[*i] - b'0') as i64);
-        *i += 1;
-        nd += 1;
-    }
-    if nd == 0 {
-        return None;
-    }
-    Some((if neg { -v } else { v }) as i32)
-}
-
-fn parse_ymd_gen(s: &str) -> Option<(i32, i32, i32)> {
-    let b = s.as_bytes();
-    let mut i = 0usize;
-    let y = scan_int(b, &mut i)?;
-    if i >= b.len() || b[i] != b'-' {
-        return None;
-    }
-    i += 1;
-    let m = scan_int(b, &mut i)?;
-    if i >= b.len() || b[i] != b'-' {
-        return None;
-    }
-    i += 1;
-    let d = scan_int(b, &mut i)?;
-    if y >= 1 && (1..=12).contains(&m) && (1..=31).contains(&d) {
-        Some((y, m, d))
+    let win_h = if project.win_height > 0 {
+        project.win_height
     } else {
-        None
-    }
-}
+        600
+    };
 
-/// Append one notebook page per `"Tab 1|Tab 2"` entry (label body + tab label).
-fn emit_notebook_pages(w: &Widget, m: &str) -> String {
-    let mut o = String::new();
-    for page in split_on('|', w.prop_or("pages", "Tab 1|Tab 2|Tab 3")) {
-        o.push_str(&format!(
-            "    gtk_notebook_append_page(GTK_NOTEBOOK({m}), gtk_label_new(\"{}\"), gtk_label_new(\"{}\"));\n",
-            esc_c(&page),
-            esc_c(&page)
-        ));
-    }
-    o
-}
-
-/// Append one tool button per `"New|Open|Save"` entry. When the ToolBar's
-/// `"clicked"` event is connected, each button is kept in a local and wired
-/// to its own on_<item>_clicked handler.
-fn emit_toolbar_items(w: &Widget, m: &str) -> String {
-    let mut o = String::new();
-    let connect = event_connected(w, "clicked");
-    for name in split_on('|', w.prop_or("items", "New|Open|Save")) {
-        if connect {
-            let id = menu_id_part(&name);
-            o.push_str(&format!(
-                "    GtkToolItem* tb_{id} = gtk_tool_button_new(nullptr, \"{}\");\n    gtk_toolbar_insert(GTK_TOOLBAR({m}), tb_{id}, -1);\n    g_signal_connect(tb_{id}, \"clicked\", G_CALLBACK(&{name}::on_clicked_{id}_cb), this);\n",
-                esc_c(&name),
-                name = w.name
-            ));
-        } else {
-            o.push_str(&format!(
-                "    gtk_toolbar_insert(GTK_TOOLBAR({m}), gtk_tool_button_new(nullptr, \"{}\"), -1);\n",
-                esc_c(&name)
-            ));
+    // Resolve every widget to its XFrame class first; unmapped types
+    // are skipped with a comment (generation still succeeds).
+    let mut resolved: Vec<Resolved<'_>> = Vec::new();
+    let mut skipped: Vec<String> = Vec::new();
+    for w in widgets {
+        match resolve(w) {
+            Some(r) => resolved.push(r),
+            None => skipped.push(format!("{} (type \"{}\")", w.name, w.widget_type)),
         }
     }
-    o
-}
 
-/// Append one top-level item per `"File|Edit|Help"` entry. When the MenuBar's
-/// `"activate"` event is connected, each item is kept in a local and wired
-/// to its own on_<item>_activate handler.
-fn emit_menubar_items(w: &Widget, m: &str) -> String {
     let mut o = String::new();
-    let connect = event_connected(w, "activate");
-    for name in split_on('|', w.prop_or("menus", "File|Edit|Help")) {
-        if connect {
-            let id = menu_id_part(&name);
-            o.push_str(&format!(
-                "    GtkWidget* mb_{id} = gtk_menu_item_new_with_label(\"{}\");\n    gtk_menu_shell_append(GTK_MENU_SHELL({m}), mb_{id});\n    g_signal_connect(mb_{id}, \"activate\", G_CALLBACK(&{name}::on_activate_{id}_cb), this);\n",
-                esc_c(&name),
-                name = w.name
-            ));
-        } else {
-            o.push_str(&format!(
-                "    gtk_menu_shell_append(GTK_MENU_SHELL({m}), gtk_menu_item_new_with_label(\"{}\"));\n",
-                esc_c(&name)
-            ));
+    o.push_str("// Generated by LightGUI (C++/XFrame) — step 4, unified canvas.\n");
+    o.push_str("// A plain X11/XFrame program: no GTK. Build with the generated\n");
+    o.push_str("// CMakeLists.txt (cmake -S . -B build && cmake --build build)\n");
+    o.push_str("// or the generated Makefile (make). Both need the XFrame widget\n");
+    o.push_str("// sources; see LIGHTGUI_WIDGETS_DIR in CMakeLists.txt / Makefile.\n");
+    o.push_str("//\n");
+    o.push_str(&format!(
+        "// The window is \"{}\" ({win_w}x{win_h}) with {} widget(s)",
+        esc_c(&project.title),
+        resolved.len()
+    ));
+    if !skipped.is_empty() {
+        o.push_str("; skipped (no XFrame class):");
+        for s in &skipped {
+            o.push_str(&format!(" {s};"));
         }
     }
-    o
-}
-
-/// Build a ListView's ListStore + columns from its columns/items props.
-/// Columns: `"Name|Value"`. Items: rows separated by `;`, cells by `,`.
-fn emit_listview_setup(w: &Widget, m: &str) -> String {
-    let mut cols = split_on('|', w.prop_or("columns", "Name|Value"));
-    if cols.is_empty() {
-        cols.push("Name".to_string());
-    }
-    let mut rows: Vec<Vec<String>> = Vec::new();
-    for row in split_on(';', w.prop_or("items", "Row 1,Value 1;Row 2,Value 2")) {
-        rows.push(split_on(',', &row));
-    }
-    let mut o = String::new();
-    o.push_str(&format!(
-        "    GtkListStore* store = gtk_list_store_new({}",
-        cols.len()
-    ));
-    for _ in &cols {
-        o.push_str(", G_TYPE_STRING");
-    }
-    o.push_str(");\n");
-    for row in &rows {
-        o.push_str(
-            "    {\n        GtkTreeIter iter;\n        gtk_list_store_append(store, &iter);\n",
-        );
-        for (c, cell) in row.iter().enumerate().take(cols.len()) {
-            o.push_str(&format!(
-                "        gtk_list_store_set(store, &iter, {c}, \"{}\", -1);\n",
-                esc_c(cell)
-            ));
-        }
-        o.push_str("    }\n");
-    }
-    o.push_str(&format!(
-        "    gtk_tree_view_set_model(GTK_TREE_VIEW({m}), GTK_TREE_MODEL(store));\n"
-    ));
-    for (c, col) in cols.iter().enumerate() {
-        o.push_str(&format!(
-            "    gtk_tree_view_append_column(GTK_TREE_VIEW({m}), gtk_tree_view_column_new_with_attributes(\"{}\", gtk_cell_renderer_text_new(), \"text\", {c}, nullptr));\n",
-            esc_c(col)
-        ));
-    }
-    o.push_str("    g_object_unref(store);\n");
-    o
-}
-
-/// Build a TreeView's TreeStore from hierarchical `"Root/Child;Other"` items.
-fn emit_treeview_setup(w: &Widget, m: &str) -> String {
-    let paths = split_on(';', w.prop_or("items", "Root/Child 1;Root/Child 2;Other"));
-    let mut o = String::new();
-    o.push_str("    GtkTreeStore* store = gtk_tree_store_new(1, G_TYPE_STRING);\n");
-    let mut iters: BTreeMap<String, String> = BTreeMap::new(); // path -> "&itN"
-    let mut n = 0;
-    for path in &paths {
-        let parts = split_on('/', path);
-        let mut prefix = String::new();
-        let mut parent = "nullptr".to_string();
-        for part in &parts {
-            if !prefix.is_empty() {
-                prefix.push('/');
-            }
-            prefix.push_str(part);
-            if let Some(found) = iters.get(&prefix) {
-                parent = found.clone();
-                continue;
-            }
-            let var = format!("it{n}");
-            n += 1;
-            o.push_str(&format!(
-                "    GtkTreeIter {var};\n    gtk_tree_store_append(store, &{var}, {parent});\n    gtk_tree_store_set(store, &{var}, 0, \"{}\", -1);\n",
-                esc_c(part)
-            ));
-            iters.insert(prefix.clone(), format!("&{var}"));
-            parent = format!("&{var}");
-        }
-    }
-    o.push_str(&format!(
-        "    gtk_tree_view_set_model(GTK_TREE_VIEW({m}), GTK_TREE_MODEL(store));\n    gtk_tree_view_append_column(GTK_TREE_VIEW({m}), gtk_tree_view_column_new_with_attributes(\"Tree\", gtk_cell_renderer_text_new(), \"text\", 0, nullptr));\n    g_object_unref(store);\n"
-    ));
-    o
-}
-
-/// Build a StringGrid's ListStore: N text columns, R rows of `"RrCc"` cells.
-fn emit_stringgrid_setup(w: &Widget, m: &str) -> String {
-    let mut rows = atoi_c(w.prop_or("rows", "5"));
-    let mut cols = atoi_c(w.prop_or("columns", "4"));
-    if rows < 1 {
-        rows = 1;
-    }
-    if cols < 1 {
-        cols = 1;
-    }
-    let mut o = String::new();
-    o.push_str(&format!(
-        "    GtkListStore* store = gtk_list_store_new({cols}"
-    ));
-    for _ in 0..cols {
-        o.push_str(", G_TYPE_STRING");
-    }
-    o.push_str(");\n");
-    o.push_str(&format!(
-        "    for (int r = 0; r < {rows}; ++r) {{\n        GtkTreeIter iter;\n        gtk_list_store_append(store, &iter);\n        for (int c = 0; c < {cols}; ++c) {{\n            char cell[32];\n            std::snprintf(cell, sizeof cell, \"R%dC%d\", r + 1, c + 1);\n            gtk_list_store_set(store, &iter, c, cell, -1);\n        }}\n    }}\n"
-    ));
-    o.push_str(&format!(
-        "    gtk_tree_view_set_model(GTK_TREE_VIEW({m}), GTK_TREE_MODEL(store));\n"
-    ));
-    for c in 0..cols {
-        o.push_str(&format!(
-            "    gtk_tree_view_append_column(GTK_TREE_VIEW({m}), gtk_tree_view_column_new_with_attributes(\"Col {}\", gtk_cell_renderer_text_new(), \"text\", {c}, nullptr));\n",
-            c + 1
-        ));
-    }
-    o.push_str("    g_object_unref(store);\n");
-    o
-}
-
-/// Draw handlers for the Shape and Plot widgets (member state; the on_draw
-/// trampoline is a static member, like the StockChart's chart callbacks).
-fn shape_plot_draw_methods(w: &Widget) -> String {
-    let mut o = String::new();
-    o.push_str(&format!(
-        "\ngboolean {name}::on_draw(GtkWidget* w, cairo_t* cr,\n                              gpointer self) {{\n    auto* me = static_cast<{name}*>(self);\n#ifdef LIGHTGUI_EVENT_TRACE\n    std::fprintf(stderr, \"EVENT {name} draw\\n\");\n#endif\n    GtkAllocation a;\n    gtk_widget_get_allocation(w, &a);\n",
-        name = w.name
-    ));
-    if w.widget_type == "Shape" {
-        o.push_str(
-            "    cairo_set_source_rgba(cr, me->fill_.red, me->fill_.green,\n                          me->fill_.blue, me->fill_.alpha);\n    double x = 6, y = 6, ww = std::max(1.0, a.width - 12.0),\n           hh = std::max(1.0, a.height - 12.0);\n    switch (me->shape_) {\n        case 1:\n            cairo_save(cr);\n            cairo_translate(cr, x + ww / 2, y + hh / 2);\n            cairo_scale(cr, ww / 2, hh / 2);\n            cairo_arc(cr, 0, 0, 1, 0, 2 * G_PI);\n            cairo_restore(cr);\n            cairo_fill(cr);\n            break;\n        case 2:\n            cairo_set_line_width(cr, 3);\n            cairo_move_to(cr, x, y + hh);\n            cairo_line_to(cr, x + ww, y);\n            cairo_stroke(cr);\n            break;\n        case 3:\n            cairo_move_to(cr, x + ww / 2, y);\n            cairo_line_to(cr, x + ww, y + hh);\n            cairo_line_to(cr, x, y + hh);\n            cairo_close_path(cr);\n            cairo_fill(cr);\n            break;\n        default:\n            cairo_rectangle(cr, x, y, ww, hh);\n            cairo_fill(cr);\n            break;\n    }\n",
-        );
-    } else {
-        // Plot
-        o.push_str(
-            "    cairo_set_source_rgb(cr, 1, 1, 1);\n    cairo_paint(cr);\n    cairo_set_source_rgb(cr, 0.2, 0.2, 0.2);\n    cairo_select_font_face(cr, \"Sans\", CAIRO_FONT_SLANT_NORMAL,\n                           CAIRO_FONT_WEIGHT_BOLD);\n    cairo_set_font_size(cr, 12);\n    cairo_move_to(cr, 8, 16);\n    cairo_show_text(cr, me->title_.c_str());\n    cairo_set_source_rgba(cr, me->line_.red, me->line_.green,\n                          me->line_.blue, me->line_.alpha);\n    cairo_set_line_width(cr, 2);\n    double mid = a.height / 2.0 + 8,\n           amp = std::max(1.0, a.height / 2.0 - 24);\n    for (int px = 0; px < a.width; ++px) {\n        double t = (double)px / std::max(1, a.width) * 4 * G_PI;\n        double y = mid - std::sin(t) * amp;\n        if (px == 0) cairo_move_to(cr, px, y);\n        else cairo_line_to(cr, px, y);\n    }\n    cairo_stroke(cr);\n",
-        );
-    }
-    o.push_str("    return FALSE;\n}\n");
-    o
-}
-
-// ------------------------------------------------------- widget header/cpp
-
-fn emit_widget_header(w: &Widget) -> String {
-    let mut o = String::new();
-    o.push_str("// Generated by LightGUI (C++/GTK) — standalone widget class.\n");
-    o.push_str("#pragma once\n\n");
-    o.push_str("#include <gtk/gtk.h>\n");
-    if w.widget_type == "StockChart" {
-        o.push_str("#include <string>\n#include <vector>\n#include <memory>\n\n");
-        o.push_str("#include \"drawings.h\"\n#include \"indicators.h\"\n");
-    }
-    if w.widget_type == "Shape" || w.widget_type == "Plot" {
-        o.push_str("#include <string>\n");
-    }
-    o.push_str(&format!("\nclass {name} {{\npublic:\n", name = w.name));
-    if w.widget_type == "Toplevel" {
-        o.push_str(&format!("    {name}();\n", name = w.name));
-    } else {
-        o.push_str(&format!(
-            "    explicit {name}(GtkWidget* fixed);\n",
-            name = w.name
-        ));
-    }
-    o.push_str(&format!(
-        "    ~{name}();\n    GtkWidget* widget() const {{ return widget_; }}\n",
-        name = w.name
-    ));
-    if w.widget_type == "StockChart" {
-        o.push_str(
-            "\n    // One OHLC bar (Massive aggregates format).\n    struct Candle {\n        double open = 0, high = 0, low = 0, close = 0, volume = 0;\n        long long time = 0;  // window_start, ns\n    };\n    bool load_csv(const std::string& path);\n    void set_candles(const std::vector<Candle>& rows);\n    int candle_count() const { return (int)candles_.size(); }\n    // Indicator submodules (indicators.h): attach by name,\n    // e.g. add_indicator(\"SMA(20)\"). They draw on this\n    // chart's canvas; overlays share the price scale, pane\n    // indicators get their own strip below the candles.\n    bool add_indicator(const std::string& spec);\n    void clear_indicators();\n    // Value scale: 0 = price, 1 = percent change from the\n    // first visible bar's close (the axis relabels).\n    void set_scale_mode(int mode);\n    int scale_mode() const { return scale_mode_; }\n    // Comparative series: another ticker's CSV, aligned by\n    // timestamp and rebased onto this chart's first visible\n    // close, drawn as a coloured line (see the legend).\n    bool add_compare(const std::string& path);\n    int compare_count() const { return (int)compares_.size(); }\n    // Annotations (drawings.h): add by spec, e.g.\n    // add_drawing(\"trend 10 655.0 200 672.5 red\"). Anchors\n    // are data coordinates, so drawings survive resizes.\n    bool add_drawing(const std::string& spec);\n    void clear_drawings();\n    int drawing_count() const { return (int)drawings_.size(); }\n    // Mouse drawing tools: 0 none (drag pans), 1 trend, 2 hline,\n    // 3 vline, 4 rect, 5 ellipse, 6 arrow, 7 text, 8 fib,\n    // 9 freehand, 10 measure, 11 erase, 12 select/move.\n    // Keys T H V R L A X F D M E S pick a tool, Esc returns\n    // to pan, Delete removes the selected drawing. The mouse\n    // wheel zooms around the cursor in every mode.\n    void set_draw_tool(int tool);\n    int draw_tool() const { return tool_; }\n    void zoom_at(double factor, double frac);\n    void reset_view();\n    size_t visible_begin() const;\n    size_t visible_count() const;\n",
-        );
-    }
-    o.push_str("\nprivate:\n    GtkWidget* widget_ = nullptr;\n");
-    if w.widget_type == "Shape" {
-        o.push_str(
-            "    int shape_ = 0;\n    GdkRGBA fill_{0.21, 0.51, 0.89, 1.0};\n    static gboolean on_draw(GtkWidget*, cairo_t*, gpointer);\n",
-        );
-    }
-    if w.widget_type == "Plot" {
-        o.push_str(
-            "    std::string title_;\n    GdkRGBA line_{0.86, 0.0, 0.0, 1.0};\n    static gboolean on_draw(GtkWidget*, cairo_t*, gpointer);\n",
-        );
-    }
-    if w.widget_type == "StockChart" {
-        o.push_str(
-            "    std::vector<Candle> candles_;\n    std::vector<std::unique_ptr<fdi::Indicator>> indicators_;\n    GdkRGBA up_{0.0, 0.78, 0.0, 1.0};\n    GdkRGBA down_{0.86, 0.0, 0.0, 1.0};\n    int max_candles_ = 120;\n    struct Compare {\n        std::string name;\n        std::vector<Candle> rows;\n        GdkRGBA color{0, 0, 0, 1};\n    };\n    std::vector<Compare> compares_;\n    std::vector<fdw::Drawing> drawings_;\n    std::string ticker_;\n    int scale_mode_ = 0;\n    int tool_ = 0;\n    int selected_ = -1;\n    double view_begin_ = -1, view_count_ = 0;\n    bool panning_ = false;\n    double pan_x_ = 0, pan_begin_ = 0;\n    bool moving_ = false;\n    double last_bar_ = 0, last_price_ = 0;\n    bool sketching_ = false;\n    fdw::Drawing sketch_;\n    struct Layout {\n        double plot_x = 0, plot_y = 0, plot_w = 0;\n        double price_h = 0, pane_h = 0;\n        double axis_w = 56, axis_h = 18, pad = 4;\n        int panes = 0;\n        size_t begin = 0, count = 0;\n        double lo = 0, hi = 1, base = 0;\n    };\n    Layout layout(int width, int height) const;\n    fdw::Map current_map(const Layout& L) const;\n    double compare_close_at(const Compare& c, long long t) const;\n    double compare_base(const Compare& c, size_t begin,\n                        size_t count) const;\n    static gboolean on_draw(GtkWidget*, cairo_t*, gpointer self);\n    static gboolean on_chart_scroll(GtkWidget*, GdkEventScroll*, gpointer self);\n    static gboolean on_chart_press(GtkWidget*, GdkEventButton*, gpointer self);\n    static gboolean on_chart_motion(GtkWidget*, GdkEventMotion*, gpointer self);\n    static gboolean on_chart_release(GtkWidget*, GdkEventButton*, gpointer self);\n    static gboolean on_chart_key(GtkWidget*, GdkEventKey*, gpointer self);\n",
-        );
-    }
-    o.push_str("    void util_error_print(const char* what);\n\n    // Mouse handlers\n");
-    stub_decls(&mut o, &K_WIDGET_STUBS);
-    event_handler_decls(&mut o, w);
-    o.push_str("};\n");
-    o
-}
-
-fn emit_widget_cpp(w: &Widget) -> String {
-    let t = w.widget_type.as_str();
-    let m = "widget_";
-    let mut o = String::new();
-    o.push_str("// Generated by LightGUI (C++/GTK) — standalone widget class.\n");
-    o.push_str(&format!("#include \"{}.h\"\n\n", w.name));
+    o.push_str(".\n\n");
+    o.push_str("#include \"common/registry.h\"\n\n");
+    o.push_str("#include <X11/Xlib.h>\n");
+    o.push_str("#include <X11/Xutil.h>\n\n");
     o.push_str("#include <cstdio>\n");
-    if t == "StockChart" {
-        o.push_str("#include <algorithm>\n#include <cmath>\n#include <cstdlib>\n#include <ctime>\n#include <fstream>\n");
-        o.push_str("#include <limits>\n#include <sstream>\n#include <utility>\n#include <gdk/gdkkeysyms.h>\n");
+    o.push_str("#include <cstdlib>\n");
+    o.push_str("#include <memory>\n");
+    o.push_str("#include <string>\n");
+    o.push_str("#include <vector>\n\n");
+    // alloc_rgb is only emitted when the window background needs it;
+    // otherwise it would warn as unused under -Wall -Wextra.
+    let (bg_r, bg_g, bg_b) = parse_color(&project.background).unwrap_or((0, 0, 0));
+    let has_bg = parse_color(&project.background).is_some();
+    if has_bg {
+        o.push_str("// Allocate an RGB colour on the default colormap.\n");
+        o.push_str("static unsigned long alloc_rgb(Display* display, int screen,\n");
+        o.push_str("                             int r, int g, int b) {\n");
+        o.push_str("    XColor c;\n");
+        o.push_str("    c.red = (unsigned short)(r << 8);\n");
+        o.push_str("    c.green = (unsigned short)(g << 8);\n");
+        o.push_str("    c.blue = (unsigned short)(b << 8);\n");
+        o.push_str("    if (XAllocColor(display, DefaultColormap(display, screen), &c))\n");
+        o.push_str("        return c.pixel;\n");
+        o.push_str("    return WhitePixel(display, screen);\n");
+        o.push_str("}\n\n");
     }
-    if t == "Shape" || t == "Plot" {
-        o.push_str("#include <algorithm>\n");
-    }
-    if t == "Plot" {
-        o.push_str("#include <cmath>\n");
-    }
-    o.push('\n');
 
-    if t == "Toplevel" {
-        let mut title = w.prop_or("title", "").to_string();
-        if title.is_empty() {
-            title = w.name.clone();
+    // Event handler stubs (free functions; wired to the widgets below).
+    for r in &resolved {
+        emit_event_stubs(&mut o, r.w);
+    }
+    if !menus.is_empty() {
+        for m in &menus {
+            o.push_str(&format!(
+                "void on_menubar_activate_{}() {{\n    std::printf(\"EVENT menubar {}\\n\");\n}}\n\n",
+                id_part(&m.label),
+                esc_c(&m.label)
+            ));
         }
-        let resizable = if w.prop_or("resizable", "true") == "true" {
-            "TRUE"
-        } else {
-            "FALSE"
-        };
+    }
+
+    o.push_str("int main() {\n");
+    o.push_str("    Display* display = XOpenDisplay(nullptr);\n");
+    o.push_str(
+        "    if (!display) { std::fprintf(stderr, \"cannot open display\\n\"); return 1; }\n",
+    );
+    o.push_str("    int screen = DefaultScreen(display);\n");
+    o.push_str("    Window root = RootWindow(display, screen);\n");
+    o.push_str(&format!(
+        "    Window window = XCreateSimpleWindow(display, root, 100, 100, {win_w}, {win_h}, 1, BlackPixel(display, screen), "
+    ));
+    if has_bg {
         o.push_str(&format!(
-            "{name}::{name}() {{\n    //region {name}\n    widget_ = gtk_window_new(GTK_WINDOW_TOPLEVEL);\n    if (!widget_) {{\n        util_error_print(\"{name} creation error\");\n        return;\n    }}\n    gtk_widget_set_name(widget_, \"{name}\");\n    gtk_window_set_title(GTK_WINDOW(widget_), \"{title}\");\n    gtk_window_set_default_size(GTK_WINDOW(widget_), {width}, {height});\n    gtk_window_set_resizable(GTK_WINDOW(widget_), {resizable});\n    GtkWidget* inner_fixed = gtk_fixed_new();\n    gtk_container_add(GTK_CONTAINER(widget_), inner_fixed);\n",
-            name = w.name,
-            title = esc_c(&title),
-            width = w.width,
-            height = w.height,
-            resizable = resizable
+            "alloc_rgb(display, screen, {bg_r}, {bg_g}, {bg_b})"
         ));
-        o.push_str(&colour_lines(w, m));
-        o.push_str(&connect_mouse(&w.name, m, &K_WIDGET_STUBS, 4));
-        o.push_str(&event_connect_lines(w, m));
-        o.push_str("    //endregion\n}\n");
     } else {
-        let mut place_target = m.to_string();
-        let mut skip: BTreeSet<&str> = BTreeSet::new();
-        let label = w.prop_or("label", &w.name).to_string();
-        let mut creation: String;
-        match t {
-            "Button" => {
-                creation = format!(
-                    "    {m} = gtk_button_new_with_label(\"{}\");\n",
-                    esc_c(&label)
-                );
-                skip = ["label"].into_iter().collect();
-            }
-            "Label" => {
-                creation = format!("    {m} = gtk_label_new(\"{}\");\n", esc_c(&label));
-                skip = ["label"].into_iter().collect();
-            }
-            "Entry" => creation = format!("    {m} = gtk_entry_new();\n"),
-            "Checkbutton" => {
-                creation = format!(
-                    "    {m} = gtk_check_button_new_with_label(\"{}\");\n",
-                    esc_c(&label)
-                );
-                skip = ["label"].into_iter().collect();
-            }
-            "Radiobutton" => {
-                creation = format!(
-                    "    {m} = gtk_radio_button_new_with_label(nullptr, \"{}\");\n",
-                    esc_c(&label)
-                );
-                skip = ["label"].into_iter().collect();
-            }
-            "Frame" => {
-                creation = format!("    {m} = gtk_frame_new(\"{}\");\n", esc_c(&label));
-                skip = ["label"].into_iter().collect();
-            }
-            "Combobox" => {
-                creation = format!("    {m} = gtk_combo_box_text_new();\n");
-                skip = ["active", "items"].into_iter().collect();
-            }
-            "Menubutton" => {
-                creation = format!("    {m} = gtk_menu_button_new();\n");
-                skip = ["label"].into_iter().collect();
-            }
-            "GroupBox" => {
-                creation = format!("    {m} = gtk_frame_new(\"{}\");\n", esc_c(&label));
-                skip = ["label"].into_iter().collect();
-            }
-            "Panel" => {
-                creation = format!("    {m} = gtk_frame_new(\"{}\");\n", esc_c(&label));
-                skip = ["label"].into_iter().collect();
-            }
-            "Image" => {
-                let file = w.prop_or("file", "");
-                creation = format!(
-                    "    {m} = gtk_image_new_from_icon_name(\"image-missing\", GTK_ICON_SIZE_DIALOG);\n"
-                );
-                if !file.is_empty() {
-                    creation.push_str(&format!(
-                        "    if (g_file_test(\"{}\", G_FILE_TEST_EXISTS))\n        gtk_image_set_from_file(GTK_IMAGE({m}), \"{}\");\n",
-                        esc_c(file),
-                        esc_c(file)
-                    ));
-                }
-                skip = ["file"].into_iter().collect();
-            }
-            "Notebook" => {
-                creation = format!("    {m} = gtk_notebook_new();\n");
-                skip = ["pages"].into_iter().collect();
-            }
-            "StatusBar" => {
-                creation = format!("    {m} = gtk_statusbar_new();\n");
-                skip = ["text"].into_iter().collect();
-            }
-            "ToolBar" => {
-                creation = format!("    {m} = gtk_toolbar_new();\n");
-                skip = ["items"].into_iter().collect();
-            }
-            "MenuBar" => {
-                creation = format!("    {m} = gtk_menu_bar_new();\n");
-                skip = ["menus"].into_iter().collect();
-            }
-            "SpinEdit" => {
-                creation = format!(
-                    "    {m} = gtk_spin_button_new_with_range({}, {}, {});\n",
-                    w.prop_or("minimum", "0"),
-                    w.prop_or("maximum", "100"),
-                    w.prop_or("step", "1")
-                );
-                skip = ["minimum", "maximum", "step"].into_iter().collect();
-            }
-            "TrackBar" => {
-                let orient = if w.prop_or("orientation", "0") == "1" {
-                    "GTK_ORIENTATION_VERTICAL"
-                } else {
-                    "GTK_ORIENTATION_HORIZONTAL"
-                };
-                creation = format!(
-                    "    {m} = gtk_scale_new_with_range({orient}, {}, {}, {});\n",
-                    w.prop_or("minimum", "0"),
-                    w.prop_or("maximum", "100"),
-                    w.prop_or("step", "1")
-                );
-                skip = ["minimum", "maximum", "step"].into_iter().collect();
-            }
-            "ProgressBar" => creation = format!("    {m} = gtk_progress_bar_new();\n"),
-            "ColorBox" => {
-                creation = format!("    {m} = gtk_color_button_new();\n");
-                skip = ["color"].into_iter().collect();
-            }
-            "Splitter" => {
-                let orient = if w.prop_or("orientation", "0") == "1" {
-                    "GTK_ORIENTATION_VERTICAL"
-                } else {
-                    "GTK_ORIENTATION_HORIZONTAL"
-                };
-                creation = format!(
-                    "    {m} = gtk_paned_new({orient});\n    gtk_paned_pack1(GTK_PANED({m}), gtk_label_new(\"Pane 1\"), TRUE, FALSE);\n    gtk_paned_pack2(GTK_PANED({m}), gtk_label_new(\"Pane 2\"), TRUE, FALSE);\n"
-                );
-            }
-            // NOTE: the C++ generator emits these two creation lines
-            // without the leading 4-space indent — reproduced here.
-            "Scale" => {
-                creation = format!(
-                    "{m} = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 100, 1);\n"
-                );
-            }
-            "Scrollbar" => {
-                creation = format!(
-                    "{m} = gtk_scrollbar_new(GTK_ORIENTATION_HORIZONTAL,\n                            gtk_adjustment_new({}, {}, {}, {}, {}, {}));\n",
-                    fmt_double(w.prop_or("value", "0")),
-                    fmt_double(w.prop_or("lower", "0")),
-                    fmt_double(w.prop_or("upper", "100")),
-                    fmt_double(w.prop_or("step-increment", "1")),
-                    fmt_double(w.prop_or("page-increment", "10")),
-                    fmt_double(w.prop_or("page-size", "10")),
-                );
-                skip = [
-                    "value",
-                    "lower",
-                    "upper",
-                    "step-increment",
-                    "page-increment",
-                    "page-size",
-                ]
-                .into_iter()
-                .collect();
-            }
-            "Shape" | "Plot" => {
-                creation = format!(
-                    "    GtkWidget* frame = gtk_frame_new(nullptr);\n    gtk_frame_set_shadow_type(GTK_FRAME(frame), GTK_SHADOW_IN);\n    {m} = gtk_drawing_area_new();\n    gtk_container_add(GTK_CONTAINER(frame), {m});\n"
-                );
-                place_target = "frame".to_string();
-                skip = ["shape", "fill-color", "title", "line-color"]
-                    .into_iter()
-                    .collect();
-            }
-            "ScrollBox" => {
-                creation = format!(
-                    "    GtkWidget* sw = gtk_scrolled_window_new(nullptr, nullptr);\n    gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(sw), GTK_SHADOW_IN);\n    {m} = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);\n    gtk_container_add(GTK_CONTAINER(sw), {m});\n    GtkWidget* scroll_label = gtk_label_new(\"{}\");\n    gtk_container_add(GTK_CONTAINER({m}), scroll_label);\n",
-                    esc_c(&label)
-                );
-                place_target = "sw".to_string();
-                skip = ["label"].into_iter().collect();
-            }
-            "DateTimePicker" => {
-                creation = format!(
-                    "    GtkWidget* box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);\n    {m} = gtk_calendar_new();\n    gtk_container_add(GTK_CONTAINER(box), {m});\n    GtkWidget* date_entry = gtk_entry_new();\n    gtk_entry_set_text(GTK_ENTRY(date_entry), \"{}\");\n    gtk_container_add(GTK_CONTAINER(box), date_entry);\n",
-                    esc_c(w.prop_or("date", ""))
-                );
-                place_target = "box".to_string();
-                skip = ["date"].into_iter().collect();
-            }
-            "Canvas" | "StockChart" | "Listbox" | "Text" | "Spreadsheet" | "Memo" | "ListView"
-            | "TreeView" | "StringGrid" => {
-                // Wrapper types: an outer container is placed on the canvas,
-                // the member widget lives inside it.
-                let outer_decl: String;
-                if t == "Canvas" || t == "StockChart" {
-                    outer_decl = "    GtkWidget* frame = gtk_frame_new(nullptr);\n    gtk_frame_set_shadow_type(GTK_FRAME(frame), GTK_SHADOW_IN);\n"
-                        .to_string();
-                    place_target = "frame".to_string();
-                } else {
-                    outer_decl = "    GtkWidget* sw = gtk_scrolled_window_new(nullptr, nullptr);\n    gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(sw), GTK_SHADOW_IN);\n"
-                        .to_string();
-                    place_target = "sw".to_string();
-                }
-                let inner: &str = match t {
-                    "Canvas" => "gtk_drawing_area_new()",
-                    "StockChart" => {
-                        skip = [
-                            "data-file",
-                            "up-color",
-                            "down-color",
-                            "max-candles",
-                            "indicators",
-                            "scale-mode",
-                            "compare-files",
-                            "drawings",
-                        ]
-                        .into_iter()
-                        .collect();
-                        "gtk_drawing_area_new()"
-                    }
-                    "Listbox" => {
-                        skip = ["items"].into_iter().collect();
-                        "gtk_list_box_new()"
-                    }
-                    "Text" => {
-                        skip = ["text"].into_iter().collect();
-                        "gtk_text_view_new()"
-                    }
-                    "Spreadsheet" => {
-                        skip = ["rows", "columns"].into_iter().collect();
-                        "gtk_grid_new()"
-                    }
-                    "Memo" => {
-                        skip = ["text"].into_iter().collect();
-                        "gtk_text_view_new()"
-                    }
-                    "ListView" => {
-                        skip = ["columns", "items"].into_iter().collect();
-                        "gtk_tree_view_new()"
-                    }
-                    "TreeView" => {
-                        skip = ["items"].into_iter().collect();
-                        "gtk_tree_view_new()"
-                    }
-                    _ => {
-                        skip = ["rows", "columns"].into_iter().collect();
-                        "gtk_tree_view_new()"
-                    }
-                };
-                creation = format!(
-                    "{outer_decl}    {m} = {inner};\n    gtk_container_add(GTK_CONTAINER({place_target}), {m});\n"
-                );
-            }
-            _ => {
-                creation = format!("    {m} = gtk_label_new(\"{}\");\n", esc_c(&w.name));
-            }
-        }
-
-        o.push_str(&format!(
-            "{name}::{name}(GtkWidget* fixed) {{\n    //region {name}\n",
-            name = w.name
-        ));
-        o.push_str(&creation);
-        o.push_str(&format!(
-            "    if (!{m}) {{\n        util_error_print(\"{name} creation error\");\n        return;\n    }}\n    gtk_widget_set_name({m}, \"{name}\");\n",
-            name = w.name
-        ));
-
-        // Creation-time extras that need the live widget.
-        match t {
-            "Combobox" => {
-                for item in split_on('|', w.prop_or("items", "Item 1|Item 2|Item 3")) {
-                    o.push_str(&format!(
-                        "    gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT({m}), \"{}\");\n",
-                        esc_c(&item)
-                    ));
-                }
-                o.push_str(&format!(
-                    "    gtk_combo_box_set_active(GTK_COMBO_BOX({m}), {});\n",
-                    w.prop_or("active", "0")
-                ));
-            }
-            "Menubutton" => {
-                o.push_str(&format!(
-                    "    gtk_button_set_label(GTK_BUTTON({m}), \"{}\");\n",
-                    esc_c(&label)
-                ));
-            }
-            "Listbox" => {
-                for item in split_on('|', w.prop_or("items", "Item 1|Item 2|Item 3")) {
-                    o.push_str(&format!(
-                        "    gtk_list_box_insert(GTK_LIST_BOX({m}), gtk_label_new(\"{}\"), -1);\n",
-                        esc_c(&item)
-                    ));
-                }
-            }
-            "Text" => {
-                let t = w.prop_or("text", "");
-                let t = if t.is_empty() { w.name.as_str() } else { t };
-                o.push_str(&format!(
-                    "    gtk_text_buffer_set_text(gtk_text_view_get_buffer(GTK_TEXT_VIEW({m})), \"{}\", -1);\n",
-                    esc_c(t)
-                ));
-            }
-            "Spreadsheet" => {
-                let mut rows = atoi_c(w.prop_or("rows", "5"));
-                let mut cols = atoi_c(w.prop_or("columns", "4"));
-                if rows < 1 {
-                    rows = 1;
-                }
-                if cols < 1 {
-                    cols = 1;
-                }
-                o.push_str(&format!(
-                    "    gtk_grid_set_column_homogeneous(GTK_GRID({m}), TRUE);\n    for (int r = 0; r < {rows}; ++r)\n        for (int c = 0; c < {cols}; ++c) {{\n            GtkWidget* cell = gtk_entry_new();\n            gtk_entry_set_width_chars(GTK_ENTRY(cell), 8);\n            gtk_grid_attach(GTK_GRID({m}), cell, c, r, 1, 1);\n"
-                ));
-                if event_connected(w, "changed") {
-                    o.push_str(&format!(
-                        "            g_signal_connect(cell, \"changed\", G_CALLBACK(&{name}::on_cell_changed_cb), this);\n",
-                        name = w.name
-                    ));
-                }
-                o.push_str("        }\n");
-            }
-            "Memo" => {
-                o.push_str(&format!(
-                    "    gtk_text_buffer_set_text(gtk_text_view_get_buffer(GTK_TEXT_VIEW({m})), \"{}\", -1);\n",
-                    esc_c(w.prop_or("text", ""))
-                ));
-            }
-            "Notebook" => o.push_str(&emit_notebook_pages(w, m)),
-            "StatusBar" => {
-                o.push_str(&format!(
-                    "    gtk_statusbar_push(GTK_STATUSBAR({m}), gtk_statusbar_get_context_id(GTK_STATUSBAR({m}), \"design\"), \"{}\");\n",
-                    esc_c(w.prop_or("text", ""))
-                ));
-            }
-            "ToolBar" => o.push_str(&emit_toolbar_items(w, m)),
-            "MenuBar" => o.push_str(&emit_menubar_items(w, m)),
-            "ListView" => o.push_str(&emit_listview_setup(w, m)),
-            "TreeView" => o.push_str(&emit_treeview_setup(w, m)),
-            "StringGrid" => o.push_str(&emit_stringgrid_setup(w, m)),
-            "Shape" => {
-                o.push_str(&format!(
-                    "    shape_ = {};\n    gdk_rgba_parse(&fill_, \"{}\");\n    g_signal_connect({m}, \"draw\", G_CALLBACK(&{name}::on_draw), this);\n",
-                    w.prop_or("shape", "0"),
-                    esc_c(w.prop_or("fill-color", "rgb(53,132,228)")),
-                    name = w.name
-                ));
-            }
-            "Plot" => {
-                o.push_str(&format!(
-                    "    title_ = \"{}\";\n    gdk_rgba_parse(&line_, \"{}\");\n    g_signal_connect({m}, \"draw\", G_CALLBACK(&{name}::on_draw), this);\n",
-                    esc_c(w.prop_or("title", "")),
-                    esc_c(w.prop_or("line-color", "rgb(220,0,0)")),
-                    name = w.name
-                ));
-            }
-            "DateTimePicker" => {
-                if let Some((y, mo, d)) = parse_ymd_gen(w.prop_or("date", "")) {
-                    o.push_str(&format!(
-                        "    gtk_calendar_select_month(GTK_CALENDAR({m}), {}, {});\n    gtk_calendar_select_day(GTK_CALENDAR({m}), {});\n",
-                        mo - 1,
-                        y,
-                        d
-                    ));
-                }
-            }
-            "ColorBox" => {
-                o.push_str(&format!(
-                    "    {{\n        GdkRGBA rgba;\n        gdk_rgba_parse(&rgba, \"{}\");\n        gtk_color_chooser_set_rgba(GTK_COLOR_CHOOSER({m}), &rgba);\n    }}\n",
-                    esc_c(w.prop_or("color", "rgb(53,132,228)"))
-                ));
-            }
-            "StockChart" => {
-                o.push_str(&format!(
-                    "    gdk_rgba_parse(&up_, \"{}\");\n    gdk_rgba_parse(&down_, \"{}\");\n    max_candles_ = {};\n    g_signal_connect({m}, \"draw\", G_CALLBACK(&{name}::on_draw), this);\n",
-                    esc_c(w.prop_or("up-color", "rgb(0,200,0)")),
-                    esc_c(w.prop_or("down-color", "rgb(220,0,0)")),
-                    w.prop_or("max-candles", "120"),
-                    name = w.name
-                ));
-                let file = w.prop_or("data-file", "");
-                if !file.is_empty() {
-                    o.push_str(&format!("    load_csv(\"{}\");\n", esc_c(file)));
-                }
-                for spec in split_indicator_specs(w.prop_or("indicators", "")) {
-                    o.push_str(&format!("    add_indicator(\"{}\");\n", esc_c(&spec)));
-                }
-                for cf in split_compare_files(w.prop_or("compare-files", "")) {
-                    o.push_str(&format!("    add_compare(\"{}\");\n", esc_c(&cf)));
-                }
-                for ds in split_drawings_specs(w.prop_or("drawings", "")) {
-                    o.push_str(&format!("    add_drawing(\"{}\");\n", esc_c(&ds)));
-                }
-                let scale_mode = atoi_c(w.prop_or("scale-mode", "0"));
-                if scale_mode != 0 {
-                    o.push_str(&format!("    set_scale_mode({scale_mode});\n"));
-                }
-                o.push_str(&format!(
-                    "    gtk_widget_add_events({m}, GDK_SCROLL_MASK | GDK_BUTTON_PRESS_MASK |\n                            GDK_BUTTON_RELEASE_MASK | GDK_POINTER_MOTION_MASK |\n                            GDK_KEY_PRESS_MASK);\n    gtk_widget_set_can_focus({m}, TRUE);\n    g_signal_connect({m}, \"scroll-event\", G_CALLBACK(&{name}::on_chart_scroll), this);\n    g_signal_connect({m}, \"button-press-event\", G_CALLBACK(&{name}::on_chart_press), this);\n    g_signal_connect({m}, \"motion-notify-event\", G_CALLBACK(&{name}::on_chart_motion), this);\n    g_signal_connect({m}, \"button-release-event\", G_CALLBACK(&{name}::on_chart_release), this);\n    g_signal_connect({m}, \"key-press-event\", G_CALLBACK(&{name}::on_chart_key), this);\n",
-                    name = w.name
-                ));
-            }
-            _ => {}
-        }
-
-        o.push_str(&format!(
-            "    gtk_fixed_put(GTK_FIXED(fixed), {place_target}, {}, {});\n    gtk_widget_set_size_request({place_target}, {}, {});\n",
-            w.x, w.y, w.width, w.height
-        ));
-        o.push_str(&prop_lines(w, m, &skip));
-        o.push_str(&colour_lines(w, m));
-        o.push_str(&connect_mouse(&w.name, m, &K_WIDGET_STUBS, 4));
-        o.push_str(&event_connect_lines(w, m));
-        o.push_str("    //endregion\n}\n");
+        o.push_str("WhitePixel(display, screen)");
     }
-
-    if w.widget_type == "StockChart" {
-        o.push_str(&chart_methods(&w.name));
-    }
-    if w.widget_type == "Shape" || w.widget_type == "Plot" {
-        o.push_str(&shape_plot_draw_methods(w));
-    }
-
+    o.push_str(");\n");
     o.push_str(&format!(
-        "\n{name}::~{name}() {{}}\n\nvoid {name}::util_error_print(const char* what) {{\n    std::fprintf(stderr, \"%s\\n\", what);\n}}\n",
-        name = w.name
+        "    XStoreName(display, window, \"{}\");\n",
+        esc_c(&project.title)
     ));
-    stub_defs(&mut o, &w.name, &K_WIDGET_STUBS);
-    event_handler_defs(&mut o, w);
-    o
-}
+    o.push_str("    XSelectInput(display, window, ExposureMask | KeyPressMask | StructureNotifyMask | ButtonPressMask | ButtonReleaseMask | PointerMotionMask);\n");
+    o.push_str("    Atom delete_window = XInternAtom(display, \"WM_DELETE_WINDOW\", False);\n");
+    o.push_str("    XSetWMProtocols(display, window, &delete_window, 1);\n");
+    o.push_str("    XMapWindow(display, window);\n");
+    o.push_str("    GC gc = DefaultGC(display, screen);\n");
+    o.push_str("    SStyle_Manager styles(display, window, screen, gc);\n");
+    o.push_str("    styles.add_style_ex(\"default\", Srgb{225, 225, 225}, Srgb{120, 120, 120}, Srgb{60, 60, 60}, Srgb{20, 20, 20}, 6, 1, \"-misc-fixed-medium-r-normal--13-*\");\n");
+    o.push_str("    styles.add_style_ex(\"dark\", Srgb{45, 45, 48}, Srgb{20, 20, 22}, Srgb{200, 200, 200}, Srgb{240, 240, 240}, 6, 1, \"-misc-fixed-medium-r-normal--13-*\");\n");
+    o.push_str("    styles.set_active_style_byName(\"default\");\n");
+    emit_widget_styles(&mut o, widgets);
 
-// ------------------------------------------------------- window class
-
-fn emit_window_header(cls: &str, widgets: &[Widget], menus: &[MenuDef]) -> String {
-    let mut o = String::new();
-    o.push_str("// Generated by LightGUI (C++/GTK) — all code, no .ui file.\n");
-    o.push_str("// Every widget is a standalone class; this class instantiates\n");
-    o.push_str("// them. Construction mirrors the Python lightgui generator.\n");
-    o.push_str("#pragma once\n\n");
-    o.push_str("#include <gtk/gtk.h>\n");
-    o.push_str("#include <string>\n\n");
-    for w in widgets {
-        o.push_str(&format!("#include \"{}.h\"\n", w.name));
-    }
-    if !widgets.is_empty() {
-        o.push('\n');
-    }
-    o.push_str(&format!(
-        "class {cls} {{\npublic:\n    {cls}();\n    ~{cls}();\n    void show();\n    GtkWidget* window() const {{ return window_; }}\n\nprivate:\n    GtkWidget* window_ = nullptr;\n    GtkWidget* fixed_ = nullptr;\n"
-    ));
+    // Project menu bar (if any): a GtkMenuBar across the top; placed
+    // widgets shift down by its height, as in the old GTK window
+    // (menu bar packed above the fixed area).
     if !menus.is_empty() {
-        o.push_str("    GtkWidget* menubar_ = nullptr;\n");
-    }
-    for w in widgets {
-        o.push_str(&format!("    {name}* {name}_ = nullptr;\n", name = w.name));
-    }
-    for m in menus {
-        for item in &m.items {
-            if item != "-" {
-                o.push_str(&format!(
-                    "    GtkWidget* {}_ = nullptr;\n",
-                    menu_item_id(m, item)
-                ));
-            }
-        }
-    }
-    o.push_str("\n    void util_error_print(const char* what);\n");
-    o.push_str("\n    // Mouse handlers — Root_001 (the main window)\n");
-    stub_decls(&mut o, &K_ROOT_STUBS);
-    if !menus.is_empty() {
-        o.push_str("\n    // Menu handlers\n");
-    }
-    for m in menus {
-        for item in &m.items {
-            if item != "-" {
-                o.push_str(&format!(
-                    "    static void on_{}_activate(GtkMenuItem*, gpointer self);\n",
-                    menu_item_id(m, item)
-                ));
-            }
-        }
-    }
-    o.push_str("};\n");
-    o
-}
-
-fn emit_menubar_code(cls: &str, menus: &[MenuDef]) -> String {
-    let mut o = String::new();
-    o.push_str("\n    //region menu bar\n    menubar_ = gtk_menu_bar_new();\n");
-    for m in menus {
-        let top = format!("menu_{}", menu_id_part(&m.label));
         o.push_str(&format!(
-            "    {{\n        GtkWidget* {top} = gtk_menu_item_new_with_label(\"{}\");\n        GtkWidget* {top}_submenu = gtk_menu_new();\n",
-            esc_c(&m.label)
+            "    lg::Holder<GtkMenuBar> menubar(display, screen, window, gc, &styles, 0, 0, {win_w}, {menubar_h});\n"
         ));
-        for item in &m.items {
-            if item == "-" {
-                o.push_str(&format!(
-                    "        gtk_menu_shell_append(GTK_MENU_SHELL({top}_submenu), gtk_separator_menu_item_new());\n"
-                ));
-            } else {
-                let id = menu_item_id(m, item);
-                o.push_str(&format!(
-                    "        {id}_ = gtk_menu_item_new_with_label(\"{}\");\n        g_signal_connect({id}_, \"activate\", G_CALLBACK(&{cls}::on_{id}_activate), this);\n        gtk_menu_shell_append(GTK_MENU_SHELL({top}_submenu), {id}_);\n",
-                    esc_c(item)
-                ));
+        for m in &menus {
+            o.push_str(&format!(
+                "    menubar.w.add_item(\"{}\", {{",
+                esc_c(&m.label)
+            ));
+            let mut first = true;
+            for item in &m.items {
+                if item == "-" {
+                    continue; // separator: no XFrame equivalent
+                }
+                if !first {
+                    o.push_str(", ");
+                }
+                first = false;
+                o.push_str(&format!("\"{}\"", esc_c(item)));
             }
+            o.push_str("});\n");
         }
-        o.push_str(&format!(
-            "        gtk_menu_item_set_submenu(GTK_MENU_ITEM({top}), {top}_submenu);\n        gtk_menu_shell_append(GTK_MENU_SHELL(menubar_), {top});\n    }}\n"
-        ));
+        o.push_str("    menubar.w.on_activate = [](int menu, int item) {\n");
+        o.push_str("        (void)item;\n");
+        o.push_str("        switch (menu) {\n");
+        for (i, m) in menus.iter().enumerate() {
+            o.push_str(&format!(
+                "            case {i}: on_menubar_activate_{}(); break;\n",
+                id_part(&m.label)
+            ));
+        }
+        o.push_str("            default: break;\n");
+        o.push_str("        }\n");
+        o.push_str("    };\n");
     }
-    o.push_str("    gtk_box_pack_start(GTK_BOX(vbox), menubar_, FALSE, FALSE, 0);\n");
-    o.push_str("    gtk_box_reorder_child(GTK_BOX(vbox), menubar_, 0);\n");
-    o.push_str("    //endregion\n");
-    o
-}
 
-fn emit_window_cpp(cls: &str, p: &Project, widgets: &[Widget], menus: &[MenuDef]) -> String {
-    let mut o = String::new();
-    o.push_str("// Generated by LightGUI (C++/GTK) — all code, no .ui file.\n");
-    o.push_str(&format!("#include \"{cls}.h\"\n\n"));
-    o.push_str("#include <cstdio>\n\n");
-    o.push_str(&format!(
-        "{cls}::{cls}() {{\n    //region root setup\n    window_ = gtk_window_new(GTK_WINDOW_TOPLEVEL);\n    gtk_widget_set_name(window_, \"main_window\");\n    gtk_window_set_title(GTK_WINDOW(window_), \"{title}\");\n    gtk_window_set_default_size(GTK_WINDOW(window_), {w}, {h});\n",
-        title = esc_c(&p.title),
-        w = p.win_width,
-        h = p.win_height
-    ));
-    if !menus.is_empty() {
-        o.push_str("    GtkWidget* vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);\n");
-        o.push_str("    gtk_container_add(GTK_CONTAINER(window_), vbox);\n");
-    }
-    o.push_str("    fixed_ = gtk_fixed_new();\n");
-    if !menus.is_empty() {
-        o.push_str("    gtk_box_pack_start(GTK_BOX(vbox), fixed_, TRUE, TRUE, 0);\n");
-    } else {
-        o.push_str("    gtk_container_add(GTK_CONTAINER(window_), fixed_);\n");
-    }
-    o.push_str(&connect_mouse(cls, "window_", &K_ROOT_STUBS, 4));
-    o.push_str("    g_signal_connect(window_, \"destroy\", G_CALLBACK(gtk_main_quit), nullptr);\n");
-    o.push_str("    //endregion\n");
-    if !menus.is_empty() {
-        o.push_str(&emit_menubar_code(cls, menus));
-    }
-    for w in widgets {
+    // Widgets, in design order (later = on top for event dispatch).
+    for r in &resolved {
+        let w = r.w;
         o.push_str(&format!(
-            "\n    //region {name}\n    {name}_ = new {name}(",
-            name = w.name
+            "    lg::Holder<{}> {}(display, screen, window, gc, &styles, {}, {}, {}, {});\n",
+            qualified_class(r.cls),
+            r.var,
+            w.x,
+            w.y + menubar_h,
+            w.width,
+            w.height
         ));
-        if w.widget_type != "Toplevel" {
-            o.push_str("fixed_");
-        }
-        o.push_str(");\n    //endregion\n");
+        emit_widget_props(&mut o, w, &r.map, &r.var, &r.kind);
+        emit_event_wiring(&mut o, w, &r.var, &r.kind);
     }
-    if !p.background.is_empty() {
-        o.push_str("\n    //region colours\n");
-        o.push_str("    GtkCssProvider* css = gtk_css_provider_new();\n");
-        o.push_str("    gtk_css_provider_load_from_data(css,\n");
-        o.push_str(&format!(
-            "        \"#main_window {{ background: {}; }}\\n\"\n        , -1, nullptr);\n",
-            p.background
-        ));
-        o.push_str("    gtk_style_context_add_provider_for_screen(\n");
-        o.push_str("        gdk_screen_get_default(), GTK_STYLE_PROVIDER(css),\n");
-        o.push_str("        GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);\n");
-        o.push_str("    //endregion\n");
-    }
-    o.push_str("}\n\n");
-    o.push_str(&format!("{cls}::~{cls}() {{\n"));
-    for w in widgets.iter().rev() {
-        o.push_str(&format!("    delete {}_;\n", w.name));
-    }
-    o.push_str("}\n\n");
-    o.push_str("void ");
-    o.push_str(cls);
-    o.push_str("::show() {\n    if (window_) gtk_widget_show_all(window_);\n}\n\n");
-    o.push_str(&format!(
-        "void {cls}::util_error_print(const char* what) {{\n    std::fprintf(stderr, \"%s\\n\", what);\n}}\n"
-    ));
-    stub_defs(&mut o, cls, &K_ROOT_STUBS);
-    for m in menus {
-        for item in &m.items {
-            if item != "-" {
-                let id = menu_item_id(m, item);
-                o.push_str(&format!(
-                    "\nvoid {cls}::on_{id}_activate(GtkMenuItem*, gpointer self) {{\n    auto* me = static_cast<{cls}*>(self);\n    (void)me;\n    // Code block here\n}}\n"
-                ));
-            }
-        }
-    }
-    o
-}
 
-fn emit_main(cls: &str) -> String {
-    let mut o = String::new();
-    o.push_str("// Generated by LightGUI (C++/GTK).\n");
-    o.push_str("#include <gtk/gtk.h>\n\n");
-    o.push_str(&format!("#include \"{cls}.h\"\n\n"));
-    o.push_str("int main(int argc, char** argv) {\n");
-    o.push_str("    gtk_init(&argc, &argv);\n");
-    o.push_str(&format!("    {cls} win;  // a = my_class()\n"));
-    o.push_str("    win.show();\n");
-    o.push_str("    gtk_main();  // root.mainloop()\n");
+    o.push_str("    std::vector<lg::IWidget*> widgets = {");
+    let mut first = true;
+    if !menus.is_empty() {
+        o.push_str(" &menubar");
+        first = false;
+    }
+    for r in &resolved {
+        if !first {
+            o.push_str(",");
+        }
+        first = false;
+        o.push_str(&format!(" &{}", r.var));
+    }
+    o.push_str(" };\n");
+    o.push_str("    auto redraw_all = [&]() {\n");
+    o.push_str("        XClearWindow(display, window);\n");
+    o.push_str("        for (lg::IWidget* wd : widgets) wd->draw();\n");
+    o.push_str("        XFlush(display);\n");
+    o.push_str("    };\n");
+    o.push_str("    redraw_all();\n");
+    o.push_str("    bool running = true;\n");
+    o.push_str("    while (running) {\n");
+    o.push_str("        XEvent event;\n");
+    o.push_str("        XNextEvent(display, &event);\n");
+    o.push_str("        bool handled = false;\n");
+    o.push_str("        switch (event.type) {\n");
+    o.push_str("            case Expose:\n");
+    o.push_str("                handled = true;\n");
+    o.push_str("                break;\n");
+    o.push_str("            case ButtonPress:\n");
+    o.push_str("                // Topmost widget first (reverse design order).\n");
+    o.push_str("                for (auto it = widgets.rbegin(); it != widgets.rend(); ++it) {\n");
+    o.push_str("                    if ((*it)->contains(event.xbutton.x, event.xbutton.y)) {\n");
+    o.push_str("                        handled = (*it)->on_button_press(event.xbutton.x, event.xbutton.y, event.xbutton.button);\n");
+    o.push_str("                        break;\n");
+    o.push_str("                    }\n");
+    o.push_str("                }\n");
+    o.push_str("                break;\n");
+    o.push_str("            case ButtonRelease:\n");
+    o.push_str("                for (lg::IWidget* wd : widgets)\n");
+    o.push_str("                    handled = wd->on_button_release(event.xbutton.x, event.xbutton.y, event.xbutton.button) || handled;\n");
+    o.push_str("                break;\n");
+    o.push_str("            case MotionNotify:\n");
+    o.push_str("                for (lg::IWidget* wd : widgets)\n");
+    o.push_str("                    handled = wd->on_motion(event.xmotion.x, event.xmotion.y) || handled;\n");
+    o.push_str("                break;\n");
+    o.push_str("            case KeyPress: {\n");
+    o.push_str("                char buffer[32];\n");
+    o.push_str("                KeySym key = 0;\n");
+    o.push_str("                int n = XLookupString(&event.xkey, buffer, (int)sizeof(buffer) - 1, &key, nullptr);\n");
+    o.push_str("                buffer[n] = 0;\n");
+    o.push_str("                for (lg::IWidget* wd : widgets)\n");
+    o.push_str("                    handled = wd->on_key(key, buffer) || handled;\n");
+    o.push_str("                break;\n");
+    o.push_str("            }\n");
+    o.push_str("            case ConfigureNotify:\n");
+    o.push_str("                handled = true;\n");
+    o.push_str("                break;\n");
+    o.push_str("            case ClientMessage:\n");
+    o.push_str("                if ((Atom)event.xclient.data.l[0] == delete_window)\n");
+    o.push_str("                    running = false;\n");
+    o.push_str("                break;\n");
+    o.push_str("            default:\n");
+    o.push_str("                break;\n");
+    o.push_str("        }\n");
+    o.push_str("        if (handled) redraw_all();\n");
+    o.push_str("    }\n");
+    o.push_str("    XCloseDisplay(display);\n");
     o.push_str("    return 0;\n");
     o.push_str("}\n");
     o
 }
 
-// ---- CMake / Makefile ----
+// ------------------------------------------------------- build files
 
-fn emit_cmake_lists(cls: &str, widgets: &[Widget]) -> String {
-    let mut sources: Vec<String> = vec!["main.cpp".to_string(), format!("{cls}.cpp")];
-    for w in widgets {
-        sources.push(format!("{}.cpp", w.name));
-    }
-    cmake_lists_text(cls, &sources)
+fn emit_cmake_lists(cls: &str) -> String {
+    let mut o = String::new();
+    o.push_str("# Generated by LightGUI (C++/XFrame).\n");
+    o.push_str("# Build: cmake -S . -B build && cmake --build build\n");
+    o.push_str("# The XFrame widget sources live in the LightGUI repo; point at\n");
+    o.push_str("# them with -DLIGHTGUI_WIDGETS_DIR=<path> if they are not at the\n");
+    o.push_str("# default below.\n");
+    o.push_str("cmake_minimum_required(VERSION 3.20)\n");
+    o.push_str(&format!("project({cls} CXX)\n"));
+    o.push_str("set(CMAKE_CXX_STANDARD 17)\n");
+    o.push_str("set(CMAKE_CXX_STANDARD_REQUIRED ON)\n");
+    o.push_str("set(LIGHTGUI_WIDGETS_DIR \"/opt/lightgui/widgets\" CACHE PATH \"LightGUI XFrame widget sources (widgets/common/registry.h)\")\n");
+    o.push_str("if(NOT EXISTS \"${LIGHTGUI_WIDGETS_DIR}/common/registry.h\")\n");
+    o.push_str("  message(FATAL_ERROR \"XFrame widget sources not found at ${LIGHTGUI_WIDGETS_DIR} - pass -DLIGHTGUI_WIDGETS_DIR=<lightgui-repo>/widgets\")\n");
+    o.push_str("endif()\n");
+    o.push_str("find_package(X11 REQUIRED)\n");
+    o.push_str("add_executable(app main.cpp)\n");
+    o.push_str("target_include_directories(app PRIVATE ${LIGHTGUI_WIDGETS_DIR})\n");
+    o.push_str("target_link_libraries(app PRIVATE X11::X11)\n");
+    o
 }
 
-fn emit_makefile(cls: &str) -> String {
+fn emit_makefile() -> String {
     let mut o = String::new();
-    o.push_str("# Generated by LightGUI (C++/GTK). One class per widget:\n");
-    o.push_str("# SRCS picks up every .cpp, so hand-added classes build too.\n");
+    o.push_str("# Generated by LightGUI (C++/XFrame).\n");
+    o.push_str("# Build: make [WIDGETS_DIR=<lightgui-repo>/widgets]\n");
     o.push_str("CXX ?= g++\n");
     o.push_str("CXXFLAGS ?= -O2 -Wall -std=c++17\n");
-    o.push_str("SRCS := $(wildcard *.cpp)\n\n");
-    o.push_str(&format!("app: $(SRCS) {cls}.h\n"));
-    o.push_str("\t$(CXX) $(CXXFLAGS) -o $@ $(SRCS) $$(pkg-config --cflags --libs gtk+-3.0)\n\n");
+    o.push_str("WIDGETS_DIR ?= /opt/lightgui/widgets\n");
+    o.push_str("X11FLAGS := $(shell pkg-config --cflags x11)\n");
+    o.push_str("X11LIBS := $(shell pkg-config --libs x11)\n\n");
+    o.push_str("app: main.cpp\n");
+    o.push_str("\t$(CXX) $(CXXFLAGS) -I$(WIDGETS_DIR) $(X11FLAGS) -o $@ main.cpp $(X11LIBS)\n\n");
     o.push_str("clean:\n");
     o.push_str("\trm -f app\n\n");
     o.push_str(".PHONY: clean\n");
+    o
+}
+
+fn emit_readme(project: &Project, widgets: &[Widget]) -> String {
+    let mut o = String::new();
+    o.push_str(&format!("# {}\n\n", project.title));
+    o.push_str("Generated by LightGUI (C++/XFrame) — a plain X11/XFrame program, no GTK.\n\n");
+    o.push_str("## Build\n\n");
+    o.push_str("```sh\n");
+    o.push_str("cmake -S . -B build && cmake --build build   # or: make\n");
+    o.push_str("```\n\n");
+    o.push_str("Both need the XFrame widget sources from the LightGUI repo\n");
+    o.push_str("(`widgets/common/registry.h`). Default location is\n");
+    o.push_str("`/opt/lightgui/widgets`; override with\n");
+    o.push_str("`-DLIGHTGUI_WIDGETS_DIR=<path>` (CMake) or\n");
+    o.push_str("`make WIDGETS_DIR=<path>`.\n\n");
+    o.push_str("## Run\n\n");
+    o.push_str("```sh\n");
+    o.push_str("./build/app   # or: ./app\n");
+    o.push_str("```\n\n");
+    o.push_str("Close the window (or its close button) to quit.\n\n");
+    o.push_str("## Contents\n\n");
+    o.push_str("- `main.cpp` — the whole app: display/window setup, styles, one\n");
+    o.push_str("  `lg::Holder<T>` per widget, property setup, event stubs, X event loop.\n");
+    o.push_str("- `CMakeLists.txt`, `Makefile` — build it.\n\n");
+    o.push_str("## Notes\n\n");
+    o.push_str(&format!(
+        "- Widgets: {} placed. Each is constructed\n",
+        widgets.len()
+    ));
+    o.push_str("  as its XFrame class (e.g. `GtkButton`) with the geometry and\n");
+    o.push_str("  properties from the design; colours and state use the widgets'\n");
+    o.push_str("  getter/setter API where one exists, otherwise a per-widget\n");
+    o.push_str("  style clone.\n");
+    o.push_str("- A few designer props have no setter on the mapped XFrame class\n");
+    o.push_str("  (e.g. `digits` on a scale, `inverted`, tooltip text) and are\n");
+    o.push_str("  left out; visible losses (Shape, Canvas, Plot line colour,\n");
+    o.push_str("  StockChart CSV/indicators) are noted in comments in `main.cpp`.\n");
+    o.push_str("- Connected signals are wired to the widgets' `std::function`\n");
+    o.push_str("  callbacks; each stub prints `EVENT <Widget> <signal>`.\n");
     o
 }
 
@@ -1681,15 +1820,13 @@ fn write_file(path: &Path, content: &str, r: &mut GenResult) -> bool {
             r.files.push(path.to_string_lossy().into_owned());
             true
         }
-        Err(_) => {
-            r.error = format!("cannot write {}", path.display());
+        Err(e) => {
+            r.error = format!("cannot write {}: {e}", path.display());
             false
         }
     }
 }
 
-/// Writes the project into `out_dir` (created if needed).
-/// Mirrors `generate_project()` in generator.h.
 pub fn generate_project(project: &Project, widgets: &[Widget], out_dir: &Path) -> GenResult {
     let mut r = GenResult {
         ok: false,
@@ -1701,66 +1838,26 @@ pub fn generate_project(project: &Project, widgets: &[Widget], out_dir: &Path) -
         return r;
     }
     let cls = sanitize_class(&project.class_name);
-    let menus = parse_menus(&project.menubar);
-
     if !write_file(
-        &out_dir.join(format!("{cls}.h")),
-        &emit_window_header(&cls, widgets, &menus),
+        &out_dir.join("main.cpp"),
+        &emit_main_cpp(project, widgets),
         &mut r,
     ) {
-        return r;
-    }
-    if !write_file(
-        &out_dir.join(format!("{cls}.cpp")),
-        &emit_window_cpp(&cls, project, widgets, &menus),
-        &mut r,
-    ) {
-        return r;
-    }
-    for w in widgets {
-        if !write_file(
-            &out_dir.join(format!("{}.h", w.name)),
-            &emit_widget_header(w),
-            &mut r,
-        ) {
-            return r;
-        }
-        if !write_file(
-            &out_dir.join(format!("{}.cpp", w.name)),
-            &emit_widget_cpp(w),
-            &mut r,
-        ) {
-            return r;
-        }
-    }
-    let has_chart = widgets.iter().any(|w| w.widget_type == "StockChart");
-    if has_chart
-        && !write_file(
-            &out_dir.join("indicators.h"),
-            include_str!("embedded/indicators.h"),
-            &mut r,
-        )
-    {
-        return r;
-    }
-    if has_chart
-        && !write_file(
-            &out_dir.join("drawings.h"),
-            include_str!("embedded/drawings.h"),
-            &mut r,
-        )
-    {
-        return r;
-    }
-    if !write_file(&out_dir.join("main.cpp"), &emit_main(&cls), &mut r) {
-        return r;
-    }
-    if !write_file(&out_dir.join("Makefile"), &emit_makefile(&cls), &mut r) {
         return r;
     }
     if !write_file(
         &out_dir.join("CMakeLists.txt"),
-        &emit_cmake_lists(&cls, widgets),
+        &emit_cmake_lists(&cls),
+        &mut r,
+    ) {
+        return r;
+    }
+    if !write_file(&out_dir.join("Makefile"), &emit_makefile(), &mut r) {
+        return r;
+    }
+    if !write_file(
+        &out_dir.join("README.md"),
+        &emit_readme(project, widgets),
         &mut r,
     ) {
         return r;
