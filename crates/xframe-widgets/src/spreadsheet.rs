@@ -79,6 +79,10 @@ pub struct XSpreadsheet {
     pub header_fill_color: Srgb,
     pub active_fill_color: Srgb,
     pub selection_fill_color: Srgb,
+    /// Default column width for new columns (C++ `XSpreadsheet`).
+    pub default_col_width: i32,
+    /// Grid line width in pixels.
+    pub grid_line_width: i32,
 }
 
 impl XSpreadsheet {
@@ -125,6 +129,8 @@ impl XSpreadsheet {
             header_fill_color: Srgb::new(232, 232, 232),
             active_fill_color: Srgb::new(198, 220, 245),
             selection_fill_color: Srgb::new(220, 235, 250),
+            default_col_width: 84,
+            grid_line_width: 1,
         };
         // Demo data (C++ constructor).
         ss.set_cell_text(0, 0, "Part");
@@ -224,6 +230,19 @@ impl XSpreadsheet {
     }
     pub fn set_row_height(&mut self, h: i32) {
         self.row_height = h.max(1);
+    }
+    pub fn get_default_col_width(&self) -> i32 {
+        self.default_col_width
+    }
+    pub fn set_default_col_width(&mut self, w: i32) {
+        self.default_col_width = w.max(1);
+        self.col_widths = vec![self.default_col_width; self.cols as usize];
+    }
+    pub fn get_grid_line_width(&self) -> i32 {
+        self.grid_line_width
+    }
+    pub fn set_grid_line_width(&mut self, w: i32) {
+        self.grid_line_width = w.max(1);
     }
     pub fn get_frozen_rows(&self) -> i32 {
         self.frozen_rows
@@ -884,6 +903,24 @@ impl Widget for XSpreadsheet {
     }
     fn set_bounds(&mut self, x: i32, y: i32, w: i32, h: i32) {
         self.state.bounds = Rect::new(x, y, w, h);
+    }
+    fn set_grid_size(&mut self, cols: i32, rows: i32) {
+        self.set_size(cols, rows);
+    }
+    fn set_frozen_cols(&mut self, v: i32) {
+        self.set_frozen_cols(v);
+    }
+    fn set_frozen_rows(&mut self, v: i32) {
+        self.set_frozen_rows(v);
+    }
+    fn set_default_col_width(&mut self, v: i32) {
+        self.set_default_col_width(v);
+    }
+    fn set_row_height(&mut self, v: i32) {
+        self.set_row_height(v);
+    }
+    fn set_grid_line_width(&mut self, v: i32) {
+        self.set_grid_line_width(v);
     }
 
     fn draw(&self, target: &mut dyn DrawTarget, styles: &mut StyleManager) {

@@ -15,7 +15,7 @@
 //!   rect inset 3.
 
 use xframe_core::draw::{draw_polished, draw_text_centered};
-use xframe_core::{DrawTarget, Style, StyleManager};
+use xframe_core::{DrawTarget, Srgb, Style, StyleManager};
 
 use crate::state::{Key, Rect, WidgetState};
 
@@ -249,6 +249,71 @@ pub trait Widget {
     fn set_want_returns(&mut self, _v: bool) {}
     fn set_yalign(&mut self, _v: f64) {}
     fn set_checked_items(&mut self, _csv: &str) {}
+    // --- Phase 3 (Inspector properties §2.11-§2.22) ---
+    fn set_show_text(&mut self, _v: bool) {}
+    fn set_pulsing(&mut self, _v: bool) {}
+    fn set_inverted(&mut self, _v: bool) {}
+    fn set_position(&mut self, _v: f64) {}
+    fn set_position_int(&mut self, _v: i32) {}
+    fn set_min(&mut self, _v: f64) {}
+    fn set_max(&mut self, _v: f64) {}
+    fn set_fraction(&mut self, _v: f64) {}
+    fn set_digits(&mut self, _d: i32) {}
+    fn set_editable(&mut self, _v: bool) {}
+    fn set_show_week_numbers(&mut self, _v: bool) {}
+    fn set_stretch(&mut self, _v: bool) {}
+    fn set_proportional(&mut self, _v: bool) {}
+    fn set_center(&mut self, _v: bool) {}
+    fn set_tab_width(&mut self, _v: i32) {}
+    fn set_tab_position(&mut self, _v: i32) {}
+    fn set_group_index(&mut self, _v: i32) {}
+    fn set_allow_all_up(&mut self, _v: bool) {}
+    fn set_flat(&mut self, _v: bool) {}
+    fn set_view_style(&mut self, _v: i32) {}
+    fn set_grid_lines(&mut self, _v: bool) {}
+    fn set_row_select(&mut self, _v: bool) {}
+    fn set_sort_type(&mut self, _v: i32) {}
+    fn set_indent(&mut self, _v: i32) {}
+    fn set_show_buttons(&mut self, _v: bool) {}
+    fn set_show_lines(&mut self, _v: bool) {}
+    fn set_show_root(&mut self, _v: bool) {}
+    fn set_min_size(&mut self, _v: i32) {}
+    fn set_resize_style(&mut self, _v: i32) {}
+    fn set_auto_snap(&mut self, _v: bool) {}
+    fn set_size_grip(&mut self, _v: bool) {}
+    fn set_show_captions(&mut self, _v: bool) {}
+    fn set_button_width(&mut self, _v: i32) {}
+    fn set_button_height(&mut self, _v: i32) {}
+    fn set_shape(&mut self, _v: i32) {}
+    fn set_pen_color(&mut self, _c: Srgb) {}
+    fn set_pen_width(&mut self, _v: i32) {}
+    fn set_frozen_cols(&mut self, _v: i32) {}
+    fn set_frozen_rows(&mut self, _v: i32) {}
+    fn set_default_col_width(&mut self, _v: i32) {}
+    fn set_grid_line_width(&mut self, _v: i32) {}
+    fn set_grid_size(&mut self, _cols: i32, _rows: i32) {}
+    fn set_inset(&mut self, _v: i32) {}
+    fn set_top_inset(&mut self, _v: i32) {}
+    fn set_header_height(&mut self, _v: i32) {}
+    fn set_headers_visible(&mut self, _v: bool) {}
+    fn set_current_page(&mut self, _v: i32) {}
+    fn set_tab_height(&mut self, _v: i32) {}
+    fn set_pixel_size(&mut self, _v: i32) {}
+    fn set_filename(&mut self, _v: &str) {}
+    fn set_date(&mut self, _y: i32, _m: i32, _d: i32) {}
+    fn set_orientation(&mut self, _v: i32) {}
+    fn set_bar_color_rgb(&mut self, _r: u8, _g: u8, _b: u8) {}
+    fn set_trough_color_rgb(&mut self, _r: u8, _g: u8, _b: u8) {}
+    fn set_grid_color_rgb(&mut self, _r: u8, _g: u8, _b: u8) {}
+    fn set_selected_fill_color_rgb(&mut self, _r: u8, _g: u8, _b: u8) {}
+    fn set_selected_text_color_rgb(&mut self, _r: u8, _g: u8, _b: u8) {}
+    fn set_today_color_rgb(&mut self, _r: u8, _g: u8, _b: u8) {}
+    fn set_dim_text_color_rgb(&mut self, _r: u8, _g: u8, _b: u8) {}
+    fn set_weekends_color_rgb(&mut self, _r: u8, _g: u8, _b: u8) {}
+    fn set_disabled_color_rgb(&mut self, _r: u8, _g: u8, _b: u8) {}
+    fn set_default_color_rgb(&mut self, _r: u8, _g: u8, _b: u8) {}
+    fn set_none_color_rgb(&mut self, _r: u8, _g: u8, _b: u8) {}
+    fn set_fill_color(&mut self, _c: Srgb) {}
     fn set_max_length(&mut self, _v: i32) {}
     fn set_xalign(&mut self, _v: f64) {}
 
