@@ -402,3 +402,33 @@ fn render_test_geometry_sma_and_rsi_panes() {
     assert_eq!(mpts.len(), 2, "MACD plots line + signal");
     assert!(mpts.iter().all(|lp| !lp.points.is_empty()));
 }
+
+#[test]
+fn line_color_override_and_params() {
+    // Getter/setter pass: line colour override + parameter accessors.
+    let bars = load_csv("tests/data/SPY_fake_long.csv");
+    let area = PlotArea::new(4.0, 4.0, 472.0, 292.0, 0, 60, 0.0, 300.0);
+    let mut sma = make_indicator("SMA").unwrap();
+    let def_color = sma.get_line_color();
+    assert_eq!(sma.color(), def_color);
+    assert_eq!(sma.get_param(0), Some(20.0));
+    let pts0 = sma.line_points(&area, &bars);
+    assert!(!pts0.is_empty());
+    assert_eq!(pts0[0].color, xframe_indicators::plot::line_color(def_color, 0));
+    sma.set_line_color(3);
+    assert_eq!(sma.get_line_color(), 3);
+    let pts1 = sma.line_points(&area, &bars);
+    assert_eq!(pts1[0].color, xframe_indicators::plot::line_color(3, 0));
+    assert_ne!(pts1[0].color, pts0[0].color);
+    // Parameters: a different period recomputes the lines (no desync:
+    // compute() re-derives from params on every call).
+    sma.set_param(0, 5.0);
+    assert_eq!(sma.get_param(0), Some(5.0));
+    let pts2 = sma.line_points(&area, &bars);
+    assert_ne!(pts2[0].points, pts0[0].points);
+    sma.set_params(vec![20.0]);
+    assert_eq!(sma.get_param(0), Some(20.0));
+    assert_eq!(sma.get_param(99), None);
+    sma.set_param(99, 1.0); // out of range: no-op, no panic
+    assert_eq!(sma.get_param(99), None);
+}

@@ -25,7 +25,7 @@
 //! their candles are drawn.
 
 use xframe_core::draw::{draw_text_at, draw_text_left, draw_triangle_down, draw_triangle_up};
-use xframe_core::{DrawTarget, StyleManager};
+use xframe_core::{DrawTarget, Srgb, StyleManager};
 
 use xframe_indicators::plot::{candle_scale, PlotArea};
 use xframe_indicators::{find_def, parse_params, Bar, Indicator, Lines, PlotKind, Style as IndStyle};
@@ -78,7 +78,7 @@ pub fn demo_bars(n: usize) -> Vec<Bar> {
     bars
 }
 
-/// Candle rendering style for an `Ind*` widget. The C++ headers use
+/// Candle rendering colours for an `Ind*` widget. The C++ headers use
 /// three palettes, and the `fdi` def's `plot_kind` does not record
 /// which one a widget uses:
 /// * `Muted`: the `pane_` template (`draw_candles` gated by `!pane_`,
@@ -87,11 +87,15 @@ pub fn demo_bars(n: usize) -> Vec<Bar> {
 ///   down (200, 30, 30).
 /// * `Grey`: the grey-overlay template: light-grey (180, 180, 180)
 ///   bodies on the price scale, no wicks.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum CandleStyle {
-    Muted,
-    Standard,
-    Grey,
+/// Returns (up, down, wicks).
+fn candle_colors(name: &str) -> (Srgb, Srgb, bool) {
+    if CANDLES_MUTED.binary_search(&name).is_ok() {
+        (Srgb::new(150, 190, 150), Srgb::new(210, 130, 130), true)
+    } else if CANDLES_GREY.binary_search(&name).is_ok() {
+        (Srgb::new(180, 180, 180), Srgb::new(180, 180, 180), false)
+    } else {
+        (Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), true)
+    }
 }
 
 /// Widgets whose C++ main uses `make_seeded_series(120, 42)` (85 of
@@ -162,17 +166,6 @@ fn demo_bar_count(name: &str) -> usize {
     }
 }
 
-/// Candle palette for a widget, from its C++ header.
-fn candle_style(name: &str) -> CandleStyle {
-    if CANDLES_MUTED.binary_search(&name).is_ok() {
-        CandleStyle::Muted
-    } else if CANDLES_GREY.binary_search(&name).is_ok() {
-        CandleStyle::Grey
-    } else {
-        CandleStyle::Standard
-    }
-}
-
 /// One indicator widget (the inner implementation; the `Widget` trait
 /// impl lives on `archetypes::IndicatorWidget`, which delegates here).
 pub struct IndicatorWidget {
@@ -186,6 +179,12 @@ pub struct IndicatorWidget {
     pub line: Option<usize>,
     pub bars: Vec<Bar>,
     pub view: PlotView,
+    /// Chart background / grid / candle colours (were hardcoded in `draw`).
+    pub background_color: Srgb,
+    pub grid_color: Srgb,
+    pub candle_up_color: Srgb,
+    pub candle_down_color: Srgb,
+    pub candle_wicks: bool,
     pub dragging: bool,
     pub drag_start_x: i32,
     pub drag_start_first: f64,
@@ -205,6 +204,7 @@ impl IndicatorWidget {
         if ZOOMED_ONCE.binary_search(&name).is_ok() {
             view.count = 200.0;
         }
+        let (candle_up_color, candle_down_color, candle_wicks) = candle_colors(name);
         IndicatorWidget {
             view,
             state,
@@ -212,6 +212,11 @@ impl IndicatorWidget {
             indicator,
             line: None,
             bars: demo_bars(demo_bar_count(name)),
+            background_color: Srgb::new(255, 255, 255),
+            grid_color: Srgb::new(225, 225, 225),
+            candle_up_color,
+            candle_down_color,
+            candle_wicks,
             dragging: false,
             drag_start_x: 0,
             drag_start_first: 0.0,
@@ -240,6 +245,88 @@ impl IndicatorWidget {
     pub fn set_bars(&mut self, bars: Vec<Bar>) {
         self.bars = bars;
         self.view.reset(self.bars.len());
+    }
+
+    /// Background colour (default white, as before).
+    pub fn get_background_color(&self) -> Srgb {
+        self.background_color
+    }
+    pub fn set_background_color(&mut self, c: Srgb) {
+        self.background_color = c;
+    }
+    /// Grid-line colour (default (225,225,225), as before).
+    pub fn get_grid_color(&self) -> Srgb {
+        self.grid_color
+    }
+    pub fn set_grid_color(&mut self, c: Srgb) {
+        self.grid_color = c;
+    }
+    /// Candle up/down colours and wicks (defaults from the C++ header
+    /// palette for this widget, as before).
+    pub fn get_candle_up_color(&self) -> Srgb {
+        self.candle_up_color
+    }
+    pub fn set_candle_up_color(&mut self, c: Srgb) {
+        self.candle_up_color = c;
+    }
+    pub fn get_candle_down_color(&self) -> Srgb {
+        self.candle_down_color
+    }
+    pub fn set_candle_down_color(&mut self, c: Srgb) {
+        self.candle_down_color = c;
+    }
+    pub fn get_candle_wicks(&self) -> bool {
+        self.candle_wicks
+    }
+    pub fn set_candle_wicks(&mut self, v: bool) {
+        self.candle_wicks = v;
+    }
+    /// Registry line index for multi-line defs (read-only: from the registry).
+    pub fn get_line_index(&self) -> Option<usize> {
+        self.line
+    }
+    /// Indicator line colour (palette index; `None` when this widget has
+    /// no `fdi` def). Delegates to `xframe_indicators::Indicator`.
+    pub fn get_line_color(&self) -> Option<i32> {
+        self.indicator.as_ref().map(|ind| ind.get_line_color())
+    }
+    pub fn set_line_color(&mut self, color: i32) {
+        if let Some(ind) = self.indicator.as_mut() {
+            ind.set_line_color(color);
+        }
+    }
+    /// Indicator parameters by index (`None` when no def / out of range).
+    pub fn get_param(&self, index: usize) -> Option<f64> {
+        self.indicator.as_ref().and_then(|ind| ind.get_param(index))
+    }
+    pub fn set_param(&mut self, index: usize, value: f64) {
+        if let Some(ind) = self.indicator.as_mut() {
+            ind.set_param(index, value);
+        }
+    }
+    /// View accessors (as on `XGraph`).
+    pub fn set_y_range(&mut self, lo: f64, hi: f64) {
+        self.view.auto_y = false;
+        self.view.y_min = lo;
+        self.view.y_max = hi;
+    }
+    pub fn set_auto_y(&mut self, on: bool) {
+        self.view.auto_y = on;
+    }
+    pub fn view_first(&self) -> f64 {
+        self.view.first
+    }
+    pub fn view_count(&self) -> f64 {
+        self.view.effective_count(self.bars.len())
+    }
+    pub fn zoom_at(&mut self, factor: f64, frac_x: f64) {
+        let total = self.bars.len();
+        self.view.zoom_at(total, factor, frac_x);
+        self.fire_view_change();
+    }
+    pub fn reset_view(&mut self) {
+        self.view.reset(self.bars.len());
+        self.fire_view_change();
     }
 
     fn fire_view_change(&mut self) {
@@ -318,14 +405,14 @@ impl IndicatorWidget {
             hi,
         );
         // Background.
-        target.set_foreground(0xffffff);
+        target.set_foreground(self.background_color.to_pixel());
         target.fill_rect(b.x, b.y, b.w, b.h);
         // Grid + y labels (left gutter, as in XGraph).
         let step = PlotView::nice_step(hi - lo, 6);
         let mut v = (lo / step).ceil() * step;
         while v <= hi {
             let gy = self.view.y_at(v, lo, hi);
-            target.set_foreground(0xe1e1e1);
+            target.set_foreground(self.grid_color.to_pixel());
             target.draw_line(
                 self.view.plot_x(),
                 gy,
@@ -362,11 +449,11 @@ impl IndicatorWidget {
                 if cx < px || cx > px + pw {
                     continue;
                 }
-                let (up, down, wicks) = match candle_style(&self.state.name) {
-                    CandleStyle::Muted => (0x96be96, 0xd28282, true),
-                    CandleStyle::Grey => (0xb4b4b4, 0xb4b4b4, false),
-                    CandleStyle::Standard => (0x009600, 0xc81e1e, true),
-                };
+                let (up, down, wicks) = (
+                    self.candle_up_color.to_pixel(),
+                    self.candle_down_color.to_pixel(),
+                    self.candle_wicks,
+                );
                 let col = if bar.close >= bar.open { up } else { down };
                 target.set_foreground(col);
                 let y_hi = self.view.y_at(bar.high, lo, hi);
@@ -389,8 +476,7 @@ impl IndicatorWidget {
                         Some(j) if j < lines.len() => vec![lines[j].clone()],
                         _ => lines.clone(),
                     };
-                    for rect in
-                        xframe_indicators::plot::bar_rects(ind.def(), &shown, &area, &self.bars)
+                    for rect in ind.bar_rects(&shown, &area, &self.bars)
                     {
                         let (r, g, bl) = (
                             (rect.color[0] * 255.0) as u32,
@@ -641,9 +727,18 @@ mod indicator_tests {
         assert_eq!(demo_bar_count("IndAutocorrelation"), 250);
         assert!(ZOOMED_ONCE.binary_search(&"IndBollingerBands").is_ok());
         assert!(ZOOMED_ONCE.binary_search(&"IndSMA").is_err());
-        assert_eq!(candle_style("IndSMA"), CandleStyle::Muted);
-        assert_eq!(candle_style("IndBollingerBands"), CandleStyle::Standard);
-        assert_eq!(candle_style("IndGannHiLoActivator"), CandleStyle::Grey);
+        assert_eq!(
+            candle_colors("IndSMA"),
+            (Srgb::new(150, 190, 150), Srgb::new(210, 130, 130), true)
+        );
+        assert_eq!(
+            candle_colors("IndBollingerBands"),
+            (Srgb::new(0, 150, 0), Srgb::new(200, 30, 30), true)
+        );
+        assert_eq!(
+            candle_colors("IndGannHiLoActivator"),
+            (Srgb::new(180, 180, 180), Srgb::new(180, 180, 180), false)
+        );
         assert!(NO_DEF_CANDLES.binary_search(&"IndAutocorrelation").is_err());
         assert!(NO_DEF_CANDLES.binary_search(&"IndChandeKrollStop").is_ok());
         assert!(NO_DEF_CANDLES.binary_search(&"IndVolatilityStop").is_ok());

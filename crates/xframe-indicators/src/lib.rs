@@ -108,11 +108,27 @@ pub fn indicator_names() -> Vec<&'static str> {
 pub struct Indicator {
     def: &'static Def,
     params: Vec<f64>,
+    /// Line-colour override (palette index): `None` means the def's
+    /// `color` (C++ `set_line_color` / `get_line_color`).
+    color_override: Option<i32>,
 }
 
 impl Indicator {
     pub fn new(def: &'static Def, params: Vec<f64>) -> Indicator {
-        Indicator { def, params }
+        Indicator {
+            def,
+            params,
+            color_override: None,
+        }
+    }
+
+    /// Effective definition (a copy with the colour override applied).
+    fn effective_def(&self) -> Def {
+        let mut d = *self.def;
+        if let Some(c) = self.color_override {
+            d.color = c;
+        }
+        d
     }
 
     pub fn name(&self) -> &'static str {
@@ -127,12 +143,45 @@ impl Indicator {
         self.def.style
     }
 
+    /// Line colour (palette index): the override when set, else the def's.
     pub fn color(&self) -> i32 {
-        self.def.color
+        self.color_override.unwrap_or(self.def.color)
+    }
+
+    /// Line colour (palette index), as in C++ `get_line_color`.
+    pub fn get_line_color(&self) -> i32 {
+        self.color()
+    }
+
+    /// Line colour (palette index), as in C++ `set_line_color`. Assigns
+    /// state only; the next `compute` / draw picks it up.
+    pub fn set_line_color(&mut self, color: i32) {
+        self.color_override = Some(color);
     }
 
     pub fn params(&self) -> &[f64] {
         &self.params
+    }
+
+    /// One parameter by index (C++ `get_period` / `get_mult` are
+    /// positional reads of these). `None` when out of range.
+    pub fn get_param(&self, index: usize) -> Option<f64> {
+        self.params.get(index).copied()
+    }
+
+    /// Set one parameter by index (no-op when out of range). Unlike the
+    /// C++ widgets, lines are recomputed from the parameters on every
+    /// `compute` call, so a setter cannot desync them (the reason the C
+    /// pass added no `set_period` does not apply here).
+    pub fn set_param(&mut self, index: usize, value: f64) {
+        if let Some(p) = self.params.get_mut(index) {
+            *p = value;
+        }
+    }
+
+    /// Replace all parameters.
+    pub fn set_params(&mut self, params: Vec<f64>) {
+        self.params = params;
     }
 
     pub fn def(&self) -> &'static Def {
@@ -146,12 +195,25 @@ impl Indicator {
 
     /// Line-plot geometry for this indicator in `area` (see [`plot`]).
     pub fn line_points(&self, area: &PlotArea, bars: &[Bar]) -> Vec<LinePoints> {
-        plot::line_points(self.def, &self.compute(bars), area, bars)
+        let def = self.effective_def();
+        plot::line_points(&def, &self.compute(bars), area, bars)
     }
 
     /// Marker triangles for a `Markers` indicator in `area` (see [`plot`]).
     pub fn markers(&self, area: &PlotArea, bars: &[Bar]) -> Vec<Marker> {
-        plot::markers(self.def, &self.compute(bars), area, bars)
+        let def = self.effective_def();
+        plot::markers(&def, &self.compute(bars), area, bars)
+    }
+
+    /// Bar rectangles for a `Bars` indicator in `area` (see [`plot`]).
+    pub fn bar_rects(
+        &self,
+        lines: &Lines,
+        area: &PlotArea,
+        bars: &[Bar],
+    ) -> Vec<plot::BarRect> {
+        let def = self.effective_def();
+        plot::bar_rects(&def, lines, area, bars)
     }
 }
 

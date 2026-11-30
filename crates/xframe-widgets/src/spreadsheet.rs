@@ -12,7 +12,7 @@
 use std::collections::HashSet;
 
 use xframe_core::draw::draw_text_at;
-use xframe_core::{DrawTarget, StyleManager};
+use xframe_core::{DrawTarget, Srgb, StyleManager};
 
 use crate::state::{button, Key, Rect, WidgetState};
 use crate::widget::{resolve_style, Archetype, Widget};
@@ -73,6 +73,12 @@ pub struct XSpreadsheet {
     pub clipboard: String,
     pub on_cell_change: Option<Box<dyn FnMut(i32, i32)>>,
     pub on_select_cell: Option<Box<dyn FnMut(i32, i32)>>,
+    /// Grid colours (were hardcoded literals in `draw`).
+    pub background_color: Srgb,
+    pub grid_color: Srgb,
+    pub header_fill_color: Srgb,
+    pub active_fill_color: Srgb,
+    pub selection_fill_color: Srgb,
 }
 
 impl XSpreadsheet {
@@ -114,6 +120,11 @@ impl XSpreadsheet {
             clipboard: String::new(),
             on_cell_change: None,
             on_select_cell: None,
+            background_color: Srgb::new(255, 255, 255),
+            grid_color: Srgb::new(205, 205, 205),
+            header_fill_color: Srgb::new(232, 232, 232),
+            active_fill_color: Srgb::new(198, 220, 245),
+            selection_fill_color: Srgb::new(220, 235, 250),
         };
         // Demo data (C++ constructor).
         ss.set_cell_text(0, 0, "Part");
@@ -175,6 +186,53 @@ impl XSpreadsheet {
 
     pub fn set_frozen_cols(&mut self, n: i32) {
         self.frozen_cols = n.max(0);
+    }
+
+    /// Grid colours (defaults are the values `draw` hardcoded before).
+    pub fn get_background_color(&self) -> Srgb {
+        self.background_color
+    }
+    pub fn set_background_color(&mut self, c: Srgb) {
+        self.background_color = c;
+    }
+    pub fn get_grid_color(&self) -> Srgb {
+        self.grid_color
+    }
+    pub fn set_grid_color(&mut self, c: Srgb) {
+        self.grid_color = c;
+    }
+    pub fn get_header_fill_color(&self) -> Srgb {
+        self.header_fill_color
+    }
+    pub fn set_header_fill_color(&mut self, c: Srgb) {
+        self.header_fill_color = c;
+    }
+    pub fn get_active_fill_color(&self) -> Srgb {
+        self.active_fill_color
+    }
+    pub fn set_active_fill_color(&mut self, c: Srgb) {
+        self.active_fill_color = c;
+    }
+    pub fn get_selection_fill_color(&self) -> Srgb {
+        self.selection_fill_color
+    }
+    pub fn set_selection_fill_color(&mut self, c: Srgb) {
+        self.selection_fill_color = c;
+    }
+    pub fn get_row_height(&self) -> i32 {
+        self.row_height
+    }
+    pub fn set_row_height(&mut self, h: i32) {
+        self.row_height = h.max(1);
+    }
+    pub fn get_frozen_rows(&self) -> i32 {
+        self.frozen_rows
+    }
+    pub fn get_frozen_cols(&self) -> i32 {
+        self.frozen_cols
+    }
+    pub fn get_active_cell(&self) -> (i32, i32) {
+        (self.active_col, self.active_row)
     }
 
     /// C++ `col_name`: 0 -> "A", 25 -> "Z", 26 -> "AA".
@@ -834,12 +892,7 @@ impl Widget for XSpreadsheet {
         }
         let style = resolve_style(styles, &self.state.style_name);
         let b = self.state.bounds;
-        let white = 0xffffffu32;
-        let grid = 0xcdcdcdu32;
-        let header_fill = 0xe8e8e8u32;
-        let active_fill = 0xc6dcf5u32;
-        let sel_fill = 0xdcebfa_u32;
-        target.set_foreground(white);
+        target.set_foreground(self.background_color.to_pixel());
         target.fill_rect(b.x, b.y, b.w, b.h);
         let (fc0, lc0) = self.visible_cols();
         let (fr0, lr0) = self.visible_rows();
@@ -854,10 +907,10 @@ impl Widget for XSpreadsheet {
             let cy = self.row_top(r);
             let cw = self.col_widths[c as usize];
             if in_sel(c, r) && !(c == self.active_col && r == self.active_row) {
-                target.set_foreground(sel_fill);
+                target.set_foreground(self.selection_fill_color.to_pixel());
                 target.fill_rect(cx, cy, cw, self.row_height);
             }
-            target.set_foreground(grid);
+            target.set_foreground(self.grid_color.to_pixel());
             target.draw_rect(cx, cy, cw, self.row_height);
             let disp = self.get_cell_display(c, r);
             if !disp.is_empty() && !(self.editing && c == self.active_col && r == self.active_row)
@@ -889,16 +942,16 @@ impl Widget for XSpreadsheet {
             }
         }
         // Column headers.
-        target.set_foreground(header_fill);
+        target.set_foreground(self.header_fill_color.to_pixel());
         target.fill_rect(b.x, b.y, b.w, self.header_h);
         let draw_col_header = |target: &mut dyn DrawTarget, c: i32| {
             let cx = self.col_left(c);
             let cw = self.col_widths[c as usize];
             if c >= self.active_col.min(self.sel_col) && c <= self.active_col.max(self.sel_col) {
-                target.set_foreground(active_fill);
+                target.set_foreground(self.active_fill_color.to_pixel());
                 target.fill_rect(cx, b.y, cw, self.header_h);
             }
-            target.set_foreground(grid);
+            target.set_foreground(self.grid_color.to_pixel());
             target.draw_rect(cx, b.y, cw, self.header_h);
             let nm = Self::col_name(c);
             let tw = style.text_width(&nm);
@@ -911,15 +964,15 @@ impl Widget for XSpreadsheet {
             draw_col_header(target, c);
         }
         // Row headers.
-        target.set_foreground(header_fill);
+        target.set_foreground(self.header_fill_color.to_pixel());
         target.fill_rect(b.x, b.y + self.header_h, self.header_w, b.h - self.header_h);
         let draw_row_header = |target: &mut dyn DrawTarget, r: i32| {
             let cy = self.row_top(r);
             if r >= self.active_row.min(self.sel_row) && r <= self.active_row.max(self.sel_row) {
-                target.set_foreground(active_fill);
+                target.set_foreground(self.active_fill_color.to_pixel());
                 target.fill_rect(b.x, cy, self.header_w, self.row_height);
             }
-            target.set_foreground(grid);
+            target.set_foreground(self.grid_color.to_pixel());
             target.draw_rect(b.x, cy, self.header_w, self.row_height);
             let nm = format!("{}", r + 1);
             let tw = style.text_width(&nm);
@@ -938,9 +991,9 @@ impl Widget for XSpreadsheet {
             draw_row_header(target, r);
         }
         // Corner box.
-        target.set_foreground(header_fill);
+        target.set_foreground(self.header_fill_color.to_pixel());
         target.fill_rect(b.x, b.y, self.header_w, self.header_h);
-        target.set_foreground(grid);
+        target.set_foreground(self.grid_color.to_pixel());
         target.draw_rect(b.x, b.y, self.header_w, self.header_h);
         // Frozen separator.
         if self.frozen_rows > 0 {
@@ -960,7 +1013,7 @@ impl Widget for XSpreadsheet {
             target.draw_rect(cx, cy, cw, self.row_height);
             target.set_line_width(1);
             if self.editing {
-                target.set_foreground(white);
+                target.set_foreground(self.background_color.to_pixel());
                 target.fill_rect(cx + 1, cy + 1, cw - 2, self.row_height - 2);
                 draw_text_at(
                     target,

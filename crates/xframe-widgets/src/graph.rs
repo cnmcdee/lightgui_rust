@@ -273,6 +273,8 @@ pub struct XGraph {
     pub kind: String,
     pub series: Vec<GraphSeries>,
     pub x_labels: Vec<String>,
+    /// Grid-line colour (was hardcoded 0xe1e1e1 in `draw`).
+    pub grid_color: Srgb,
     pub view: PlotView,
     pub dragging: bool,
     pub drag_start_x: i32,
@@ -298,6 +300,7 @@ impl XGraph {
             kind: kind.to_string(),
             series: Vec::new(),
             x_labels: Vec::new(),
+            grid_color: Srgb::new(225, 225, 225),
             dragging: false,
             drag_start_x: 0,
             drag_start_first: 0.0,
@@ -356,6 +359,24 @@ impl XGraph {
             s.up_color = up;
             s.down_color = down;
         }
+    }
+
+    /// Series line colour (default per `add_line_series` / `add_ohlc_series`).
+    pub fn get_series_color(&self, index: usize) -> Option<Srgb> {
+        self.series.get(index).map(|s| s.color)
+    }
+    pub fn set_series_color(&mut self, index: usize, color: Srgb) {
+        if let Some(s) = self.series.get_mut(index) {
+            s.color = color;
+        }
+    }
+
+    /// Grid-line colour (default (225,225,225), as before).
+    pub fn get_grid_color(&self) -> Srgb {
+        self.grid_color
+    }
+    pub fn set_grid_color(&mut self, c: Srgb) {
+        self.grid_color = c;
     }
 
     pub fn set_x_labels(&mut self, labels: Vec<String>) {
@@ -532,7 +553,7 @@ impl Widget for XGraph {
         let mut v = (lo / step).ceil() * step;
         while v <= hi {
             let gy = self.view.y_at(v, lo, hi);
-            target.set_foreground(0xe1e1e1);
+            target.set_foreground(self.grid_color.to_pixel());
             target.draw_line(
                 self.view.plot_x(),
                 gy,
