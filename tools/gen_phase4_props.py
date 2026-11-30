@@ -20,6 +20,12 @@ def fmt_num(v):
     s = ("%.10f" % v).rstrip("0").rstrip(".")
     return s if s else "0"
 
+def fmt_f64(v):
+    # Rust float literal: in a const context an integer literal does NOT
+    # infer as f64 (E0308), so always emit a '.' (e.g. 100000.0, 0.01).
+    s = fmt_num(v)
+    return s if ("." in s or "e" in s) else s + ".0"
+
 def srgb_to_rgb(init):
     m = re.match(r"(?:Srgb)?\{([^}]*)\}", init)
     if not m: return None
@@ -370,7 +376,7 @@ def main():
                     out.append('    PropDef::n("%s", K::%s, "%s"),' % (prop, kind, default))
                 else:
                     out.append('    PropDef::r("%s", K::%s, "%s", %s, %s),' % (
-                        prop, kind, default, fmt_num(lo), fmt_num(hi)))
+                        prop, kind, default, fmt_f64(lo), fmt_f64(hi)))
             out.append("];")
         out.append("// Dispatch arms (exact XFrame class names) for props_for's match.")
         for w in sorted(all_props):
