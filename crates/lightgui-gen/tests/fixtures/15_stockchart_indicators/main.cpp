@@ -37,7 +37,7 @@ int main() {
     StockChart_001.w.set_up_color(Srgb{0, 200, 0});
     StockChart_001.w.set_down_color(Srgb{220, 0, 0});
     // NOTE: StockChart design data not representable through the StockCandlestickChart API:
-    //   data-file: "/tmp/lightgui-xframe-fixtures/15_stockchart_indicators/SPY_fake_long.csv"
+    //   data-file: "/tmp/genprobe3/15_stockchart_indicators/SPY_fake_long.csv"
     //   indicators: "SMA(20), EMA(50), Bollinger Bands, RSI, MACD, Engulfing"
     //   scale-mode: 0 (0 = price, 1 = percent)
     std::vector<lg::IWidget*> widgets = { &StockChart_001 };

@@ -37,7 +37,7 @@ int main() {
     StockChart_001.w.set_up_color(Srgb{0, 200, 0});
     StockChart_001.w.set_down_color(Srgb{220, 0, 0});
     // NOTE: StockChart design data not representable through the StockCandlestickChart API:
-    //   data-file: "/tmp/lightgui-xframe-fixtures/14_stockchart/SPY_fake.csv"
+    //   data-file: "/tmp/genprobe3/14_stockchart/SPY_fake.csv"
     //   scale-mode: 0 (0 = price, 1 = percent)
     lg::Holder<GtkLabel> Label_001(display, screen, window, gc, &styles, 10, 340, 100, 24);
     Label_001.w.set_text("Label_001");

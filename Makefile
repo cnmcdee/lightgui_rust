@@ -13,7 +13,23 @@
 LIGHTGUI_SRC ?= /opt/lightgui
 PY ?= python3
 
-.PHONY: regen check check-registry check-palette check-props check-events check-indicators
+.PHONY: regen check check-registry check-palette check-props check-events check-indicators install
+
+# Install the XFrame widget headers (header-only) so generated apps
+# build on any machine where LightGUI is installed. The headers live
+# in the C repo ($(LIGHTGUI_SRC)/widgets); this just copies them to
+# $(PREFIX)/include/lightgui. The Rust generator emits the same
+# default include path as the C generator.
+PREFIX ?= /usr/local
+INCLUDEDIR ?= $(PREFIX)/include/lightgui
+
+install:
+	@echo "Installing LightGUI widget headers to $(INCLUDEDIR)"
+	@mkdir -p $(INCLUDEDIR)
+	@cd $(LIGHTGUI_SRC)/widgets && find common core components -name '*.h' | while read f; do \
+		install -D -m 644 "$$f" "$(INCLUDEDIR)/$$f"; \
+	done
+	@echo "Installed $$(find $(LIGHTGUI_SRC)/widgets/common $(LIGHTGUI_SRC)/widgets/core $(LIGHTGUI_SRC)/widgets/components -name '*.h' | wc -l) headers to $(INCLUDEDIR)"
 
 regen:
 	LIGHTGUI_SRC=$(LIGHTGUI_SRC) $(PY) tools/extract_all.py

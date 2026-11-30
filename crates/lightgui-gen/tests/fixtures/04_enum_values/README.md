@@ -10,7 +10,7 @@ cmake -S . -B build && cmake --build build   # or: make
 
 Both need the XFrame widget sources from the LightGUI repo
 (`widgets/common/registry.h`). Default location is
-`/opt/lightgui/widgets`; override with
+`/usr/local/include/lightgui`; override with
 `-DLIGHTGUI_WIDGETS_DIR=<path>` (CMake) or
 `make WIDGETS_DIR=<path>`.
 
