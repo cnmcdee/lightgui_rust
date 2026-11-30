@@ -57,6 +57,8 @@ use EventKind as K;
 
 /// The connectable events for a widget type (`&[]` when it has none).
 pub fn events_for(widget_type: &str) -> &'static [EventDef] {
+    // XFrame class names resolve through their palette kind.
+    let widget_type = crate::model::class_kind(widget_type).unwrap_or(widget_type);
     match widget_type {
         "Button" => &[EventDef {
             signal: "clicked",
@@ -304,6 +306,7 @@ pub fn events_for(widget_type: &str) -> &'static [EventDef] {
 /// Why a type with no events has none (shown in the Events pane so the
 /// absence is explicit, not an omission).
 pub fn no_events_note(widget_type: &str) -> &'static str {
+    let widget_type = crate::model::class_kind(widget_type).unwrap_or(widget_type);
     match widget_type {
         "Label" => "Display-only: no widget-specific signal (mouse handlers still apply).",
         "Frame" | "GroupBox" | "Panel" => {
@@ -356,6 +359,14 @@ mod tests {
         // Types with no events carry a note, not an omission.
         assert!(!no_events_note("Label").is_empty());
         assert!(!no_events_note("Splitter").contains("connect the signals"));
+    }
+
+    #[test]
+    fn xframe_class_names_resolve() {
+        assert_eq!(events_for("GtkButton").len(), 1);
+        assert_eq!(events_for("GtkButton")[0].signal, "clicked");
+        assert!(events_for("IndRSI").is_empty());
+        assert!(!no_events_note("GtkLabel").is_empty());
     }
 
     #[test]

@@ -10,7 +10,9 @@ use std::collections::BTreeMap;
 pub struct Widget {
     /// e.g. `"Button_001"`.
     pub name: String,
-    /// Palette type key, e.g. `"Button"`.
+    /// XFrame class name, e.g. `"GtkButton"`. (Legacy GTK palette keys
+    /// like `"Button"` are still understood by `class_kind` and by the
+    /// generator, but the designer only ever stores class names.)
     pub widget_type: String,
     pub x: i32,
     pub y: i32,
@@ -358,6 +360,67 @@ pub fn find_type(key: &str) -> Option<&'static TypeInfo> {
     KTYPES.iter().find(|t| t.key == key)
 }
 
+/// XFrame class name -> designer kind (reverse of the generator's
+/// `kXFrameMap`: the C++ generator maps each GTK palette key to its
+/// XFrame class; this maps the class back so the property/event tables
+/// — still keyed by the palette kind — keep working for XFrame-only
+/// designs, whose `widget_type` is the class name, e.g. `"GtkButton"`.
+/// Three kinds share one class (`Frame`/`GroupBox`/`Panel` -> `GtkFrame`);
+/// the reverse maps to `Frame` (same property table). `TrackBar` also
+/// shares `GtkScale` with `Scale`; the reverse maps to `Scale`.
+/// Classes with no palette-kind equivalent (`TButton`, `IndRSI`, ...)
+/// return `None`: they get the generic XFrame property table.
+pub fn class_kind(class: &str) -> Option<&'static str> {
+    Some(match class {
+        "GtkButton" => "Button",
+        "GtkLabel" => "Label",
+        "GtkEntry" => "Entry",
+        "GtkCheckButton" => "Checkbutton",
+        "GtkRadioButton" => "Radiobutton",
+        "GtkFrame" => "Frame",
+        "GtkComboBoxText" => "Combobox",
+        "GtkListBox" => "Listbox",
+        "GtkMenuButton" => "Menubutton",
+        "GtkDrawingArea" => "Canvas",
+        "GtkScale" => "Scale",
+        "GtkScrollbar" => "Scrollbar",
+        "GtkTextView" => "Text",
+        "GtkWindow" => "Toplevel",
+        "XSpreadsheet" => "Spreadsheet",
+        "StockCandlestickChart" => "StockChart",
+        "TMemo" => "Memo",
+        "GtkNotebook" => "Notebook",
+        "GtkScrolledWindow" => "ScrollBox",
+        "GtkPaned" => "Splitter",
+        "GtkStatusbar" => "StatusBar",
+        "GtkToolbar" => "ToolBar",
+        "GtkMenuBar" => "MenuBar",
+        "GtkSpinButton" => "SpinEdit",
+        "GtkProgressBar" => "ProgressBar",
+        "GtkCalendar" => "DateTimePicker",
+        "GtkColorButton" => "ColorBox",
+        "GtkListView" => "ListView",
+        "GtkTreeView" => "TreeView",
+        "XGraph" => "Plot",
+        "GtkImage" => "Image",
+        _ => return None,
+    })
+}
+
+/// A plausible XFrame class name straight from an XFrame-only .fdj:
+/// capitalised identifier, e.g. `GtkButton`, `StockLineChart`, `TMemo`,
+/// `XGraph` (same rule as the C++ generator's `looks_like_class`).
+pub fn looks_like_class(key: &str) -> bool {
+    let mut chars = key.chars();
+    let Some(first) = chars.next() else {
+        return false;
+    };
+    if !first.is_ascii_uppercase() {
+        return false;
+    }
+    key.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -369,6 +432,26 @@ mod tests {
         assert_eq!(find_type("StockChart").unwrap().def_height, 200);
         assert!(find_type("Nope").is_none());
         assert!(KTYPES.iter().all(|t| t.phase1));
+    }
+
+    #[test]
+    fn class_kind_spot_checks() {
+        assert_eq!(class_kind("GtkButton"), Some("Button"));
+        assert_eq!(class_kind("GtkFrame"), Some("Frame"));
+        assert_eq!(class_kind("StockCandlestickChart"), Some("StockChart"));
+        assert_eq!(class_kind("TMemo"), Some("Memo"));
+        assert_eq!(class_kind("XGraph"), Some("Plot"));
+        assert_eq!(class_kind("IndRSI"), None);
+        assert_eq!(class_kind("TButton"), None);
+        assert_eq!(class_kind("Button"), None);
+        assert!(looks_like_class("GtkButton"));
+        assert!(looks_like_class("IndRSI"));
+        // "Button" IS class-like (capitalised identifier); it just has
+        // no class_kind mapping because it is a palette key, not a class.
+        assert!(looks_like_class("Button"));
+        assert!(!looks_like_class("button"));
+        assert!(!looks_like_class(""));
+        assert!(!looks_like_class("Gtk-Button"));
     }
 
     #[test]

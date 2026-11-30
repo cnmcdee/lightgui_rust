@@ -18,6 +18,6 @@ pub mod props;
 
 pub use canonicalize::canonicalize;
 pub use events::{events_for, find_event, no_events_note, set_widget_signal, EventDef, EventKind};
-pub use model::{find_type, Project, TypeInfo, Widget, KTYPES};
+pub use model::{class_kind, find_type, looks_like_class, Project, TypeInfo, Widget, KTYPES};
 pub use project_io::{load_from_str, load_project_file, save_project_file, save_to_string};
 pub use props::{common_props, find_prop, props_for, PropDef, PropKind};

@@ -105,9 +105,33 @@ pub fn common_props() -> &'static [PropDef] {
     ]
 }
 
-/// The per-type property table. Unknown types (and `Canvas`) have no
+/// Type-specific properties for an XFrame class with no palette-kind
+/// equivalent (`IndRSI`, `TButton`, ...): every XFrame widget takes text
+/// (`Widget::set_text` / C++ `set_text`), so the inspector offers it
+/// and the generator emits it. Colours/border come from `common_props`.
+pub const XFRAME_GENERIC_PROPS: &[PropDef] = &[PropDef {
+    name: "text",
+    kind: K::Str,
+    def: "",
+    lo: 0.0,
+    hi: 0.0,
+    enum_labels: None,
+    enum_values: None,
+}];
+
+/// The per-type property table. A widget type is either a legacy GTK
+/// palette key (`"Button"`) or an XFrame class name (`"GtkButton"`,
+/// resolved through its palette kind); an unmapped class name gets the
+/// generic XFrame table; anything else (and `Canvas`) has no
 /// type-specific properties — common props only.
 pub fn props_for(widget_type: &str) -> &'static [PropDef] {
+    // XFrame class names resolve through their palette kind first, so
+    // `GtkButton` gets the `Button` table.
+    if let Some(kind) = crate::model::class_kind(widget_type) {
+        if kind != widget_type {
+            return props_for(kind);
+        }
+    }
     match widget_type {
         "Button" => &[
             PropDef {
@@ -1143,7 +1167,16 @@ pub fn props_for(widget_type: &str) -> &'static [PropDef] {
                 enum_values: None,
             },
         ],
-        _ => &[],
+        // Canvas is an explicitly empty table (a plain drawing area);
+        // it must not pick up the generic class table below.
+        "Canvas" => &[],
+        _ => {
+            if crate::model::looks_like_class(widget_type) {
+                XFRAME_GENERIC_PROPS
+            } else {
+                &[]
+            }
+        }
     }
 }
 
@@ -1168,7 +1201,21 @@ mod tests {
             let _ = props_for(t.key);
         }
         assert!(props_for("Canvas").is_empty());
-        assert!(props_for("Nope").is_empty());
+        assert!(props_for("nope").is_empty());
+    }
+
+    #[test]
+    fn xframe_class_names_resolve() {
+        assert_eq!(props_for("GtkButton").len(), props_for("Button").len());
+        assert!(find_prop("GtkLabel", "xalign").is_some());
+        assert!(find_prop("GtkComboBoxText", "items").is_some());
+        assert!(find_prop("StockCandlestickChart", "data-file").is_some());
+        // Unmapped class: generic text prop only.
+        assert_eq!(props_for("IndRSI").len(), 1);
+        assert_eq!(props_for("IndRSI")[0].name, "text");
+        assert!(find_prop("IndRSI", "text").is_some());
+        assert!(find_prop("IndRSI", "label").is_none());
+        assert!(props_for("nope").is_empty());
     }
 
     #[test]
