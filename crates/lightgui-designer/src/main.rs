@@ -265,6 +265,64 @@ fn main() {
             }
         });
     }
+
+    // Canvas follows the window (resize fix): the DrawingArea has a
+    // fixed 800x600 size request, so it never grows when the designer
+    // window is resized -- the viewport background shows as a dark
+    // border around it. The viewport's size-allocate is the space the
+    // canvas must fill; the canvas size IS the project window size,
+    // so the project follows too. Deferred to an idle callback: the
+    // size-allocate signal fires after the viewport has already
+    // allocated its child for this pass, so resizing inside the
+    // handler would lag one resize behind.
+    if let Some(viewport) = canvas_area.parent() {
+        let app2 = app.clone();
+        let want: Rc<std::cell::Cell<(i32, i32)>> =
+            Rc::new(std::cell::Cell::new((0, 0)));
+        let idle_pending: Rc<std::cell::Cell<bool>> =
+            Rc::new(std::cell::Cell::new(false));
+        let want2 = want.clone();
+        let idle_pending2 = idle_pending.clone();
+        viewport.connect_size_allocate(move |_, alloc| {
+            let (w, h) = (alloc.width(), alloc.height());
+            if w <= 0 || h <= 0 {
+                return;
+            }
+            let (pw, ph) = {
+                let a = app2.borrow();
+                (a.project.win_width, a.project.win_height)
+            };
+            if w == pw && h == ph {
+                return;
+            }
+            want2.set((w, h));
+            if !idle_pending2.get() {
+                idle_pending2.set(true);
+                let app3 = app2.clone();
+                let want3 = want2.clone();
+                let idle_pending3 = idle_pending2.clone();
+                glib::idle_add_local(move || {
+                    idle_pending3.set(false);
+                    let (w, h) = want3.get();
+                    if w > 0 && h > 0 {
+                        let (pw, ph) = {
+                            let a = app3.borrow();
+                            (a.project.win_width, a.project.win_height)
+                        };
+                        if w != pw || h != ph {
+                            {
+                                let mut a = app3.borrow_mut();
+                                a.project.win_width = w;
+                                a.project.win_height = h;
+                            }
+                            set_canvas_size(&app3, w, h);
+                        }
+                    }
+                    glib::ControlFlow::Break
+                });
+            }
+        });
+    }
     {
         let app2 = app.clone();
         canvas_area.connect_button_press_event(move |area, ev| {
