@@ -184,6 +184,41 @@ impl X11 {
         Err(last_err.unwrap_or_else(|| "no font".into()))
     }
 
+    /// List the font names matching an XLFD pattern (up to max_names).
+    pub fn list_fonts(&self, pattern: &str, max_names: u16) -> Vec<String> {
+        match self.conn.list_fonts(max_names, pattern.as_bytes()) {
+            Ok(cookie) => match cookie.reply() {
+                Ok(r) => r.names.iter().map(|n| String::from_utf8_lossy(&n.name).into_owned()).collect(),
+                Err(_) => Vec::new(),
+            },
+            Err(_) => Vec::new(),
+        }
+    }
+
+    /// True when the named font is single-byte, i.e. it renders 1-byte
+    /// Latin text with XDrawString. Two-byte fonts (JIS, GB, KSC) have
+    /// max_byte1 > 0 and draw nothing for Latin text.
+    pub fn font_is_single_byte(&self, name: &str) -> bool {
+        let Ok(fid) = self.conn.generate_id() else {
+            return false;
+        };
+        let Ok(cookie) = self.conn.open_font(fid, name.as_bytes()) else {
+            return false;
+        };
+        if cookie.check().is_err() {
+            return false;
+        }
+        let single = match self.conn.query_font(fid) {
+            Ok(c) => match c.reply() {
+                Ok(r) => r.min_byte1 == 0 && r.max_byte1 == 0,
+                Err(_) => false,
+            },
+            Err(_) => false,
+        };
+        let _ = self.conn.close_font(fid);
+        single
+    }
+
     pub fn font_ascent_descent(&self, font: Font) -> (i16, i16) {
         match self.conn.query_font(font) {
             Ok(c) => match c.reply() {

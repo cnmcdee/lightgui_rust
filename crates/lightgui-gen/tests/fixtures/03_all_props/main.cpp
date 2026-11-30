@@ -21,6 +21,12 @@
 // Pick a loadable XLFD for a per-widget font (Phase 1, Flag 2):
 // family/size/bold/italic, then oblique for italic, then plain, then
 // fixed at the requested size, then the fixed 13 default.
+// A wildcard pattern can match a two-byte font first (e.g. a JIS fixed
+// font at size 16, which has no misc twin). XDrawString with 1-byte
+// Latin text draws nothing with such a font, so every match is listed
+// and the first SINGLE-BYTE font (min_byte1 == max_byte1 == 0) wins;
+// its full XLFD name is returned, since the pattern itself would
+// re-resolve to the two-byte font.
 static std::string lightgui_pick_font(Display* display,
                                       const std::string& family, int size,
                                       bool bold, bool italic) {
@@ -46,11 +52,20 @@ static std::string lightgui_pick_font(Display* display,
     cands.push_back("-misc-fixed-medium-r-normal--13-*");
     for (const std::string& pat : cands) {
         int count = 0;
-        char** list = XListFonts(display, pat.c_str(), 1, &count);
-        if (list) {
-            XFreeFontNames(list);
-            if (count > 0) return pat;
+        char** list = XListFonts(display, pat.c_str(), 64, &count);
+        if (!list) continue;
+        for (int i = 0; i < count; ++i) {
+            XFontStruct* f = XLoadQueryFont(display, list[i]);
+            if (!f) continue;
+            bool single_byte = (f->min_byte1 == 0 && f->max_byte1 == 0);
+            XFreeFont(display, f);
+            if (single_byte) {
+                std::string hit = list[i];
+                XFreeFontNames(list);
+                return hit;
+            }
         }
+        XFreeFontNames(list);
     }
     return "-misc-fixed-medium-r-normal--13-*";
 }

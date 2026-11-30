@@ -1307,16 +1307,24 @@ fn refresh_item_style(app: &Shared, id: u64) {
     let radius = if br_i > 0 { br_i } else { 6 };
     let linewidth = if bw_i > 0 { bw_i } else { 1 };
     // Pick the first loadable XLFD from the candidate chain (probing
-    // here, at refresh time) and cache its font id for redraws.
+    // here, at refresh time) and cache its font id for redraws. A
+    // wildcard pattern can match a two-byte font first (e.g. a JIS
+    // fixed font at size 16, which has no misc twin); XDrawString
+    // with 1-byte Latin text draws nothing with such a font, so every
+    // match is listed and the first single-byte one wins.
     let font_xlfd = {
         let cands = font_candidates(&font_name, font_size, font_bold, font_italic);
         let mut picked = FONT_DEFAULT.to_string();
         if let Some(x11) = a.backend.x11.clone() {
-            for c in &cands {
-                if let Ok(fid) = x11.open_font(&[c.as_str()]) {
-                    a.backend.font_ids.insert(c.clone(), fid);
-                    picked = c.clone();
-                    break;
+            'pick: for c in &cands {
+                for name in x11.list_fonts(c, 64) {
+                    if x11.font_is_single_byte(&name) {
+                        if let Ok(fid) = x11.open_font(&[name.as_str()]) {
+                            a.backend.font_ids.insert(name.clone(), fid);
+                            picked = name;
+                            break 'pick;
+                        }
+                    }
                 }
             }
         } else if let Some(first) = cands.into_iter().next() {
