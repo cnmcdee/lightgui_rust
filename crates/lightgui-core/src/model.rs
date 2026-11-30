@@ -435,6 +435,7 @@ pub fn class_kind(class: &str) -> Option<&'static str> {
         "GtkPasswordEntry" => "Entry",
         "GtkSearchEntry" => "Entry",
         "TCheckListBox" => "CheckListBox",
+        "TShape" => "Shape",
         _ => return None,
     })
 }
