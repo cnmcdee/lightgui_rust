@@ -1973,9 +1973,14 @@ pub fn apply_prop(app: &Shared, id: u64, name: &str, value: &str) {
         return;
     }
     if name == "orientation" {
+        let kind = lightgui_core::class_kind(&wtype).unwrap_or("");
         let mut a = app.borrow_mut();
         if let Some(i) = a.find_index(id) {
-            a.items[i].wdg.set_orientation_vertical(value != "0");
+            if kind == "Splitter" {
+                a.items[i].wdg.set_orientation(value.parse::<i32>().unwrap_or(0));
+            } else {
+                a.items[i].wdg.set_orientation_vertical(value != "0");
+            }
         }
         drop(a);
         redraw_canvas(app);
@@ -2032,6 +2037,685 @@ pub fn apply_prop(app: &Shared, id: u64, name: &str, value: &str) {
         let mut a = app.borrow_mut();
         if let Some(i) = a.find_index(id) {
             a.items[i].wdg.set_inconsistent(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    // --- Phase 3 (§2.11-§2.22) ---
+    if name == "step" {
+        let v = value.parse::<f64>().unwrap_or(1.0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_step(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "fraction" {
+        let v = value.parse::<f64>().unwrap_or(0.0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_fraction(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "digits" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_digits(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "show-text" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_show_text(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "pulsing" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_pulsing(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "inverted" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_inverted(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "bar-color" {
+        if let Some((r, g, b)) = parse_color(value) {
+            let mut a = app.borrow_mut();
+            if let Some(i) = a.find_index(id) {
+                a.items[i].wdg.set_bar_color_rgb(r as u8, g as u8, b as u8);
+            }
+            drop(a);
+            redraw_canvas(app);
+        }
+        return;
+    }
+    if name == "trough-color" {
+        if let Some((r, g, b)) = parse_color(value) {
+            let mut a = app.borrow_mut();
+            if let Some(i) = a.find_index(id) {
+                a.items[i].wdg.set_trough_color_rgb(r as u8, g as u8, b as u8);
+            }
+            drop(a);
+            redraw_canvas(app);
+        }
+        return;
+    }
+    if name == "editor-enabled" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_editable(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "label-xalign" {
+        let v = value.parse::<f64>().unwrap_or(0.0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_xalign(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "inset" {
+        let v = value.parse::<i32>().unwrap_or(8);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_inset(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "top-inset" {
+        let v = value.parse::<i32>().unwrap_or(14);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_top_inset(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "stretch" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_stretch(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "proportional" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_proportional(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "center" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_center(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "pixel-size" {
+        let v = value.parse::<i32>().unwrap_or(-1);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_pixel_size(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "file" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_filename(value);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "show-week-numbers" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_show_week_numbers(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "date" {
+        let parts: Vec<&str> = value.split('-').collect();
+        if parts.len() == 3 {
+            if let (Ok(y), Ok(m), Ok(d)) = (
+                parts[0].parse::<i32>(),
+                parts[1].parse::<i32>(),
+                parts[2].parse::<i32>(),
+            ) {
+                let mut a = app.borrow_mut();
+                if let Some(i) = a.find_index(id) {
+                    a.items[i].wdg.set_date(y, m, d);
+                }
+                drop(a);
+                redraw_canvas(app);
+            }
+        }
+        return;
+    }
+    if name == "grid-color" {
+        if let Some((r, g, b)) = parse_color(value) {
+            let mut a = app.borrow_mut();
+            if let Some(i) = a.find_index(id) {
+                a.items[i].wdg.set_grid_color_rgb(r as u8, g as u8, b as u8);
+            }
+            drop(a);
+            redraw_canvas(app);
+        }
+        return;
+    }
+    if name == "selected-fill-color" {
+        if let Some((r, g, b)) = parse_color(value) {
+            let mut a = app.borrow_mut();
+            if let Some(i) = a.find_index(id) {
+                a.items[i].wdg.set_selected_fill_color_rgb(r as u8, g as u8, b as u8);
+            }
+            drop(a);
+            redraw_canvas(app);
+        }
+        return;
+    }
+    if name == "selected-text-color" {
+        if let Some((r, g, b)) = parse_color(value) {
+            let mut a = app.borrow_mut();
+            if let Some(i) = a.find_index(id) {
+                a.items[i].wdg.set_selected_text_color_rgb(r as u8, g as u8, b as u8);
+            }
+            drop(a);
+            redraw_canvas(app);
+        }
+        return;
+    }
+    if name == "today-color" {
+        if let Some((r, g, b)) = parse_color(value) {
+            let mut a = app.borrow_mut();
+            if let Some(i) = a.find_index(id) {
+                a.items[i].wdg.set_today_color_rgb(r as u8, g as u8, b as u8);
+            }
+            drop(a);
+            redraw_canvas(app);
+        }
+        return;
+    }
+    if name == "dim-text-color" {
+        if let Some((r, g, b)) = parse_color(value) {
+            let mut a = app.borrow_mut();
+            if let Some(i) = a.find_index(id) {
+                a.items[i].wdg.set_dim_text_color_rgb(r as u8, g as u8, b as u8);
+            }
+            drop(a);
+            redraw_canvas(app);
+        }
+        return;
+    }
+    if name == "weekends-color" {
+        if let Some((r, g, b)) = parse_color(value) {
+            let mut a = app.borrow_mut();
+            if let Some(i) = a.find_index(id) {
+                a.items[i].wdg.set_weekends_color_rgb(r as u8, g as u8, b as u8);
+            }
+            drop(a);
+            redraw_canvas(app);
+        }
+        return;
+    }
+    if name == "disabled-color" {
+        if let Some((r, g, b)) = parse_color(value) {
+            let mut a = app.borrow_mut();
+            if let Some(i) = a.find_index(id) {
+                a.items[i].wdg.set_disabled_color_rgb(r as u8, g as u8, b as u8);
+            }
+            drop(a);
+            redraw_canvas(app);
+        }
+        return;
+    }
+    if name == "default-color" {
+        if let Some((r, g, b)) = parse_color(value) {
+            let mut a = app.borrow_mut();
+            if let Some(i) = a.find_index(id) {
+                a.items[i].wdg.set_default_color_rgb(r as u8, g as u8, b as u8);
+            }
+            drop(a);
+            redraw_canvas(app);
+        }
+        return;
+    }
+    if name == "none-color" {
+        if let Some((r, g, b)) = parse_color(value) {
+            let mut a = app.borrow_mut();
+            if let Some(i) = a.find_index(id) {
+                a.items[i].wdg.set_none_color_rgb(r as u8, g as u8, b as u8);
+            }
+            drop(a);
+            redraw_canvas(app);
+        }
+        return;
+    }
+    if name == "view-style" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_view_style(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "grid-lines" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_grid_lines(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "row-select" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_row_select(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "multi-select" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_multi_select(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "sort-type" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_sort_type(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "header-height" {
+        let v = value.parse::<i32>().unwrap_or(22);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_header_height(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "headers-visible" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_headers_visible(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "indent" {
+        let v = value.parse::<i32>().unwrap_or(16);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_indent(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "show-buttons" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_show_buttons(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "show-lines" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_show_lines(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "show-root" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_show_root(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "tab-height" {
+        let v = value.parse::<i32>().unwrap_or(26);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_tab_height(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "tab-position" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_tab_position(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "tab-width" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_tab_width(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "page" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_current_page(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "pages" || name == "panels" || name == "menus" {
+        let items: Vec<String> = value.split('|').map(|s| s.to_string()).collect();
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_items(&items);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "group-index" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_group_index(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "allow-all-up" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_allow_all_up(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "flat" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_flat(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "min-size" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_min_size(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "resize-style" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_resize_style(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "auto-snap" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_auto_snap(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "position" {
+        let kind = lightgui_core::class_kind(&wtype).unwrap_or("");
+        if kind == "Splitter" {
+            let v = value.parse::<i32>().unwrap_or(100);
+            let mut a = app.borrow_mut();
+            if let Some(i) = a.find_index(id) {
+                a.items[i].wdg.set_position_int(v);
+            }
+            drop(a);
+        } else {
+            let v = value.parse::<f64>().unwrap_or(0.0);
+            let mut a = app.borrow_mut();
+            if let Some(i) = a.find_index(id) {
+                a.items[i].wdg.set_position(v);
+            }
+            drop(a);
+        }
+        redraw_canvas(app);
+        return;
+    }
+    if name == "size-grip" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_size_grip(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "show-captions" {
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_show_captions(value == "true");
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "button-width" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_button_width(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "button-height" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_button_height(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "shape" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_shape(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "fill-color" {
+        if let Some((r, g, b)) = parse_color(value) {
+            let mut a = app.borrow_mut();
+            if let Some(i) = a.find_index(id) {
+                a.items[i].wdg.set_fill_color(Srgb::new(r, g, b));
+            }
+            drop(a);
+            redraw_canvas(app);
+        }
+        return;
+    }
+    if name == "pen-color" {
+        if let Some((r, g, b)) = parse_color(value) {
+            let mut a = app.borrow_mut();
+            if let Some(i) = a.find_index(id) {
+                a.items[i].wdg.set_pen_color(Srgb::new(r, g, b));
+            }
+            drop(a);
+            redraw_canvas(app);
+        }
+        return;
+    }
+    if name == "pen-width" {
+        let v = value.parse::<i32>().unwrap_or(2);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_pen_width(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "rows" || name == "columns" {
+        let (cols, rows) = {
+            let a = app.borrow();
+            let Some(i) = a.find_index(id) else {
+                return;
+            };
+            let c = a.items[i]
+                .model
+                .props
+                .get("columns")
+                .and_then(|v| v.parse::<i32>().ok())
+                .unwrap_or(4);
+            let r = a.items[i]
+                .model
+                .props
+                .get("rows")
+                .and_then(|v| v.parse::<i32>().ok())
+                .unwrap_or(5);
+            (c, r)
+        };
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_grid_size(cols, rows);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "fixed-cols" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_frozen_cols(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "fixed-rows" {
+        let v = value.parse::<i32>().unwrap_or(0);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_frozen_rows(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "default-col-width" {
+        let v = value.parse::<i32>().unwrap_or(84);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_default_col_width(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "default-row-height" {
+        let v = value.parse::<i32>().unwrap_or(20);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_row_height(v);
+        }
+        drop(a);
+        redraw_canvas(app);
+        return;
+    }
+    if name == "grid-line-width" {
+        let v = value.parse::<i32>().unwrap_or(1);
+        let mut a = app.borrow_mut();
+        if let Some(i) = a.find_index(id) {
+            a.items[i].wdg.set_grid_line_width(v);
         }
         drop(a);
         redraw_canvas(app);
