@@ -1522,16 +1522,10 @@ fn emit_widget_props(o: &mut String, w: &Widget, m: &XFrameMap, var: &str, kind:
         }
     } else if t == "ToolBar" {
         if has("items") {
-            o.push_str(&format!("    {var}.w.set_items({{"));
-            let mut first = true;
-            for item in split_on('|', &prop_or(w, "items", "")) {
-                if !first {
-                    o.push_str(", ");
-                }
-                first = false;
-                o.push_str(&format!("\"{}\"", esc_c(&item)));
-            }
-            o.push_str("});\n");
+            o.push_str(&format!(
+                "    {var}.w.set_items(\"{}\");\n",
+                esc_c(&prop_or(w, "items", ""))
+            ));
         }
         if w.props.contains_key("show-captions") {
             o.push_str(&format!(
@@ -1567,16 +1561,10 @@ fn emit_widget_props(o: &mut String, w: &Widget, m: &XFrameMap, var: &str, kind:
         }
     } else if t == "MenuBar" {
         if has("menus") {
-            o.push_str(&format!("    {var}.w.set_items({{"));
-            let mut first = true;
-            for item in split_on('|', &prop_or(w, "menus", "")) {
-                if !first {
-                    o.push_str(", ");
-                }
-                first = false;
-                o.push_str(&format!("\"{}\"", esc_c(&item)));
-            }
-            o.push_str("});\n");
+            o.push_str(&format!(
+                "    {var}.w.set_items(\"{}\");\n",
+                esc_c(&prop_or(w, "menus", ""))
+            ));
         }
     } else if t == "SpinEdit" {
         let lo = prop_int(w, "minimum", 0);

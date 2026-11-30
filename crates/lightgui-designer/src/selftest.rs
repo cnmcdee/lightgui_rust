@@ -680,7 +680,7 @@ pub fn selftest_step(app: &Shared) {
                         "set_size_grip(false)",
                         "set_show_captions(false)",
                         "set_button_width(48)",
-                        "set_items({\"File\", \"Edit\"})",
+                        "set_items(\"File|Edit\")",
                         "win_x, win_y",
                         "override_redirect",
                         "_NET_WM_STATE_FULLSCREEN",
