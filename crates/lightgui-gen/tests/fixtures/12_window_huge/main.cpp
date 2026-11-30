@@ -36,8 +36,10 @@ int main() {
     lg::Holder<GtkLabel> Label_001(display, screen, window, gc, &styles, 10, 10, 100, 24);
     Label_001.w.set_text("Label_001");
     Label_001.w.set_xalign(0.5);
+    Label_001.w.set_yalign(0.5);
     Label_001.w.set_wrap(false);
     Label_001.w.set_selectable(false);
+    Label_001.w.set_transparent(false);
     std::vector<lg::IWidget*> widgets = { &Label_001 };
     auto redraw_all = [&]() {
         XClearWindow(display, window);

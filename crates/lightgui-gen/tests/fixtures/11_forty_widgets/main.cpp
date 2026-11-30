@@ -38,8 +38,10 @@ int main() {
     lg::Holder<GtkLabel> Label_002(display, screen, window, gc, &styles, 180, 10, 100, 24);
     Label_002.w.set_text("Label_002");
     Label_002.w.set_xalign(0.5);
+    Label_002.w.set_yalign(0.5);
     Label_002.w.set_wrap(false);
     Label_002.w.set_selectable(false);
+    Label_002.w.set_transparent(false);
     lg::Holder<GtkEntry> Entry_003(display, screen, window, gc, &styles, 350, 10, 160, 28);
     Entry_003.w.set_max_length(0);
     Entry_003.w.set_editable(true);
@@ -55,6 +57,7 @@ int main() {
     Combobox_006.w.append_text("Item 3");
     Combobox_006.w.set_active(0);
     lg::Holder<GtkScale> Scale_007(display, screen, window, gc, &styles, 180, 80, 160, 28);
+    Scale_007.w.set_range(0.0, 100.0);
     Scale_007.w.set_value(0.0);
     Scale_007.w.set_draw_value(true);
     lg::Holder<GtkTextView> Text_008(display, screen, window, gc, &styles, 350, 80, 220, 120);
@@ -65,8 +68,10 @@ int main() {
     lg::Holder<GtkLabel> Label_010(display, screen, window, gc, &styles, 690, 80, 100, 24);
     Label_010.w.set_text("Label_010");
     Label_010.w.set_xalign(0.5);
+    Label_010.w.set_yalign(0.5);
     Label_010.w.set_wrap(false);
     Label_010.w.set_selectable(false);
+    Label_010.w.set_transparent(false);
     lg::Holder<GtkEntry> Entry_011(display, screen, window, gc, &styles, 10, 150, 160, 28);
     Entry_011.w.set_max_length(0);
     Entry_011.w.set_editable(true);
@@ -82,6 +87,7 @@ int main() {
     Combobox_014.w.append_text("Item 3");
     Combobox_014.w.set_active(0);
     lg::Holder<GtkScale> Scale_015(display, screen, window, gc, &styles, 690, 150, 160, 28);
+    Scale_015.w.set_range(0.0, 100.0);
     Scale_015.w.set_value(0.0);
     Scale_015.w.set_draw_value(true);
     lg::Holder<GtkTextView> Text_016(display, screen, window, gc, &styles, 10, 220, 220, 120);
@@ -92,8 +98,10 @@ int main() {
     lg::Holder<GtkLabel> Label_018(display, screen, window, gc, &styles, 350, 220, 100, 24);
     Label_018.w.set_text("Label_018");
     Label_018.w.set_xalign(0.5);
+    Label_018.w.set_yalign(0.5);
     Label_018.w.set_wrap(false);
     Label_018.w.set_selectable(false);
+    Label_018.w.set_transparent(false);
     lg::Holder<GtkEntry> Entry_019(display, screen, window, gc, &styles, 520, 220, 160, 28);
     Entry_019.w.set_max_length(0);
     Entry_019.w.set_editable(true);
@@ -109,6 +117,7 @@ int main() {
     Combobox_022.w.append_text("Item 3");
     Combobox_022.w.set_active(0);
     lg::Holder<GtkScale> Scale_023(display, screen, window, gc, &styles, 350, 290, 160, 28);
+    Scale_023.w.set_range(0.0, 100.0);
     Scale_023.w.set_value(0.0);
     Scale_023.w.set_draw_value(true);
     lg::Holder<GtkTextView> Text_024(display, screen, window, gc, &styles, 520, 290, 220, 120);
@@ -119,8 +128,10 @@ int main() {
     lg::Holder<GtkLabel> Label_026(display, screen, window, gc, &styles, 10, 360, 100, 24);
     Label_026.w.set_text("Label_026");
     Label_026.w.set_xalign(0.5);
+    Label_026.w.set_yalign(0.5);
     Label_026.w.set_wrap(false);
     Label_026.w.set_selectable(false);
+    Label_026.w.set_transparent(false);
     lg::Holder<GtkEntry> Entry_027(display, screen, window, gc, &styles, 180, 360, 160, 28);
     Entry_027.w.set_max_length(0);
     Entry_027.w.set_editable(true);
@@ -136,6 +147,7 @@ int main() {
     Combobox_030.w.append_text("Item 3");
     Combobox_030.w.set_active(0);
     lg::Holder<GtkScale> Scale_031(display, screen, window, gc, &styles, 10, 430, 160, 28);
+    Scale_031.w.set_range(0.0, 100.0);
     Scale_031.w.set_value(0.0);
     Scale_031.w.set_draw_value(true);
     lg::Holder<GtkTextView> Text_032(display, screen, window, gc, &styles, 180, 430, 220, 120);
@@ -146,8 +158,10 @@ int main() {
     lg::Holder<GtkLabel> Label_034(display, screen, window, gc, &styles, 520, 430, 100, 24);
     Label_034.w.set_text("Label_034");
     Label_034.w.set_xalign(0.5);
+    Label_034.w.set_yalign(0.5);
     Label_034.w.set_wrap(false);
     Label_034.w.set_selectable(false);
+    Label_034.w.set_transparent(false);
     lg::Holder<GtkEntry> Entry_035(display, screen, window, gc, &styles, 690, 430, 160, 28);
     Entry_035.w.set_max_length(0);
     Entry_035.w.set_editable(true);
@@ -163,6 +177,7 @@ int main() {
     Combobox_038.w.append_text("Item 3");
     Combobox_038.w.set_active(0);
     lg::Holder<GtkScale> Scale_039(display, screen, window, gc, &styles, 520, 500, 160, 28);
+    Scale_039.w.set_range(0.0, 100.0);
     Scale_039.w.set_value(0.0);
     Scale_039.w.set_draw_value(true);
     lg::Holder<GtkTextView> Text_040(display, screen, window, gc, &styles, 690, 500, 220, 120);

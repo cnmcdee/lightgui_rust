@@ -50,8 +50,10 @@ int main() {
     lg::Holder<GtkLabel> Label_001(display, screen, window, gc, &styles, 10, 60, 100, 24);
     Label_001.w.set_text("café — ☕\t tabbed");
     Label_001.w.set_xalign(0.5);
+    Label_001.w.set_yalign(0.5);
     Label_001.w.set_wrap(false);
     Label_001.w.set_selectable(false);
+    Label_001.w.set_transparent(false);
     lg::Holder<GtkEntry> Entry_001(display, screen, window, gc, &styles, 10, 110, 160, 28);
     Entry_001.w.set_text("a\"b\\c\nd");
     Entry_001.w.set_placeholder_text("type \"here\"");

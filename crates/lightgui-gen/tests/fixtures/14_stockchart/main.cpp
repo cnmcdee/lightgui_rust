@@ -37,13 +37,15 @@ int main() {
     StockChart_001.w.set_up_color(Srgb{0, 200, 0});
     StockChart_001.w.set_down_color(Srgb{220, 0, 0});
     // NOTE: StockChart design data not representable through the StockCandlestickChart API:
-    //   data-file: "/tmp/genprobe3/14_stockchart/SPY_fake.csv"
+    //   data-file: "/opt/lightgui/tests/out/14_stockchart/SPY_fake.csv"
     //   scale-mode: 0 (0 = price, 1 = percent)
     lg::Holder<GtkLabel> Label_001(display, screen, window, gc, &styles, 10, 340, 100, 24);
     Label_001.w.set_text("Label_001");
     Label_001.w.set_xalign(0.5);
+    Label_001.w.set_yalign(0.5);
     Label_001.w.set_wrap(false);
     Label_001.w.set_selectable(false);
+    Label_001.w.set_transparent(false);
     std::vector<lg::IWidget*> widgets = { &StockChart_001, &Label_001 };
     auto redraw_all = [&]() {
         XClearWindow(display, window);

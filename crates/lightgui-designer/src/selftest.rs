@@ -22,7 +22,9 @@ use crate::canvas::{
 use crate::palette_ui::palette_write_dump;
 use crate::state::Shared;
 use gtk::prelude::*;
-use lightgui_core::{load_from_str, load_project_file, save_project_file, save_to_string};
+use lightgui_core::{
+    load_from_str, load_project_file, save_project_file, save_to_string, set_widget_signal,
+};
 use std::io::Write;
 
 /// `LIGHTGUI_SELFTEST=1` step. Runs once from the idle loop, after the
@@ -105,6 +107,379 @@ pub fn selftest_step(app: &Shared) {
             );
             check(a.items[i].wdg.text() == "Hello", "label live on Button");
         }
+    }
+
+    // Phase 2 (§2.1–§2.10 + CheckListBox): per-widget custom props,
+    // live on the widget through the same set_prop the Inspector uses,
+    // plus generator emission of the new setters and event stubs.
+    {
+        // Read helpers: widget state / model storage for one id.
+        let wtext = |id: u64| -> String {
+            let a = app.borrow();
+            a.find_index(id)
+                .map(|i| a.items[i].wdg.text().to_string())
+                .unwrap_or_default()
+        };
+        let wval = |id: u64| -> f64 {
+            let a = app.borrow();
+            a.find_index(id).map(|i| a.items[i].wdg.value()).unwrap_or(-1.0)
+        };
+        let wmin = |id: u64| -> f64 {
+            let a = app.borrow();
+            a.find_index(id).map(|i| a.items[i].wdg.min()).unwrap_or(-1.0)
+        };
+        let wmax = |id: u64| -> f64 {
+            let a = app.borrow();
+            a.find_index(id).map(|i| a.items[i].wdg.max()).unwrap_or(-1.0)
+        };
+        let wchecked = |id: u64| -> bool {
+            let a = app.borrow();
+            a.find_index(id)
+                .map(|i| a.items[i].wdg.checked())
+                .unwrap_or(false)
+        };
+        let witems = |id: u64| -> Vec<String> {
+            let a = app.borrow();
+            a.find_index(id)
+                .map(|i| a.items[i].wdg.items().to_vec())
+                .unwrap_or_default()
+        };
+        let wsel = |id: u64| -> Option<usize> {
+            let a = app.borrow();
+            a.find_index(id).and_then(|i| a.items[i].wdg.selected())
+        };
+        let mprop = |id: u64, name: &str| -> Option<String> {
+            let a = app.borrow();
+            a.find_index(id)
+                .and_then(|i| a.items[i].model.props.get(name).cloned())
+        };
+
+        // Button (§2.1): kind applies caption + modal result.
+        check(set_prop(app, btn_id, "kind", "1").is_ok(), "Button kind set");
+        check(wtext(btn_id) == "OK", "Button kind=OK live caption");
+        check(
+            mprop(btn_id, "label").as_deref() == Some("OK"),
+            "Button kind syncs model label",
+        );
+        check(
+            mprop(btn_id, "modal-result").as_deref() == Some("1"),
+            "Button kind syncs modal-result",
+        );
+        check(
+            set_prop(app, btn_id, "default", "true").is_ok(),
+            "Button default set",
+        );
+
+        let mut p2: Vec<u64> = Vec::new();
+        macro_rules! add {
+            ($what:expr) => {{
+                let id = add_widget(app, $what);
+                check(id.is_some(), &format!("add {} (Phase 2)", $what));
+                id
+            }};
+        }
+
+        // Entry (§2.2).
+        let entry_id = add!("GtkEntry").unwrap();
+        p2.push(entry_id);
+        check(
+            set_prop(app, entry_id, "text", "hello").is_ok(),
+            "Entry text set",
+        );
+        check(wtext(entry_id) == "hello", "Entry text live");
+        check(
+            set_prop(app, entry_id, "alignment", "1").is_ok(),
+            "Entry alignment set",
+        );
+        check(
+            mprop(entry_id, "alignment").as_deref() == Some("1"),
+            "Entry alignment stored",
+        );
+        check(
+            set_prop(app, entry_id, "numbers-only", "true").is_ok(),
+            "Entry numbers-only set",
+        );
+
+        // Label (§2.3).
+        let label_id = add!("GtkLabel").unwrap();
+        p2.push(label_id);
+        check(
+            set_prop(app, label_id, "yalign", "0.25").is_ok(),
+            "Label yalign set",
+        );
+        check(
+            mprop(label_id, "yalign").as_deref() == Some("0.25"),
+            "Label yalign stored",
+        );
+        check(
+            set_prop(app, label_id, "transparent", "true").is_ok(),
+            "Label transparent set",
+        );
+        check(
+            set_prop(app, label_id, "show-accel-char", "false").is_ok(),
+            "Label show-accel-char set",
+        );
+
+        // CheckBox (§2.4).
+        let cb_id = add!("GtkCheckButton").unwrap();
+        p2.push(cb_id);
+        check(
+            set_prop(app, cb_id, "allow-grayed", "true").is_ok(),
+            "CheckBox allow-grayed set",
+        );
+        check(
+            set_prop(app, cb_id, "active", "true").is_ok(),
+            "CheckBox active set",
+        );
+        check(wchecked(cb_id), "CheckBox checked live");
+        check(
+            set_prop(app, cb_id, "value-checked", "yes").is_ok(),
+            "CheckBox value-checked set",
+        );
+        check(
+            mprop(cb_id, "value-checked").as_deref() == Some("yes"),
+            "CheckBox value-checked stored",
+        );
+
+        // RadioButton (§2.5): two buttons, same group id.
+        let rb1 = add!("GtkRadioButton").unwrap();
+        let rb2 = add!("GtkRadioButton").unwrap();
+        p2.push(rb1);
+        p2.push(rb2);
+        check(
+            set_prop(app, rb1, "group", "3").is_ok()
+                && set_prop(app, rb2, "group", "3").is_ok(),
+            "RadioButton group set",
+        );
+        check(
+            mprop(rb1, "group").as_deref() == Some("3"),
+            "RadioButton group stored",
+        );
+        check(
+            set_prop(app, rb1, "active", "true").is_ok(),
+            "RadioButton active set",
+        );
+        check(wchecked(rb1), "RadioButton checked live");
+
+        // ComboBox (§2.6).
+        let combo_id = add!("GtkComboBoxText").unwrap();
+        p2.push(combo_id);
+        check(
+            set_prop(app, combo_id, "items", "C|A|B").is_ok(),
+            "ComboBox items set",
+        );
+        check(witems(combo_id).len() == 3, "ComboBox items live");
+        check(
+            set_prop(app, combo_id, "sorted", "true").is_ok(),
+            "ComboBox sorted set",
+        );
+        check(
+            witems(combo_id) == vec!["A".to_string(), "B".to_string(), "C".to_string()],
+            "ComboBox sorted live",
+        );
+        check(
+            set_prop(app, combo_id, "active", "1").is_ok(),
+            "ComboBox active set",
+        );
+        check(wsel(combo_id) == Some(1), "ComboBox selection live");
+        check(wtext(combo_id) == "B", "ComboBox text follows selection");
+        check(
+            set_prop(app, combo_id, "drop-down-count", "5").is_ok(),
+            "ComboBox drop-down-count set",
+        );
+
+        // ListBox (§2.7).
+        let list_id = add!("GtkListBox").unwrap();
+        p2.push(list_id);
+        check(
+            set_prop(app, list_id, "items", "One|Two|Three").is_ok(),
+            "ListBox items set",
+        );
+        check(witems(list_id).len() == 3, "ListBox items live");
+        check(
+            set_prop(app, list_id, "item-index", "2").is_ok(),
+            "ListBox item-index set",
+        );
+        check(wsel(list_id) == Some(2), "ListBox selection live");
+        check(
+            set_prop(app, list_id, "item-height", "30").is_ok(),
+            "ListBox item-height set",
+        );
+
+        // ScrollBar (§2.8).
+        let scroll_id = add!("GtkScrollbar").unwrap();
+        p2.push(scroll_id);
+        check(
+            set_prop(app, scroll_id, "lower", "10").is_ok(),
+            "ScrollBar lower set",
+        );
+        check(
+            set_prop(app, scroll_id, "upper", "90").is_ok(),
+            "ScrollBar upper set",
+        );
+        check(wmin(scroll_id) == 10.0, "ScrollBar lower live");
+        check(wmax(scroll_id) == 90.0, "ScrollBar upper live");
+        check(
+            set_prop(app, scroll_id, "value", "50").is_ok(),
+            "ScrollBar value set",
+        );
+        check(wval(scroll_id) == 50.0, "ScrollBar value live");
+        check(
+            set_prop(app, scroll_id, "orientation", "1").is_ok(),
+            "ScrollBar orientation set",
+        );
+        check(
+            set_prop(app, scroll_id, "large-change", "20").is_ok(),
+            "ScrollBar large-change set",
+        );
+
+        // Scale / TrackBar (§2.9).
+        let scale_id = add!("GtkScale").unwrap();
+        p2.push(scale_id);
+        check(
+            set_prop(app, scale_id, "minimum", "10").is_ok(),
+            "Scale minimum set",
+        );
+        check(
+            set_prop(app, scale_id, "maximum", "90").is_ok(),
+            "Scale maximum set",
+        );
+        check(wmin(scale_id) == 10.0, "Scale minimum live");
+        check(wmax(scale_id) == 90.0, "Scale maximum live");
+        check(
+            set_prop(app, scale_id, "value", "42").is_ok(),
+            "Scale value set",
+        );
+        check(wval(scale_id) == 42.0, "Scale value live");
+        check(
+            set_prop(app, scale_id, "tick-marks", "3").is_ok(),
+            "Scale tick-marks set",
+        );
+        check(
+            set_prop(app, scale_id, "frequency", "20").is_ok(),
+            "Scale frequency set",
+        );
+        check(
+            set_prop(app, scale_id, "page-step", "5").is_ok(),
+            "Scale page-step set",
+        );
+        check(
+            mprop(scale_id, "page-step").as_deref() == Some("5"),
+            "Scale page-step stored",
+        );
+
+        // Text (§2.10).
+        let text_id = add!("GtkTextView").unwrap();
+        p2.push(text_id);
+        check(
+            set_prop(app, text_id, "text", "Hello").is_ok(),
+            "Text text set",
+        );
+        check(wtext(text_id) == "Hello", "Text text live");
+        check(
+            set_prop(app, text_id, "max-length", "10").is_ok(),
+            "Text max-length set",
+        );
+        check(
+            set_prop(app, text_id, "want-tabs", "false").is_ok(),
+            "Text want-tabs set",
+        );
+
+        // Memo (§2.10).
+        let memo_id = add!("TMemo").unwrap();
+        p2.push(memo_id);
+        check(
+            set_prop(app, memo_id, "text", "Memo text").is_ok(),
+            "Memo text set",
+        );
+        check(wtext(memo_id) == "Memo text", "Memo text live");
+        check(
+            set_prop(app, memo_id, "cursor-visible", "false").is_ok(),
+            "Memo cursor-visible set",
+        );
+        check(
+            set_prop(app, memo_id, "scroll-bars", "1").is_ok(),
+            "Memo scroll-bars set",
+        );
+
+        // CheckListBox (Flag 8): per-item checked state.
+        let clb_id = add!("TCheckListBox").unwrap();
+        p2.push(clb_id);
+        check(
+            set_prop(app, clb_id, "items", "Red|Green|Blue").is_ok(),
+            "CheckListBox items set",
+        );
+        check(witems(clb_id).len() == 3, "CheckListBox items live");
+        check(
+            set_prop(app, clb_id, "checked-items", "0,2").is_ok(),
+            "CheckListBox checked-items set",
+        );
+        check(
+            mprop(clb_id, "checked-items").as_deref() == Some("0,2"),
+            "CheckListBox checked-items stored",
+        );
+        check(
+            set_prop(app, clb_id, "item-index", "1").is_ok(),
+            "CheckListBox item-index set",
+        );
+        check(wsel(clb_id) == Some(1), "CheckListBox selection live");
+
+        // Events (Flag 10): Lazarus names, stub + connection in output.
+        {
+            let mut a = app.borrow_mut();
+            if let Some(i) = a.find_index(btn_id) {
+                check(
+                    set_widget_signal(&mut a.items[i].model, "clicked", true),
+                    "Button clicked signal set",
+                );
+                check(
+                    set_widget_signal(&mut a.items[i].model, "button-press", true),
+                    "Button button-press signal set",
+                );
+            } else {
+                check(false, "Button still present for event test");
+            }
+        }
+        let tmp2 = std::env::temp_dir()
+            .join(format!("lightgui-designer-selftest-p2-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&tmp2);
+        {
+            let (project, widgets) = {
+                let a = app.borrow();
+                (a.project.clone(), a.model_widgets())
+            };
+            let mut project = project;
+            project.widgets = widgets;
+            let gen_dir = tmp2.join("gen");
+            let res = lightgui_gen::generate_project(&project, &project.widgets, &gen_dir);
+            check(res.ok, &format!("Phase 2 generate ok ({})", res.error));
+            match std::fs::read_to_string(gen_dir.join("main.cpp")) {
+                Ok(main) => {
+                    for want in [
+                        "set_kind(1)",
+                        "set_checked_items(\"0,2\")",
+                        "set_group(&radio_group_3)",
+                        "set_orientation_vertical(true)",
+                        "set_marks({10.0, 30.0, 50.0, 70.0, 90.0})",
+                        "set_value_checked(\"yes\")",
+                        "add_item(\"Red\")",
+                        "set_drop_down_count(5)",
+                        "on_GtkButton_001_clicked",
+                        "GtkButton_001.w.on_click",
+                        "GtkButton_001.on_mouse_down",
+                    ] {
+                        check(main.contains(want), &format!("generated main.cpp has {want}"));
+                    }
+                }
+                Err(e) => check(false, &format!("read generated main.cpp: {e}")),
+            }
+        }
+
+        // Leave the canvas as the later checks expect it: one Button.
+        for id in p2 {
+            delete_item(app, id);
+        }
+        check(app.borrow().items.len() == 1, "canvas back to 1 widget (Phase 2)");
     }
 
     // Save / load round-trip (string + file), through lightgui-core.

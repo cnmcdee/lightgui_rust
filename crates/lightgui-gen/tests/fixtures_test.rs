@@ -118,9 +118,13 @@ fn build_cases() -> Vec<(String, Project)> {
                         }
                         fmt_g(v)
                     }
-                    // The C++ loop `for (k = 0; values[k]; ++k)` never
-                    // runs: every table starts with 0 — so this is "0".
-                    PropKind::Enum => "0".to_string(),
+                    // Last value in the table (the values array is
+                    // not 0-terminated; every table starts at 0).
+                    PropKind::Enum => d
+                        .enum_values
+                        .and_then(|v| v.last())
+                        .map(|v| v.to_string())
+                        .unwrap_or_else(|| "0".to_string()),
                     PropKind::Color => "#336699".to_string(),
                 };
                 w.props.insert(d.name.to_string(), v);
@@ -194,6 +198,100 @@ fn build_cases() -> Vec<(String, Project)> {
                 "Text",
                 format!("Txt_wrap_{v}"),
                 "wrap-mode",
+                &v.to_string(),
+            );
+        }
+        // Phase 2 enums: every value of every new enum prop.
+        for v in 0..=9 {
+            add(&mut p, "Button", format!("Btn_kind_{v}"), "kind", &v.to_string());
+        }
+        for v in 0..=3 {
+            add(
+                &mut p,
+                "Button",
+                format!("Btn_layout_{v}"),
+                "layout",
+                &v.to_string(),
+            );
+        }
+        for v in 0..=2 {
+            add(
+                &mut p,
+                "Entry",
+                format!("Ent_align_{v}"),
+                "alignment",
+                &v.to_string(),
+            );
+        }
+        for v in 0..=2 {
+            add(
+                &mut p,
+                "Entry",
+                format!("Ent_case_{v}"),
+                "char-case",
+                &v.to_string(),
+            );
+        }
+        for v in 0..=1 {
+            add(
+                &mut p,
+                "Checkbutton",
+                format!("Chk_align_{v}"),
+                "alignment",
+                &v.to_string(),
+            );
+        }
+        for v in 0..=2 {
+            add(
+                &mut p,
+                "Combobox",
+                format!("Cmb_style_{v}"),
+                "style",
+                &v.to_string(),
+            );
+        }
+        for v in 0..=3 {
+            add(
+                &mut p,
+                "Scale",
+                format!("Scl_ticks_{v}"),
+                "tick-marks",
+                &v.to_string(),
+            );
+        }
+        for v in 0..=1 {
+            add(
+                &mut p,
+                "Scrollbar",
+                format!("Scr_orient_{v}"),
+                "orientation",
+                &v.to_string(),
+            );
+        }
+        for v in 0..=3 {
+            add(
+                &mut p,
+                "Text",
+                format!("Txt_scroll_{v}"),
+                "scroll-bars",
+                &v.to_string(),
+            );
+        }
+        for v in 0..=3 {
+            add(
+                &mut p,
+                "Memo",
+                format!("Mem_scroll_{v}"),
+                "scroll-bars",
+                &v.to_string(),
+            );
+        }
+        for v in 0..=3 {
+            add(
+                &mut p,
+                "TrackBar",
+                format!("Trk_ticks_{v}"),
+                "tick-marks",
                 &v.to_string(),
             );
         }

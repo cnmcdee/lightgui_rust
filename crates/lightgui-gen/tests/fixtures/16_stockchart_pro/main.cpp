@@ -37,10 +37,10 @@ int main() {
     StockChart_001.w.set_up_color(Srgb{0, 200, 0});
     StockChart_001.w.set_down_color(Srgb{220, 0, 0});
     // NOTE: StockChart design data not representable through the StockCandlestickChart API:
-    //   data-file: "/tmp/genprobe3/16_stockchart_pro/SPY_fake_long.csv"
+    //   data-file: "/opt/lightgui/tests/out/16_stockchart_pro/SPY_fake_long.csv"
     //   indicators: "SMA(20), RSI"
     //   drawings: "trend 790 676 1150 690 red; hline 688 blue; fib 800 674 1000 692 purple; text 830 691 orange Resistance zone; rect 860 678 960 684 teal; arrow 920 690 1090 680 magenta; measure 840 677 1010 689 black"
-    //   compare-files: "/tmp/genprobe3/16_stockchart_pro/QQQ_fake_long.csv"
+    //   compare-files: "/opt/lightgui/tests/out/16_stockchart_pro/QQQ_fake_long.csv"
     //   scale-mode: 1 (0 = price, 1 = percent)
     std::vector<lg::IWidget*> widgets = { &StockChart_001 };
     auto redraw_all = [&]() {

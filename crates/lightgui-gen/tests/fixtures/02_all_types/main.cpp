@@ -4,7 +4,7 @@
 // or the generated Makefile (make). Both need the XFrame widget
 // sources; see LIGHTGUI_WIDGETS_DIR in CMakeLists.txt / Makefile.
 //
-// The window is "Main Window" (800x600) with 36 widget(s).
+// The window is "Main Window" (800x600) with 37 widget(s).
 
 #include "common/registry.h"
 
@@ -38,8 +38,10 @@ int main() {
     lg::Holder<GtkLabel> Label_001(display, screen, window, gc, &styles, 200, 10, 100, 24);
     Label_001.w.set_text("Label_001");
     Label_001.w.set_xalign(0.5);
+    Label_001.w.set_yalign(0.5);
     Label_001.w.set_wrap(false);
     Label_001.w.set_selectable(false);
+    Label_001.w.set_transparent(false);
     lg::Holder<GtkEntry> Entry_001(display, screen, window, gc, &styles, 390, 10, 160, 28);
     Entry_001.w.set_max_length(0);
     Entry_001.w.set_editable(true);
@@ -61,86 +63,94 @@ int main() {
     Listbox_001.w.add_row("Item 1");
     Listbox_001.w.add_row("Item 2");
     Listbox_001.w.add_row("Item 3");
-    lg::Holder<GtkMenuButton> Menubutton_001(display, screen, window, gc, &styles, 10, 270, 110, 30);
+    lg::Holder<TCheckListBox> CheckListBox_001(display, screen, window, gc, &styles, 10, 270, 180, 110);
+    CheckListBox_001.w.add_item("Item 1");
+    CheckListBox_001.w.add_item("Item 2");
+    CheckListBox_001.w.add_item("Item 3");
+    lg::Holder<GtkMenuButton> Menubutton_001(display, screen, window, gc, &styles, 200, 270, 110, 30);
     Menubutton_001.w.set_text("Menubutton_001");
-    lg::Holder<GtkDrawingArea> Canvas_001(display, screen, window, gc, &styles, 200, 270, 200, 140);
+    lg::Holder<GtkDrawingArea> Canvas_001(display, screen, window, gc, &styles, 390, 270, 200, 140);
     // NOTE: Canvas has no XFrame counterpart; drawn as a plain area.
-    lg::Holder<GtkScale> Scale_001(display, screen, window, gc, &styles, 390, 270, 160, 28);
+    lg::Holder<GtkScale> Scale_001(display, screen, window, gc, &styles, 580, 270, 160, 28);
+    Scale_001.w.set_range(0.0, 100.0);
     Scale_001.w.set_value(0.0);
     Scale_001.w.set_draw_value(true);
-    lg::Holder<GtkScrollbar> Scrollbar_001(display, screen, window, gc, &styles, 580, 270, 160, 18);
+    lg::Holder<GtkScrollbar> Scrollbar_001(display, screen, window, gc, &styles, 10, 400, 160, 18);
     Scrollbar_001.w.set_upper(100.0);
     Scrollbar_001.w.set_page_size(10.0);
     Scrollbar_001.w.set_step(1.0);
     Scrollbar_001.w.set_value(0.0);
-    lg::Holder<GtkTextView> Text_001(display, screen, window, gc, &styles, 10, 400, 220, 120);
+    lg::Holder<GtkTextView> Text_001(display, screen, window, gc, &styles, 200, 400, 220, 120);
     Text_001.w.set_editable(true);
     Text_001.w.set_wrap_mode(false);
-    lg::Holder<GtkWindow> Toplevel_001(display, screen, window, gc, &styles, 200, 400, 300, 200);
+    lg::Holder<GtkWindow> Toplevel_001(display, screen, window, gc, &styles, 390, 400, 300, 200);
     Toplevel_001.w.set_title("Toplevel_001");
     Toplevel_001.w.set_resizable(true);
-    lg::Holder<XSpreadsheet> Spreadsheet_001(display, screen, window, gc, &styles, 390, 400, 320, 180);
+    lg::Holder<XSpreadsheet> Spreadsheet_001(display, screen, window, gc, &styles, 580, 400, 320, 180);
     Spreadsheet_001.w.set_size(4, 5);
-    lg::Holder<StockCandlestickChart> StockChart_001(display, screen, window, gc, &styles, 580, 400, 320, 200);
+    // NOTE (model-only, no XFrame setter): columns=4
+    lg::Holder<StockCandlestickChart> StockChart_001(display, screen, window, gc, &styles, 10, 530, 320, 200);
     StockChart_001.w.set_up_color(Srgb{0, 200, 0});
     StockChart_001.w.set_down_color(Srgb{220, 0, 0});
     // NOTE: StockChart design data not representable through the StockCandlestickChart API:
     //   scale-mode: 0 (0 = price, 1 = percent)
-    lg::Holder<TMemo> Memo_001(display, screen, window, gc, &styles, 10, 530, 220, 120);
+    lg::Holder<TMemo> Memo_001(display, screen, window, gc, &styles, 200, 530, 220, 120);
+    Memo_001.w.set_editable(true);
     Memo_001.w.set_wordwrap(false);
-    lg::Holder<GtkFrame> GroupBox_001(display, screen, window, gc, &styles, 200, 530, 200, 120);
+    lg::Holder<GtkFrame> GroupBox_001(display, screen, window, gc, &styles, 390, 530, 200, 120);
     GroupBox_001.w.set_label("GroupBox_001");
-    lg::Holder<GtkFrame> Panel_001(display, screen, window, gc, &styles, 390, 530, 200, 120);
+    lg::Holder<GtkFrame> Panel_001(display, screen, window, gc, &styles, 580, 530, 200, 120);
     Panel_001.w.set_label("Panel_001");
-    lg::Holder<GtkImage> Image_001(display, screen, window, gc, &styles, 580, 530, 160, 120);
+    lg::Holder<GtkImage> Image_001(display, screen, window, gc, &styles, 10, 660, 160, 120);
     Image_001.w.set_pixel_size(-1);
-    lg::Holder<GtkDrawingArea> Shape_001(display, screen, window, gc, &styles, 10, 660, 160, 120);
+    lg::Holder<GtkDrawingArea> Shape_001(display, screen, window, gc, &styles, 200, 660, 160, 120);
     // NOTE: Shape ("0", fill "rgb(53,132,228)") has no XFrame counterpart; drawn as a plain area.
-    lg::Holder<GtkNotebook> Notebook_001(display, screen, window, gc, &styles, 200, 660, 320, 200);
+    lg::Holder<GtkNotebook> Notebook_001(display, screen, window, gc, &styles, 390, 660, 320, 200);
     Notebook_001.w.append_page("Tab 1");
     Notebook_001.w.append_page("Tab 2");
     Notebook_001.w.append_page("Tab 3");
     Notebook_001.w.set_current_page(0);
-    lg::Holder<GtkScrolledWindow> ScrollBox_001(display, screen, window, gc, &styles, 390, 660, 240, 160);
+    lg::Holder<GtkScrolledWindow> ScrollBox_001(display, screen, window, gc, &styles, 580, 660, 240, 160);
     ScrollBox_001.w.set_text("ScrollBox_001");
-    lg::Holder<GtkPaned> Splitter_001(display, screen, window, gc, &styles, 580, 660, 280, 160);
+    lg::Holder<GtkPaned> Splitter_001(display, screen, window, gc, &styles, 10, 790, 280, 160);
     Splitter_001.w.set_position(100);
     Splitter_001.w.set_orientation(0);
-    lg::Holder<GtkStatusbar> StatusBar_001(display, screen, window, gc, &styles, 10, 790, 320, 24);
-    lg::Holder<GtkToolbar> ToolBar_001(display, screen, window, gc, &styles, 200, 790, 320, 36);
+    lg::Holder<GtkStatusbar> StatusBar_001(display, screen, window, gc, &styles, 200, 790, 320, 24);
+    lg::Holder<GtkToolbar> ToolBar_001(display, screen, window, gc, &styles, 390, 790, 320, 36);
     ToolBar_001.w.set_items({"New", "Open", "Save"});
-    lg::Holder<GtkMenuBar> MenuBar_001(display, screen, window, gc, &styles, 390, 790, 320, 28);
+    lg::Holder<GtkMenuBar> MenuBar_001(display, screen, window, gc, &styles, 580, 790, 320, 28);
     MenuBar_001.w.set_items({"File", "Edit", "Help"});
-    lg::Holder<GtkSpinButton> SpinEdit_001(display, screen, window, gc, &styles, 580, 790, 120, 28);
+    lg::Holder<GtkSpinButton> SpinEdit_001(display, screen, window, gc, &styles, 10, 920, 120, 28);
     SpinEdit_001.w.set_range(0.0, 100.0);
     SpinEdit_001.w.set_increments(1.0, 10.0);
     SpinEdit_001.w.set_value(0.0);
     SpinEdit_001.w.set_digits(0);
     SpinEdit_001.w.set_wrap(false);
-    lg::Holder<GtkScale> TrackBar_001(display, screen, window, gc, &styles, 10, 920, 160, 28);
+    lg::Holder<GtkScale> TrackBar_001(display, screen, window, gc, &styles, 200, 920, 160, 28);
     TrackBar_001.w.set_range(0.0, 100.0);
     TrackBar_001.w.set_step(1.0);
     TrackBar_001.w.set_value(0.0);
     TrackBar_001.w.set_draw_value(true);
     TrackBar_001.w.set_orientation_vertical(false);
-    lg::Holder<GtkProgressBar> ProgressBar_001(display, screen, window, gc, &styles, 200, 920, 200, 24);
+    lg::Holder<GtkProgressBar> ProgressBar_001(display, screen, window, gc, &styles, 390, 920, 200, 24);
     ProgressBar_001.w.set_fraction(0.0);
     ProgressBar_001.w.set_show_text(false);
-    lg::Holder<GtkCalendar> DateTimePicker_001(display, screen, window, gc, &styles, 390, 920, 240, 200);
+    lg::Holder<GtkCalendar> DateTimePicker_001(display, screen, window, gc, &styles, 580, 920, 240, 200);
     DateTimePicker_001.w.set_show_heading(true);
     DateTimePicker_001.w.set_show_day_names(true);
-    lg::Holder<GtkColorButton> ColorBox_001(display, screen, window, gc, &styles, 580, 920, 120, 28);
+    lg::Holder<GtkColorButton> ColorBox_001(display, screen, window, gc, &styles, 10, 1050, 120, 28);
     ColorBox_001.w.set_color_rgb(53, 132, 228);
-    lg::Holder<GtkListView> ListView_001(display, screen, window, gc, &styles, 10, 1050, 240, 140);
+    lg::Holder<GtkListView> ListView_001(display, screen, window, gc, &styles, 200, 1050, 240, 140);
     ListView_001.w.add_item("Row 1,Value 1");
     ListView_001.w.add_item("Row 2,Value 2");
-    lg::Holder<GtkTreeView> TreeView_001(display, screen, window, gc, &styles, 200, 1050, 240, 140);
+    lg::Holder<GtkTreeView> TreeView_001(display, screen, window, gc, &styles, 390, 1050, 240, 140);
     TreeView_001.w.set_roots({GtkTreeView::Node{{"Root"}, {GtkTreeView::Node{{"Child 1"}, {}, true}}, true}, GtkTreeView::Node{{"Root"}, {GtkTreeView::Node{{"Child 2"}, {}, true}}, true}, GtkTreeView::Node{{"Other"}, {}, true}});
-    lg::Holder<XSpreadsheet> StringGrid_001(display, screen, window, gc, &styles, 390, 1050, 280, 160);
+    lg::Holder<XSpreadsheet> StringGrid_001(display, screen, window, gc, &styles, 580, 1050, 280, 160);
     StringGrid_001.w.set_size(4, 5);
-    lg::Holder<XGraph> Plot_001(display, screen, window, gc, &styles, 580, 1050, 280, 180);
+    // NOTE (model-only, no XFrame setter): columns=4
+    lg::Holder<XGraph> Plot_001(display, screen, window, gc, &styles, 10, 1180, 280, 180);
     // NOTE: Plot line colour "rgb(220,0,0)" is not representable through the XGraph API.
-    std::vector<lg::IWidget*> widgets = { &Button_001, &Label_001, &Entry_001, &Checkbutton_001, &Radiobutton_001, &Frame_001, &Combobox_001, &Listbox_001, &Menubutton_001, &Canvas_001, &Scale_001, &Scrollbar_001, &Text_001, &Toplevel_001, &Spreadsheet_001, &StockChart_001, &Memo_001, &GroupBox_001, &Panel_001, &Image_001, &Shape_001, &Notebook_001, &ScrollBox_001, &Splitter_001, &StatusBar_001, &ToolBar_001, &MenuBar_001, &SpinEdit_001, &TrackBar_001, &ProgressBar_001, &DateTimePicker_001, &ColorBox_001, &ListView_001, &TreeView_001, &StringGrid_001, &Plot_001 };
+    std::vector<lg::IWidget*> widgets = { &Button_001, &Label_001, &Entry_001, &Checkbutton_001, &Radiobutton_001, &Frame_001, &Combobox_001, &Listbox_001, &CheckListBox_001, &Menubutton_001, &Canvas_001, &Scale_001, &Scrollbar_001, &Text_001, &Toplevel_001, &Spreadsheet_001, &StockChart_001, &Memo_001, &GroupBox_001, &Panel_001, &Image_001, &Shape_001, &Notebook_001, &ScrollBox_001, &Splitter_001, &StatusBar_001, &ToolBar_001, &MenuBar_001, &SpinEdit_001, &TrackBar_001, &ProgressBar_001, &DateTimePicker_001, &ColorBox_001, &ListView_001, &TreeView_001, &StringGrid_001, &Plot_001 };
     auto redraw_all = [&]() {
         XClearWindow(display, window);
         for (lg::IWidget* wd : widgets) wd->draw();

@@ -4,7 +4,7 @@
 // or the generated Makefile (make). Both need the XFrame widget
 // sources; see LIGHTGUI_WIDGETS_DIR in CMakeLists.txt / Makefile.
 //
-// The window is "Main Window" (800x600) with 36 widget(s).
+// The window is "Main Window" (800x600) with 37 widget(s).
 
 #include "common/registry.h"
 
@@ -123,6 +123,7 @@ int main() {
     styles.add_style_ex("Frame_001_style", Srgb{51, 102, 153}, Srgb{120, 120, 120}, Srgb{51, 102, 153}, Srgb{255, 255, 255}, 6, 1, lightgui_pick_font(display, "Test value", 13, true, true));
     styles.add_style_ex("Combobox_001_style", Srgb{51, 102, 153}, Srgb{120, 120, 120}, Srgb{51, 102, 153}, Srgb{255, 255, 255}, 6, 1, lightgui_pick_font(display, "Test value", 13, true, true));
     styles.add_style_ex("Listbox_001_style", Srgb{225, 225, 225}, Srgb{120, 120, 120}, Srgb{51, 102, 153}, Srgb{255, 255, 255}, 6, 1, lightgui_pick_font(display, "Test value", 13, true, true));
+    styles.add_style_ex("CheckListBox_001_style", Srgb{51, 102, 153}, Srgb{120, 120, 120}, Srgb{51, 102, 153}, Srgb{255, 255, 255}, 6, 1, lightgui_pick_font(display, "Test value", 13, true, true));
     styles.add_style_ex("Menubutton_001_style", Srgb{51, 102, 153}, Srgb{120, 120, 120}, Srgb{51, 102, 153}, Srgb{255, 255, 255}, 6, 1, lightgui_pick_font(display, "Test value", 13, true, true));
     styles.add_style_ex("Canvas_001_style", Srgb{51, 102, 153}, Srgb{120, 120, 120}, Srgb{51, 102, 153}, Srgb{255, 255, 255}, 6, 1, lightgui_pick_font(display, "Test value", 13, true, true));
     styles.add_style_ex("Scale_001_style", Srgb{51, 102, 153}, Srgb{120, 120, 120}, Srgb{51, 102, 153}, Srgb{255, 255, 255}, 6, 1, lightgui_pick_font(display, "Test value", 13, true, true));
@@ -153,21 +154,28 @@ int main() {
     styles.add_style_ex("Plot_001_style", Srgb{225, 225, 225}, Srgb{120, 120, 120}, Srgb{51, 102, 153}, Srgb{255, 255, 255}, 6, 1, lightgui_pick_font(display, "Test value", 13, true, true));
     lg::Holder<GtkButton> Button_001(display, screen, window, gc, &styles, 10, 10, 100, 30);
     Button_001.w.set_text("Test value");
+    Button_001.w.set_default(true);
+    Button_001.w.set_cancel(true);
+    Button_001.w.set_kind(9);
+    Button_001.w.set_layout(3);
     Button_001.w.set_style_name("Button_001_style");
     Button_001.set_enabled(false);
     Button_001.set_visible(false);
-    // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
+    // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true, glyph="Test value"
     apply_autosize(&Button_001, styles, "Button_001_style", 10, 10, 0, 0, 0, 0);
     lg::Holder<GtkLabel> Label_001(display, screen, window, gc, &styles, 200, 10, 100, 24);
     Label_001.w.set_text("Test value");
     Label_001.w.set_xalign(1.0);
+    Label_001.w.set_yalign(1.0);
     Label_001.w.set_wrap(true);
     Label_001.w.set_selectable(true);
+    Label_001.w.set_transparent(true);
+    Label_001.w.set_show_accel_char(false);
     Label_001.w.set_fill_color_rgb(51, 102, 153);
     Label_001.w.set_style_name("Label_001_style");
     Label_001.set_enabled(false);
     Label_001.set_visible(false);
-    // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
+    // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true, focus-control="Test value"
     apply_autosize(&Label_001, styles, "Label_001_style", 200, 10, 0, 0, 0, 0);
     lg::Holder<GtkEntry> Entry_001(display, screen, window, gc, &styles, 390, 10, 160, 28);
     Entry_001.w.set_text("Test value");
@@ -176,6 +184,11 @@ int main() {
     Entry_001.w.set_editable(false);
     Entry_001.w.set_password(true);
     Entry_001.w.set_show_password(true);
+    Entry_001.w.set_alignment(2);
+    Entry_001.w.set_char_case(2);
+    Entry_001.w.set_numbers_only(true);
+    Entry_001.w.set_hide_selection(true);
+    Entry_001.w.set_auto_select(true);
     Entry_001.w.set_fill_color_rgb(51, 102, 153);
     Entry_001.w.set_style_name("Entry_001_style");
     Entry_001.set_enabled(false);
@@ -184,8 +197,12 @@ int main() {
     apply_autosize(&Entry_001, styles, "Entry_001_style", 390, 10, 0, 0, 0, 0);
     lg::Holder<GtkCheckButton> Checkbutton_001(display, screen, window, gc, &styles, 580, 10, 120, 26);
     Checkbutton_001.w.set_text("Test value");
+    Checkbutton_001.w.set_allow_grayed(true);
     Checkbutton_001.w.set_active(true);
     Checkbutton_001.w.set_inconsistent(true);
+    Checkbutton_001.w.set_alignment(1);
+    Checkbutton_001.w.set_value_checked("Test value");
+    Checkbutton_001.w.set_value_unchecked("Test value");
     Checkbutton_001.w.set_style_name("Checkbutton_001_style");
     Checkbutton_001.set_enabled(false);
     Checkbutton_001.set_visible(false);
@@ -207,8 +224,14 @@ int main() {
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
     apply_autosize(&Frame_001, styles, "Frame_001_style", 200, 140, 0, 0, 0, 0);
     lg::Holder<GtkComboBoxText> Combobox_001(display, screen, window, gc, &styles, 390, 140, 160, 28);
+    Combobox_001.w.set_text("Test value");
     Combobox_001.w.append_text("Test value");
     Combobox_001.w.set_active(0);
+    Combobox_001.w.set_style(2);
+    Combobox_001.w.set_sorted(true);
+    Combobox_001.w.set_read_only(true);
+    Combobox_001.w.set_auto_complete(true);
+    Combobox_001.w.set_char_case(2);
     Combobox_001.w.set_style_name("Combobox_001_style");
     Combobox_001.set_enabled(false);
     Combobox_001.set_visible(false);
@@ -216,75 +239,98 @@ int main() {
     apply_autosize(&Combobox_001, styles, "Combobox_001_style", 390, 140, 0, 0, 0, 0);
     lg::Holder<GtkListBox> Listbox_001(display, screen, window, gc, &styles, 580, 140, 180, 110);
     Listbox_001.w.add_row("Test value");
+    Listbox_001.w.set_multi_select(true);
+    Listbox_001.w.set_sorted(true);
     Listbox_001.w.set_frame_background_color_rgb(51, 102, 153);
     Listbox_001.w.set_style_name("Listbox_001_style");
     Listbox_001.set_enabled(false);
     Listbox_001.set_visible(false);
-    // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
+    // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true, integral-height=true
     apply_autosize(&Listbox_001, styles, "Listbox_001_style", 580, 140, 0, 0, 0, 0);
-    lg::Holder<GtkMenuButton> Menubutton_001(display, screen, window, gc, &styles, 10, 270, 110, 30);
+    lg::Holder<TCheckListBox> CheckListBox_001(display, screen, window, gc, &styles, 10, 270, 180, 110);
+    CheckListBox_001.w.add_item("Test value");
+    CheckListBox_001.w.set_sorted(true);
+    CheckListBox_001.w.set_checked_items("Test value");
+    CheckListBox_001.w.set_style_name("CheckListBox_001_style");
+    CheckListBox_001.set_enabled(false);
+    CheckListBox_001.set_visible(false);
+    // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
+    apply_autosize(&CheckListBox_001, styles, "CheckListBox_001_style", 10, 270, 0, 0, 0, 0);
+    lg::Holder<GtkMenuButton> Menubutton_001(display, screen, window, gc, &styles, 200, 270, 110, 30);
     Menubutton_001.w.set_text("Test value");
-    Menubutton_001.w.set_direction(0);
+    Menubutton_001.w.set_direction(4);
     Menubutton_001.w.set_style_name("Menubutton_001_style");
     Menubutton_001.set_enabled(false);
     Menubutton_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&Menubutton_001, styles, "Menubutton_001_style", 10, 270, 0, 0, 0, 0);
-    lg::Holder<GtkDrawingArea> Canvas_001(display, screen, window, gc, &styles, 200, 270, 200, 140);
+    apply_autosize(&Menubutton_001, styles, "Menubutton_001_style", 200, 270, 0, 0, 0, 0);
+    lg::Holder<GtkDrawingArea> Canvas_001(display, screen, window, gc, &styles, 390, 270, 200, 140);
     // NOTE: Canvas has no XFrame counterpart; drawn as a plain area.
     Canvas_001.w.set_style_name("Canvas_001_style");
     Canvas_001.set_enabled(false);
     Canvas_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&Canvas_001, styles, "Canvas_001_style", 200, 270, 0, 0, 0, 0);
-    lg::Holder<GtkScale> Scale_001(display, screen, window, gc, &styles, 390, 270, 160, 28);
+    apply_autosize(&Canvas_001, styles, "Canvas_001_style", 390, 270, 0, 0, 0, 0);
+    lg::Holder<GtkScale> Scale_001(display, screen, window, gc, &styles, 580, 270, 160, 28);
+    Scale_001.w.set_range(42.5, 42.5);
     Scale_001.w.set_value(42.5);
     Scale_001.w.set_draw_value(false);
+    Scale_001.w.set_page_step(42.5);
+    Scale_001.w.set_show_sel_range(true);
+    Scale_001.w.set_sel_start(42.5);
+    Scale_001.w.set_sel_end(42.5);
     Scale_001.w.set_style_name("Scale_001_style");
     Scale_001.set_enabled(false);
     Scale_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&Scale_001, styles, "Scale_001_style", 390, 270, 0, 0, 0, 0);
-    lg::Holder<GtkScrollbar> Scrollbar_001(display, screen, window, gc, &styles, 580, 270, 160, 18);
+    apply_autosize(&Scale_001, styles, "Scale_001_style", 580, 270, 0, 0, 0, 0);
+    lg::Holder<GtkScrollbar> Scrollbar_001(display, screen, window, gc, &styles, 10, 400, 160, 18);
     Scrollbar_001.w.set_lower(42.5);
     Scrollbar_001.w.set_upper(42.5);
     Scrollbar_001.w.set_page_size(42.5);
     Scrollbar_001.w.set_step(42.5);
     Scrollbar_001.w.set_page_increment(42.5);
     Scrollbar_001.w.set_value(42.5);
+    Scrollbar_001.w.set_orientation_vertical(true);
+    Scrollbar_001.w.set_page_increment(42.5);
     Scrollbar_001.w.set_style_name("Scrollbar_001_style");
     Scrollbar_001.set_enabled(false);
     Scrollbar_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&Scrollbar_001, styles, "Scrollbar_001_style", 580, 270, 0, 0, 0, 0);
-    lg::Holder<GtkTextView> Text_001(display, screen, window, gc, &styles, 10, 400, 220, 120);
+    apply_autosize(&Scrollbar_001, styles, "Scrollbar_001_style", 10, 400, 0, 0, 0, 0);
+    lg::Holder<GtkTextView> Text_001(display, screen, window, gc, &styles, 200, 400, 220, 120);
     Text_001.w.set_text("Test value");
     Text_001.w.set_editable(false);
-    Text_001.w.set_wrap_mode(false);
+    Text_001.w.set_wrap_mode(true);
     Text_001.w.set_cursor_visible(false);
+    Text_001.w.set_scroll_bars(3);
+    Text_001.w.set_want_tabs(false);
+    Text_001.w.set_want_returns(false);
+    Text_001.w.set_hide_selection(true);
+    Text_001.w.set_alignment(2);
     Text_001.w.set_fill_color_rgb(51, 102, 153);
     Text_001.w.set_style_name("Text_001_style");
     Text_001.set_enabled(false);
     Text_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&Text_001, styles, "Text_001_style", 10, 400, 0, 0, 0, 0);
-    lg::Holder<GtkWindow> Toplevel_001(display, screen, window, gc, &styles, 200, 400, 300, 200);
+    apply_autosize(&Text_001, styles, "Text_001_style", 200, 400, 0, 0, 0, 0);
+    lg::Holder<GtkWindow> Toplevel_001(display, screen, window, gc, &styles, 390, 400, 300, 200);
     Toplevel_001.w.set_title("Test value");
     Toplevel_001.w.set_resizable(false);
     Toplevel_001.w.set_style_name("Toplevel_001_style");
     Toplevel_001.set_enabled(false);
     Toplevel_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&Toplevel_001, styles, "Toplevel_001_style", 200, 400, 0, 0, 0, 0);
-    lg::Holder<XSpreadsheet> Spreadsheet_001(display, screen, window, gc, &styles, 390, 400, 320, 180);
+    apply_autosize(&Toplevel_001, styles, "Toplevel_001_style", 390, 400, 0, 0, 0, 0);
+    lg::Holder<XSpreadsheet> Spreadsheet_001(display, screen, window, gc, &styles, 580, 400, 320, 180);
     Spreadsheet_001.w.set_size(4, 5);
     Spreadsheet_001.w.set_white_color_rgb(51, 102, 153);
     Spreadsheet_001.w.set_style_name("Spreadsheet_001_style");
     Spreadsheet_001.set_enabled(false);
     Spreadsheet_001.set_visible(false);
-    // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&Spreadsheet_001, styles, "Spreadsheet_001_style", 390, 400, 0, 0, 0, 0);
-    lg::Holder<StockCandlestickChart> StockChart_001(display, screen, window, gc, &styles, 580, 400, 320, 200);
+    // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true, columns=4
+    apply_autosize(&Spreadsheet_001, styles, "Spreadsheet_001_style", 580, 400, 0, 0, 0, 0);
+    lg::Holder<StockCandlestickChart> StockChart_001(display, screen, window, gc, &styles, 10, 530, 320, 200);
     StockChart_001.w.set_up_color(Srgb{51, 102, 153});
     StockChart_001.w.set_down_color(Srgb{51, 102, 153});
     // NOTE: StockChart design data not representable through the StockCandlestickChart API:
@@ -292,97 +338,103 @@ int main() {
     //   indicators: "Test value"
     //   drawings: "Test value"
     //   compare-files: "Test value"
-    //   scale-mode: 0 (0 = price, 1 = percent)
+    //   scale-mode: 1 (0 = price, 1 = percent)
     StockChart_001.w.set_bg_color(Srgb{51, 102, 153});
     StockChart_001.w.set_style_name("StockChart_001_style");
     StockChart_001.set_enabled(false);
     StockChart_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&StockChart_001, styles, "StockChart_001_style", 580, 400, 0, 0, 0, 0);
-    lg::Holder<TMemo> Memo_001(display, screen, window, gc, &styles, 10, 530, 220, 120);
+    apply_autosize(&StockChart_001, styles, "StockChart_001_style", 10, 530, 0, 0, 0, 0);
+    lg::Holder<TMemo> Memo_001(display, screen, window, gc, &styles, 200, 530, 220, 120);
     Memo_001.w.set_text("Test value");
-    Memo_001.w.set_wordwrap(false);
+    Memo_001.w.set_editable(false);
+    Memo_001.w.set_cursor_visible(false);
+    Memo_001.w.set_want_tabs(false);
+    Memo_001.w.set_want_returns(false);
+    Memo_001.w.set_hide_selection(true);
+    Memo_001.w.set_alignment(2);
+    Memo_001.w.set_wordwrap(true);
     Memo_001.w.set_fill_color_rgb(51, 102, 153);
     Memo_001.w.set_style_name("Memo_001_style");
     Memo_001.set_enabled(false);
     Memo_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&Memo_001, styles, "Memo_001_style", 10, 530, 0, 0, 0, 0);
-    lg::Holder<GtkFrame> GroupBox_001(display, screen, window, gc, &styles, 200, 530, 200, 120);
+    apply_autosize(&Memo_001, styles, "Memo_001_style", 200, 530, 0, 0, 0, 0);
+    lg::Holder<GtkFrame> GroupBox_001(display, screen, window, gc, &styles, 390, 530, 200, 120);
     GroupBox_001.w.set_label("Test value");
     GroupBox_001.w.set_style_name("GroupBox_001_style");
     GroupBox_001.set_enabled(false);
     GroupBox_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&GroupBox_001, styles, "GroupBox_001_style", 200, 530, 0, 0, 0, 0);
-    lg::Holder<GtkFrame> Panel_001(display, screen, window, gc, &styles, 390, 530, 200, 120);
+    apply_autosize(&GroupBox_001, styles, "GroupBox_001_style", 390, 530, 0, 0, 0, 0);
+    lg::Holder<GtkFrame> Panel_001(display, screen, window, gc, &styles, 580, 530, 200, 120);
     Panel_001.w.set_label("Test value");
     Panel_001.w.set_style_name("Panel_001_style");
     Panel_001.set_enabled(false);
     Panel_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&Panel_001, styles, "Panel_001_style", 390, 530, 0, 0, 0, 0);
-    lg::Holder<GtkImage> Image_001(display, screen, window, gc, &styles, 580, 530, 160, 120);
+    apply_autosize(&Panel_001, styles, "Panel_001_style", 580, 530, 0, 0, 0, 0);
+    lg::Holder<GtkImage> Image_001(display, screen, window, gc, &styles, 10, 660, 160, 120);
     Image_001.w.set_filename("Test value");
     Image_001.w.set_pixel_size(-1);
     Image_001.w.set_style_name("Image_001_style");
     Image_001.set_enabled(false);
     Image_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&Image_001, styles, "Image_001_style", 580, 530, 0, 0, 0, 0);
-    lg::Holder<GtkDrawingArea> Shape_001(display, screen, window, gc, &styles, 10, 660, 160, 120);
-    // NOTE: Shape ("0", fill "#336699") has no XFrame counterpart; drawn as a plain area.
+    apply_autosize(&Image_001, styles, "Image_001_style", 10, 660, 0, 0, 0, 0);
+    lg::Holder<GtkDrawingArea> Shape_001(display, screen, window, gc, &styles, 200, 660, 160, 120);
+    // NOTE: Shape ("3", fill "#336699") has no XFrame counterpart; drawn as a plain area.
     Shape_001.w.set_style_name("Shape_001_style");
     Shape_001.set_enabled(false);
     Shape_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&Shape_001, styles, "Shape_001_style", 10, 660, 0, 0, 0, 0);
-    lg::Holder<GtkNotebook> Notebook_001(display, screen, window, gc, &styles, 200, 660, 320, 200);
+    apply_autosize(&Shape_001, styles, "Shape_001_style", 200, 660, 0, 0, 0, 0);
+    lg::Holder<GtkNotebook> Notebook_001(display, screen, window, gc, &styles, 390, 660, 320, 200);
     Notebook_001.w.append_page("Test value");
     Notebook_001.w.set_current_page(0);
     Notebook_001.w.set_style_name("Notebook_001_style");
     Notebook_001.set_enabled(false);
     Notebook_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&Notebook_001, styles, "Notebook_001_style", 200, 660, 0, 0, 0, 0);
-    lg::Holder<GtkScrolledWindow> ScrollBox_001(display, screen, window, gc, &styles, 390, 660, 240, 160);
+    apply_autosize(&Notebook_001, styles, "Notebook_001_style", 390, 660, 0, 0, 0, 0);
+    lg::Holder<GtkScrolledWindow> ScrollBox_001(display, screen, window, gc, &styles, 580, 660, 240, 160);
     ScrollBox_001.w.set_text("Test value");
     ScrollBox_001.w.set_viewport_background_color_rgb(51, 102, 153);
     ScrollBox_001.w.set_style_name("ScrollBox_001_style");
     ScrollBox_001.set_enabled(false);
     ScrollBox_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&ScrollBox_001, styles, "ScrollBox_001_style", 390, 660, 0, 0, 0, 0);
-    lg::Holder<GtkPaned> Splitter_001(display, screen, window, gc, &styles, 580, 660, 280, 160);
+    apply_autosize(&ScrollBox_001, styles, "ScrollBox_001_style", 580, 660, 0, 0, 0, 0);
+    lg::Holder<GtkPaned> Splitter_001(display, screen, window, gc, &styles, 10, 790, 280, 160);
     Splitter_001.w.set_position(100);
-    Splitter_001.w.set_orientation(0);
+    Splitter_001.w.set_orientation(1);
     Splitter_001.w.set_style_name("Splitter_001_style");
     Splitter_001.set_enabled(false);
     Splitter_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&Splitter_001, styles, "Splitter_001_style", 580, 660, 0, 0, 0, 0);
-    lg::Holder<GtkStatusbar> StatusBar_001(display, screen, window, gc, &styles, 10, 790, 320, 24);
+    apply_autosize(&Splitter_001, styles, "Splitter_001_style", 10, 790, 0, 0, 0, 0);
+    lg::Holder<GtkStatusbar> StatusBar_001(display, screen, window, gc, &styles, 200, 790, 320, 24);
     StatusBar_001.w.set_text("Test value");
     StatusBar_001.w.set_style_name("StatusBar_001_style");
     StatusBar_001.set_enabled(false);
     StatusBar_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&StatusBar_001, styles, "StatusBar_001_style", 10, 790, 0, 0, 0, 0);
-    lg::Holder<GtkToolbar> ToolBar_001(display, screen, window, gc, &styles, 200, 790, 320, 36);
+    apply_autosize(&StatusBar_001, styles, "StatusBar_001_style", 200, 790, 0, 0, 0, 0);
+    lg::Holder<GtkToolbar> ToolBar_001(display, screen, window, gc, &styles, 390, 790, 320, 36);
     ToolBar_001.w.set_items({"Test value"});
     ToolBar_001.w.set_style_name("ToolBar_001_style");
     ToolBar_001.set_enabled(false);
     ToolBar_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&ToolBar_001, styles, "ToolBar_001_style", 200, 790, 0, 0, 0, 0);
-    lg::Holder<GtkMenuBar> MenuBar_001(display, screen, window, gc, &styles, 390, 790, 320, 28);
+    apply_autosize(&ToolBar_001, styles, "ToolBar_001_style", 390, 790, 0, 0, 0, 0);
+    lg::Holder<GtkMenuBar> MenuBar_001(display, screen, window, gc, &styles, 580, 790, 320, 28);
     MenuBar_001.w.set_items({"Test value"});
     MenuBar_001.w.set_style_name("MenuBar_001_style");
     MenuBar_001.set_enabled(false);
     MenuBar_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&MenuBar_001, styles, "MenuBar_001_style", 390, 790, 0, 0, 0, 0);
-    lg::Holder<GtkSpinButton> SpinEdit_001(display, screen, window, gc, &styles, 580, 790, 120, 28);
+    apply_autosize(&MenuBar_001, styles, "MenuBar_001_style", 580, 790, 0, 0, 0, 0);
+    lg::Holder<GtkSpinButton> SpinEdit_001(display, screen, window, gc, &styles, 10, 920, 120, 28);
     SpinEdit_001.w.set_range(0.0, 100.0);
     SpinEdit_001.w.set_increments(1.0, 10.0);
     SpinEdit_001.w.set_value(42.5);
@@ -393,19 +445,24 @@ int main() {
     SpinEdit_001.set_enabled(false);
     SpinEdit_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&SpinEdit_001, styles, "SpinEdit_001_style", 580, 790, 0, 0, 0, 0);
-    lg::Holder<GtkScale> TrackBar_001(display, screen, window, gc, &styles, 10, 920, 160, 28);
+    apply_autosize(&SpinEdit_001, styles, "SpinEdit_001_style", 10, 920, 0, 0, 0, 0);
+    lg::Holder<GtkScale> TrackBar_001(display, screen, window, gc, &styles, 200, 920, 160, 28);
     TrackBar_001.w.set_range(0.0, 100.0);
     TrackBar_001.w.set_step(1.0);
     TrackBar_001.w.set_value(42.5);
     TrackBar_001.w.set_draw_value(false);
-    TrackBar_001.w.set_orientation_vertical(false);
+    TrackBar_001.w.set_orientation_vertical(true);
+    TrackBar_001.w.set_page_step(42.5);
+    TrackBar_001.w.set_marks({0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0, 90.0, 100.0});
+    TrackBar_001.w.set_show_sel_range(true);
+    TrackBar_001.w.set_sel_start(42.5);
+    TrackBar_001.w.set_sel_end(42.5);
     TrackBar_001.w.set_style_name("TrackBar_001_style");
     TrackBar_001.set_enabled(false);
     TrackBar_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&TrackBar_001, styles, "TrackBar_001_style", 10, 920, 0, 0, 0, 0);
-    lg::Holder<GtkProgressBar> ProgressBar_001(display, screen, window, gc, &styles, 200, 920, 200, 24);
+    apply_autosize(&TrackBar_001, styles, "TrackBar_001_style", 200, 920, 0, 0, 0, 0);
+    lg::Holder<GtkProgressBar> ProgressBar_001(display, screen, window, gc, &styles, 390, 920, 200, 24);
     ProgressBar_001.w.set_text("Test value");
     ProgressBar_001.w.set_fraction(1.0);
     ProgressBar_001.w.set_show_text(true);
@@ -413,375 +470,384 @@ int main() {
     ProgressBar_001.set_enabled(false);
     ProgressBar_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&ProgressBar_001, styles, "ProgressBar_001_style", 200, 920, 0, 0, 0, 0);
-    lg::Holder<GtkCalendar> DateTimePicker_001(display, screen, window, gc, &styles, 390, 920, 240, 200);
+    apply_autosize(&ProgressBar_001, styles, "ProgressBar_001_style", 390, 920, 0, 0, 0, 0);
+    lg::Holder<GtkCalendar> DateTimePicker_001(display, screen, window, gc, &styles, 580, 920, 240, 200);
     DateTimePicker_001.w.set_show_heading(false);
     DateTimePicker_001.w.set_show_day_names(false);
     DateTimePicker_001.w.set_style_name("DateTimePicker_001_style");
     DateTimePicker_001.set_enabled(false);
     DateTimePicker_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&DateTimePicker_001, styles, "DateTimePicker_001_style", 390, 920, 0, 0, 0, 0);
-    lg::Holder<GtkColorButton> ColorBox_001(display, screen, window, gc, &styles, 580, 920, 120, 28);
+    apply_autosize(&DateTimePicker_001, styles, "DateTimePicker_001_style", 580, 920, 0, 0, 0, 0);
+    lg::Holder<GtkColorButton> ColorBox_001(display, screen, window, gc, &styles, 10, 1050, 120, 28);
     ColorBox_001.w.set_color_rgb(51, 102, 153);
     ColorBox_001.w.set_style_name("ColorBox_001_style");
     ColorBox_001.set_enabled(false);
     ColorBox_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&ColorBox_001, styles, "ColorBox_001_style", 580, 920, 0, 0, 0, 0);
-    lg::Holder<GtkListView> ListView_001(display, screen, window, gc, &styles, 10, 1050, 240, 140);
+    apply_autosize(&ColorBox_001, styles, "ColorBox_001_style", 10, 1050, 0, 0, 0, 0);
+    lg::Holder<GtkListView> ListView_001(display, screen, window, gc, &styles, 200, 1050, 240, 140);
     ListView_001.w.add_item("Test value");
     ListView_001.w.set_style_name("ListView_001_style");
     ListView_001.set_enabled(false);
     ListView_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&ListView_001, styles, "ListView_001_style", 10, 1050, 0, 0, 0, 0);
-    lg::Holder<GtkTreeView> TreeView_001(display, screen, window, gc, &styles, 200, 1050, 240, 140);
+    apply_autosize(&ListView_001, styles, "ListView_001_style", 200, 1050, 0, 0, 0, 0);
+    lg::Holder<GtkTreeView> TreeView_001(display, screen, window, gc, &styles, 390, 1050, 240, 140);
     TreeView_001.w.set_roots({GtkTreeView::Node{{"Test value"}, {}, true}});
     TreeView_001.w.set_style_name("TreeView_001_style");
     TreeView_001.set_enabled(false);
     TreeView_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&TreeView_001, styles, "TreeView_001_style", 200, 1050, 0, 0, 0, 0);
-    lg::Holder<XSpreadsheet> StringGrid_001(display, screen, window, gc, &styles, 390, 1050, 280, 160);
+    apply_autosize(&TreeView_001, styles, "TreeView_001_style", 390, 1050, 0, 0, 0, 0);
+    lg::Holder<XSpreadsheet> StringGrid_001(display, screen, window, gc, &styles, 580, 1050, 280, 160);
     StringGrid_001.w.set_size(4, 5);
     StringGrid_001.w.set_white_color_rgb(51, 102, 153);
     StringGrid_001.w.set_style_name("StringGrid_001_style");
     StringGrid_001.set_enabled(false);
     StringGrid_001.set_visible(false);
-    // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&StringGrid_001, styles, "StringGrid_001_style", 390, 1050, 0, 0, 0, 0);
-    lg::Holder<XGraph> Plot_001(display, screen, window, gc, &styles, 580, 1050, 280, 180);
+    // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true, columns=4
+    apply_autosize(&StringGrid_001, styles, "StringGrid_001_style", 580, 1050, 0, 0, 0, 0);
+    lg::Holder<XGraph> Plot_001(display, screen, window, gc, &styles, 10, 1180, 280, 180);
     // NOTE: Plot line colour "#336699" is not representable through the XGraph API.
     Plot_001.w.set_white_color_rgb(51, 102, 153);
     Plot_001.w.set_style_name("Plot_001_style");
     Plot_001.set_enabled(false);
     Plot_001.set_visible(false);
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true
-    apply_autosize(&Plot_001, styles, "Plot_001_style", 580, 1050, 0, 0, 0, 0);
-    std::vector<lg::IWidget*> widgets = { &Button_001, &Label_001, &Entry_001, &Checkbutton_001, &Radiobutton_001, &Frame_001, &Combobox_001, &Listbox_001, &Menubutton_001, &Canvas_001, &Scale_001, &Scrollbar_001, &Text_001, &Toplevel_001, &Spreadsheet_001, &StockChart_001, &Memo_001, &GroupBox_001, &Panel_001, &Image_001, &Shape_001, &Notebook_001, &ScrollBox_001, &Splitter_001, &StatusBar_001, &ToolBar_001, &MenuBar_001, &SpinEdit_001, &TrackBar_001, &ProgressBar_001, &DateTimePicker_001, &ColorBox_001, &ListView_001, &TreeView_001, &StringGrid_001, &Plot_001 };
+    apply_autosize(&Plot_001, styles, "Plot_001_style", 10, 1180, 0, 0, 0, 0);
+    std::vector<lg::IWidget*> widgets = { &Button_001, &Label_001, &Entry_001, &Checkbutton_001, &Radiobutton_001, &Frame_001, &Combobox_001, &Listbox_001, &CheckListBox_001, &Menubutton_001, &Canvas_001, &Scale_001, &Scrollbar_001, &Text_001, &Toplevel_001, &Spreadsheet_001, &StockChart_001, &Memo_001, &GroupBox_001, &Panel_001, &Image_001, &Shape_001, &Notebook_001, &ScrollBox_001, &Splitter_001, &StatusBar_001, &ToolBar_001, &MenuBar_001, &SpinEdit_001, &TrackBar_001, &ProgressBar_001, &DateTimePicker_001, &ColorBox_001, &ListView_001, &TreeView_001, &StringGrid_001, &Plot_001 };
     // Anchors (Phase 1, Flag 1): minimal anchor layout. Each anchored widget is repositioned/resized from its design geometry when the window resizes; top+left alone is static and needs no code.
     auto apply_anchors = [&](int new_w, int new_h) {
-        {   // Button_001: anchors right, bottom
-            int _x = 10 + (new_w - 800);
-            int _y = 10 + (new_h - 600);
-            int _w = 100;
-            int _h = 30;
+        {   // Button_001: anchors top, left, right, bottom
+            int _x = 10;
+            int _y = 10;
+            int _w = 100 + (new_w - 800);
+            int _h = 30 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             Button_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // Label_001: anchors right, bottom
-            int _x = 200 + (new_w - 800);
-            int _y = 10 + (new_h - 600);
-            int _w = 100;
-            int _h = 24;
+        {   // Label_001: anchors top, left, right, bottom
+            int _x = 200;
+            int _y = 10;
+            int _w = 100 + (new_w - 800);
+            int _h = 24 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             Label_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // Entry_001: anchors right, bottom
-            int _x = 390 + (new_w - 800);
-            int _y = 10 + (new_h - 600);
-            int _w = 160;
-            int _h = 28;
+        {   // Entry_001: anchors top, left, right, bottom
+            int _x = 390;
+            int _y = 10;
+            int _w = 160 + (new_w - 800);
+            int _h = 28 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             Entry_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // Checkbutton_001: anchors right, bottom
-            int _x = 580 + (new_w - 800);
-            int _y = 10 + (new_h - 600);
-            int _w = 120;
-            int _h = 26;
+        {   // Checkbutton_001: anchors top, left, right, bottom
+            int _x = 580;
+            int _y = 10;
+            int _w = 120 + (new_w - 800);
+            int _h = 26 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             Checkbutton_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // Radiobutton_001: anchors right, bottom
-            int _x = 10 + (new_w - 800);
-            int _y = 140 + (new_h - 600);
-            int _w = 120;
-            int _h = 26;
+        {   // Radiobutton_001: anchors top, left, right, bottom
+            int _x = 10;
+            int _y = 140;
+            int _w = 120 + (new_w - 800);
+            int _h = 26 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             Radiobutton_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // Frame_001: anchors right, bottom
-            int _x = 200 + (new_w - 800);
-            int _y = 140 + (new_h - 600);
-            int _w = 200;
-            int _h = 120;
+        {   // Frame_001: anchors top, left, right, bottom
+            int _x = 200;
+            int _y = 140;
+            int _w = 200 + (new_w - 800);
+            int _h = 120 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             Frame_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // Combobox_001: anchors right, bottom
-            int _x = 390 + (new_w - 800);
-            int _y = 140 + (new_h - 600);
-            int _w = 160;
-            int _h = 28;
+        {   // Combobox_001: anchors top, left, right, bottom
+            int _x = 390;
+            int _y = 140;
+            int _w = 160 + (new_w - 800);
+            int _h = 28 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             Combobox_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // Listbox_001: anchors right, bottom
-            int _x = 580 + (new_w - 800);
-            int _y = 140 + (new_h - 600);
-            int _w = 180;
-            int _h = 110;
+        {   // Listbox_001: anchors top, left, right, bottom
+            int _x = 580;
+            int _y = 140;
+            int _w = 180 + (new_w - 800);
+            int _h = 110 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             Listbox_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // Menubutton_001: anchors right, bottom
-            int _x = 10 + (new_w - 800);
-            int _y = 270 + (new_h - 600);
-            int _w = 110;
-            int _h = 30;
+        {   // CheckListBox_001: anchors top, left, right, bottom
+            int _x = 10;
+            int _y = 270;
+            int _w = 180 + (new_w - 800);
+            int _h = 110 + (new_h - 600);
+            if (_w < 24) _w = 24;
+            if (_h < 16) _h = 16;
+            CheckListBox_001.set_bounds(_x, _y, _w, _h);
+        }
+        {   // Menubutton_001: anchors top, left, right, bottom
+            int _x = 200;
+            int _y = 270;
+            int _w = 110 + (new_w - 800);
+            int _h = 30 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             Menubutton_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // Canvas_001: anchors right, bottom
-            int _x = 200 + (new_w - 800);
-            int _y = 270 + (new_h - 600);
-            int _w = 200;
-            int _h = 140;
+        {   // Canvas_001: anchors top, left, right, bottom
+            int _x = 390;
+            int _y = 270;
+            int _w = 200 + (new_w - 800);
+            int _h = 140 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             Canvas_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // Scale_001: anchors right, bottom
-            int _x = 390 + (new_w - 800);
-            int _y = 270 + (new_h - 600);
-            int _w = 160;
-            int _h = 28;
+        {   // Scale_001: anchors top, left, right, bottom
+            int _x = 580;
+            int _y = 270;
+            int _w = 160 + (new_w - 800);
+            int _h = 28 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             Scale_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // Scrollbar_001: anchors right, bottom
-            int _x = 580 + (new_w - 800);
-            int _y = 270 + (new_h - 600);
-            int _w = 160;
-            int _h = 18;
+        {   // Scrollbar_001: anchors top, left, right, bottom
+            int _x = 10;
+            int _y = 400;
+            int _w = 160 + (new_w - 800);
+            int _h = 18 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             Scrollbar_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // Text_001: anchors right, bottom
-            int _x = 10 + (new_w - 800);
-            int _y = 400 + (new_h - 600);
-            int _w = 220;
-            int _h = 120;
+        {   // Text_001: anchors top, left, right, bottom
+            int _x = 200;
+            int _y = 400;
+            int _w = 220 + (new_w - 800);
+            int _h = 120 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             Text_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // Toplevel_001: anchors right, bottom
-            int _x = 200 + (new_w - 800);
-            int _y = 400 + (new_h - 600);
-            int _w = 300;
-            int _h = 200;
+        {   // Toplevel_001: anchors top, left, right, bottom
+            int _x = 390;
+            int _y = 400;
+            int _w = 300 + (new_w - 800);
+            int _h = 200 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             Toplevel_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // Spreadsheet_001: anchors right, bottom
-            int _x = 390 + (new_w - 800);
-            int _y = 400 + (new_h - 600);
-            int _w = 320;
-            int _h = 180;
+        {   // Spreadsheet_001: anchors top, left, right, bottom
+            int _x = 580;
+            int _y = 400;
+            int _w = 320 + (new_w - 800);
+            int _h = 180 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             Spreadsheet_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // StockChart_001: anchors right, bottom
-            int _x = 580 + (new_w - 800);
-            int _y = 400 + (new_h - 600);
-            int _w = 320;
-            int _h = 200;
+        {   // StockChart_001: anchors top, left, right, bottom
+            int _x = 10;
+            int _y = 530;
+            int _w = 320 + (new_w - 800);
+            int _h = 200 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             StockChart_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // Memo_001: anchors right, bottom
-            int _x = 10 + (new_w - 800);
-            int _y = 530 + (new_h - 600);
-            int _w = 220;
-            int _h = 120;
+        {   // Memo_001: anchors top, left, right, bottom
+            int _x = 200;
+            int _y = 530;
+            int _w = 220 + (new_w - 800);
+            int _h = 120 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             Memo_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // GroupBox_001: anchors right, bottom
-            int _x = 200 + (new_w - 800);
-            int _y = 530 + (new_h - 600);
-            int _w = 200;
-            int _h = 120;
+        {   // GroupBox_001: anchors top, left, right, bottom
+            int _x = 390;
+            int _y = 530;
+            int _w = 200 + (new_w - 800);
+            int _h = 120 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             GroupBox_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // Panel_001: anchors right, bottom
-            int _x = 390 + (new_w - 800);
-            int _y = 530 + (new_h - 600);
-            int _w = 200;
-            int _h = 120;
+        {   // Panel_001: anchors top, left, right, bottom
+            int _x = 580;
+            int _y = 530;
+            int _w = 200 + (new_w - 800);
+            int _h = 120 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             Panel_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // Image_001: anchors right, bottom
-            int _x = 580 + (new_w - 800);
-            int _y = 530 + (new_h - 600);
-            int _w = 160;
-            int _h = 120;
+        {   // Image_001: anchors top, left, right, bottom
+            int _x = 10;
+            int _y = 660;
+            int _w = 160 + (new_w - 800);
+            int _h = 120 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             Image_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // Shape_001: anchors right, bottom
-            int _x = 10 + (new_w - 800);
-            int _y = 660 + (new_h - 600);
-            int _w = 160;
-            int _h = 120;
+        {   // Shape_001: anchors top, left, right, bottom
+            int _x = 200;
+            int _y = 660;
+            int _w = 160 + (new_w - 800);
+            int _h = 120 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             Shape_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // Notebook_001: anchors right, bottom
-            int _x = 200 + (new_w - 800);
-            int _y = 660 + (new_h - 600);
-            int _w = 320;
-            int _h = 200;
+        {   // Notebook_001: anchors top, left, right, bottom
+            int _x = 390;
+            int _y = 660;
+            int _w = 320 + (new_w - 800);
+            int _h = 200 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             Notebook_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // ScrollBox_001: anchors right, bottom
-            int _x = 390 + (new_w - 800);
-            int _y = 660 + (new_h - 600);
-            int _w = 240;
-            int _h = 160;
+        {   // ScrollBox_001: anchors top, left, right, bottom
+            int _x = 580;
+            int _y = 660;
+            int _w = 240 + (new_w - 800);
+            int _h = 160 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             ScrollBox_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // Splitter_001: anchors right, bottom
-            int _x = 580 + (new_w - 800);
-            int _y = 660 + (new_h - 600);
-            int _w = 280;
-            int _h = 160;
+        {   // Splitter_001: anchors top, left, right, bottom
+            int _x = 10;
+            int _y = 790;
+            int _w = 280 + (new_w - 800);
+            int _h = 160 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             Splitter_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // StatusBar_001: anchors right, bottom
-            int _x = 10 + (new_w - 800);
-            int _y = 790 + (new_h - 600);
-            int _w = 320;
-            int _h = 24;
+        {   // StatusBar_001: anchors top, left, right, bottom
+            int _x = 200;
+            int _y = 790;
+            int _w = 320 + (new_w - 800);
+            int _h = 24 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             StatusBar_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // ToolBar_001: anchors right, bottom
-            int _x = 200 + (new_w - 800);
-            int _y = 790 + (new_h - 600);
-            int _w = 320;
-            int _h = 36;
+        {   // ToolBar_001: anchors top, left, right, bottom
+            int _x = 390;
+            int _y = 790;
+            int _w = 320 + (new_w - 800);
+            int _h = 36 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             ToolBar_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // MenuBar_001: anchors right, bottom
-            int _x = 390 + (new_w - 800);
-            int _y = 790 + (new_h - 600);
-            int _w = 320;
-            int _h = 28;
+        {   // MenuBar_001: anchors top, left, right, bottom
+            int _x = 580;
+            int _y = 790;
+            int _w = 320 + (new_w - 800);
+            int _h = 28 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             MenuBar_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // SpinEdit_001: anchors right, bottom
-            int _x = 580 + (new_w - 800);
-            int _y = 790 + (new_h - 600);
-            int _w = 120;
-            int _h = 28;
+        {   // SpinEdit_001: anchors top, left, right, bottom
+            int _x = 10;
+            int _y = 920;
+            int _w = 120 + (new_w - 800);
+            int _h = 28 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             SpinEdit_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // TrackBar_001: anchors right, bottom
-            int _x = 10 + (new_w - 800);
-            int _y = 920 + (new_h - 600);
-            int _w = 160;
-            int _h = 28;
+        {   // TrackBar_001: anchors top, left, right, bottom
+            int _x = 200;
+            int _y = 920;
+            int _w = 160 + (new_w - 800);
+            int _h = 28 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             TrackBar_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // ProgressBar_001: anchors right, bottom
-            int _x = 200 + (new_w - 800);
-            int _y = 920 + (new_h - 600);
-            int _w = 200;
-            int _h = 24;
+        {   // ProgressBar_001: anchors top, left, right, bottom
+            int _x = 390;
+            int _y = 920;
+            int _w = 200 + (new_w - 800);
+            int _h = 24 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             ProgressBar_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // DateTimePicker_001: anchors right, bottom
-            int _x = 390 + (new_w - 800);
-            int _y = 920 + (new_h - 600);
-            int _w = 240;
-            int _h = 200;
+        {   // DateTimePicker_001: anchors top, left, right, bottom
+            int _x = 580;
+            int _y = 920;
+            int _w = 240 + (new_w - 800);
+            int _h = 200 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             DateTimePicker_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // ColorBox_001: anchors right, bottom
-            int _x = 580 + (new_w - 800);
-            int _y = 920 + (new_h - 600);
-            int _w = 120;
-            int _h = 28;
+        {   // ColorBox_001: anchors top, left, right, bottom
+            int _x = 10;
+            int _y = 1050;
+            int _w = 120 + (new_w - 800);
+            int _h = 28 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             ColorBox_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // ListView_001: anchors right, bottom
-            int _x = 10 + (new_w - 800);
-            int _y = 1050 + (new_h - 600);
-            int _w = 240;
-            int _h = 140;
+        {   // ListView_001: anchors top, left, right, bottom
+            int _x = 200;
+            int _y = 1050;
+            int _w = 240 + (new_w - 800);
+            int _h = 140 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             ListView_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // TreeView_001: anchors right, bottom
-            int _x = 200 + (new_w - 800);
-            int _y = 1050 + (new_h - 600);
-            int _w = 240;
-            int _h = 140;
+        {   // TreeView_001: anchors top, left, right, bottom
+            int _x = 390;
+            int _y = 1050;
+            int _w = 240 + (new_w - 800);
+            int _h = 140 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             TreeView_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // StringGrid_001: anchors right, bottom
-            int _x = 390 + (new_w - 800);
-            int _y = 1050 + (new_h - 600);
-            int _w = 280;
-            int _h = 160;
+        {   // StringGrid_001: anchors top, left, right, bottom
+            int _x = 580;
+            int _y = 1050;
+            int _w = 280 + (new_w - 800);
+            int _h = 160 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             StringGrid_001.set_bounds(_x, _y, _w, _h);
         }
-        {   // Plot_001: anchors right, bottom
-            int _x = 580 + (new_w - 800);
-            int _y = 1050 + (new_h - 600);
-            int _w = 280;
-            int _h = 180;
+        {   // Plot_001: anchors top, left, right, bottom
+            int _x = 10;
+            int _y = 1180;
+            int _w = 280 + (new_w - 800);
+            int _h = 180 + (new_h - 600);
             if (_w < 24) _w = 24;
             if (_h < 16) _h = 16;
             Plot_001.set_bounds(_x, _y, _w, _h);

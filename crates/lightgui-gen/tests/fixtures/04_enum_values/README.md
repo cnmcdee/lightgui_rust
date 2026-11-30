@@ -30,7 +30,7 @@ Close the window (or its close button) to quit.
 
 ## Notes
 
-- Widgets: 21 placed. Each is constructed
+- Widgets: 64 placed. Each is constructed
   as its XFrame class (e.g. `GtkButton`) with the geometry and
   properties from the design; colours and state use the widgets'
   getter/setter API where one exists, otherwise a per-widget

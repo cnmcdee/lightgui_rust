@@ -35,6 +35,7 @@ int main() {
     styles.set_active_style_byName("default");
     lg::Holder<XSpreadsheet> Spreadsheet_001(display, screen, window, gc, &styles, 10, 10, 900, 500);
     Spreadsheet_001.w.set_size(26, 50);
+    // NOTE (model-only, no XFrame setter): columns=26
     lg::Holder<XSpreadsheet> Spreadsheet_002(display, screen, window, gc, &styles, 10, 520, 320, 180);
     Spreadsheet_002.w.set_size(1, 1);
     lg::Holder<GtkWindow> Toplevel_001(display, screen, window, gc, &styles, 100, 100, 300, 200);
