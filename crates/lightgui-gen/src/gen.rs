@@ -741,12 +741,18 @@ fn emit_widget_styles(o: &mut String, widgets: &[Widget]) {
         }
         let var = &r.var;
         o.push_str(&format!(
-            "    styles.add_style_ex(\"{var}_style\", Srgb{{{}}}, Srgb{{120, 120, 120}}, Srgb{{{}}}, Srgb{{{}}}, {}, {}, \"-misc-fixed-medium-r-normal--13-*\");\n",
-            format!("{}, {}, {}", s.fill_r, s.fill_g, s.fill_b),
-            format!("{}, {}, {}", s.line_r, s.line_g, s.line_b),
-            format!("{}, {}, {}", s.text_r, s.text_g, s.text_b),
-            s.radius,
-            s.linewidth,
+            "    styles.add_style_ex(\"{var}_style\", Srgb{{{fill_r}, {fill_g}, {fill_b}}}, Srgb{{120, 120, 120}}, Srgb{{{line_r}, {line_g}, {line_b}}}, Srgb{{{text_r}, {text_g}, {text_b}}}, {radius}, {linewidth}, \"-misc-fixed-medium-r-normal--13-*\");\n",
+            fill_r = s.fill_r,
+            fill_g = s.fill_g,
+            fill_b = s.fill_b,
+            line_r = s.line_r,
+            line_g = s.line_g,
+            line_b = s.line_b,
+            text_r = s.text_r,
+            text_g = s.text_g,
+            text_b = s.text_b,
+            radius = s.radius,
+            linewidth = s.linewidth,
         ));
     }
 }
@@ -1666,7 +1672,7 @@ fn emit_main_cpp(project: &Project, widgets: &[Widget]) -> String {
     }
     for r in &resolved {
         if !first {
-            o.push_str(",");
+            o.push(',');
         }
         first = false;
         o.push_str(&format!(" &{}", r.var));

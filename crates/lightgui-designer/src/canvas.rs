@@ -182,8 +182,7 @@ pub fn parse_color(v: &str) -> Option<(i32, i32, i32)> {
             let b = h.as_bytes();
             format!(
                 "{}{}{}{}{}{}",
-                b[0] as char, b[0] as char, b[1] as char, b[1] as char, b[2] as char,
-                b[2] as char
+                b[0] as char, b[0] as char, b[1] as char, b[1] as char, b[2] as char, b[2] as char
             )
         } else {
             h.to_string()
@@ -218,9 +217,7 @@ pub fn parse_color(v: &str) -> Option<(i32, i32, i32)> {
 pub fn canvas_state_path() -> std::path::PathBuf {
     std::env::var("LIGHTGUI_XFRAME_STATE")
         .map(std::path::PathBuf::from)
-        .unwrap_or_else(|_| {
-            std::path::PathBuf::from("/tmp/lightgui-xframe-canvas-state.txt")
-        })
+        .unwrap_or_else(|_| std::path::PathBuf::from("/tmp/lightgui-xframe-canvas-state.txt"))
 }
 
 fn write_state(a: &App) {
@@ -273,18 +270,10 @@ fn handle_at(a: &App, mx: i32, my: i32) -> Option<usize> {
     if !a.backend.handles_on {
         return None;
     }
-    let Some(sel) = a.selected else {
-        return None;
-    };
+    let sel = a.selected?;
     let p = a.items.iter().find(|it| it.id == sel)?;
     for hi in 0..8 {
-        let (hx, hy) = handle_rect(
-            p.model.x,
-            p.model.y,
-            p.model.width,
-            p.model.height,
-            hi,
-        );
+        let (hx, hy) = handle_rect(p.model.x, p.model.y, p.model.width, p.model.height, hi);
         if mx >= hx - HANDLE_HIT_PAD
             && mx <= hx + HANDLE_SIZE + HANDLE_HIT_PAD
             && my >= hy - HANDLE_HIT_PAD
@@ -297,8 +286,7 @@ fn handle_at(a: &App, mx: i32, my: i32) -> Option<usize> {
 }
 
 fn apply_handle_drag(p: &mut Placed, hi: usize, dx: i32, dy: i32) {
-    let (mut x, mut y, mut w, mut h) =
-        (p.model.x, p.model.y, p.model.width, p.model.height);
+    let (mut x, mut y, mut w, mut h) = (p.model.x, p.model.y, p.model.width, p.model.height);
     match hi {
         0 => {
             x += dx;
@@ -495,8 +483,7 @@ pub fn redraw_canvas(app: &Shared) {
     }
     if let Some(sel) = a.selected {
         if let Some(p) = a.items.iter().find(|it| it.id == sel) {
-            let (px, py, pw, ph) =
-                (p.model.x, p.model.y, p.model.width, p.model.height);
+            let (px, py, pw, ph) = (p.model.x, p.model.y, p.model.width, p.model.height);
             let handles_on = a.backend.handles_on;
             let _ = x11.conn.change_gc(
                 sel_gc,
@@ -514,8 +501,7 @@ pub fn redraw_canvas(app: &Shared) {
             );
             if handles_on {
                 for hi in 0..8 {
-                    let (hx, hy) =
-                        handle_rect(px, py, pw, ph, hi);
+                    let (hx, hy) = handle_rect(px, py, pw, ph, hi);
                     ctx.fill_rect(
                         hx as i16,
                         hy as i16,
@@ -613,8 +599,7 @@ pub fn canvas_button_press(app: &Shared, x: i32, y: i32, button: u32) {
         // second press still lands on it. Checked BEFORE drag starts.
         let dbl = {
             let a = app.borrow();
-            id as i64 == a.backend.last_press_id
-                && t - a.backend.last_press_ms < DBLCLICK_MS
+            id as i64 == a.backend.last_press_id && t - a.backend.last_press_ms < DBLCLICK_MS
         };
         {
             let mut a = app.borrow_mut();
@@ -716,8 +701,7 @@ pub fn canvas_motion(app: &Shared, x: i32, y: i32) {
                 let sel = a.selected;
                 let mut moved = false;
                 if let Some(sel) = sel {
-                    let (dx, dy) =
-                        (x - a.backend.drag_start_x, y - a.backend.drag_start_y);
+                    let (dx, dy) = (x - a.backend.drag_start_x, y - a.backend.drag_start_y);
                     a.backend.drag_start_x = x;
                     a.backend.drag_start_y = y;
                     let hi = a.backend.drag_handle as usize;
@@ -743,8 +727,7 @@ pub fn canvas_motion(app: &Shared, x: i32, y: i32) {
                     let (gx, gy) = (a.backend.grab_dx, a.backend.grab_dy);
                     if let Some(i) = a.find_index(sel) {
                         let (nx, ny) = ((x - gx).max(0), (y - gy).max(0));
-                        let (nw, nh) =
-                            (a.items[i].model.width, a.items[i].model.height);
+                        let (nw, nh) = (a.items[i].model.width, a.items[i].model.height);
                         a.items[i].model.x = nx;
                         a.items[i].model.y = ny;
                         a.items[i].wdg.set_bounds(nx, ny, nw, nh);
@@ -773,8 +756,7 @@ pub fn canvas_motion(app: &Shared, x: i32, y: i32) {
 /// Key press on the canvas: Delete/BackSpace/Escape only. Returns true
 /// when handled (every other key must propagate to the main window).
 pub fn canvas_key(app: &Shared, key: gdk::keys::Key) -> bool {
-    if key == gdk::keys::constants::Delete || key == gdk::keys::constants::BackSpace
-    {
+    if key == gdk::keys::constants::Delete || key == gdk::keys::constants::BackSpace {
         let sel = app.borrow().selected;
         if let Some(id) = sel {
             delete_item(app, id);
@@ -1277,7 +1259,6 @@ pub fn apply_prop(app: &Shared, id: u64, name: &str, value: &str) {
         }
         drop(a);
         redraw_canvas(app);
-        return;
     }
     // Items lists, ranges, StockChart data-file, Shape/Plot draw params
     // and the rest are model-only at design time; the generator emits

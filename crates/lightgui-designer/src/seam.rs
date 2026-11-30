@@ -4,7 +4,7 @@
 //! The XFrame layout window saves placed widgets as one line each:
 //! `<XFrameName> <x> <y> <width> <height>`. This converter builds a
 //! `.fdj` project the designer opens with File → Open. It is geometry
-//! + identity mapping only: the layout entry name IS the `.fdj` widget
+//! and identity mapping only: the layout entry name IS the `.fdj` widget
 //! type (the XFrame class name), so every name in the 547-widget
 //! registry maps to itself. Names outside the registry have no
 //! designer equivalent and are reported in `unmapped`, never silently
