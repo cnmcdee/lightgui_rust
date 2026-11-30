@@ -7,7 +7,11 @@
     "width": 1024,
     "height": 768,
     "background": "#102030",
-    "menubar": "File: New | Open | - | Quit\nHelp: About"
+    "menubar": "File: New | Open | - | Quit\nHelp: About",
+    "border_style": 0,
+    "icon": "",
+    "position": 0,
+    "window_state": 0
   },
   "widgets": [
     {

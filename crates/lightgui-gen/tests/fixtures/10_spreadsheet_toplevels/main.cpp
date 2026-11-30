@@ -35,18 +35,33 @@ int main() {
     styles.set_active_style_byName("default");
     lg::Holder<XSpreadsheet> Spreadsheet_001(display, screen, window, gc, &styles, 10, 10, 900, 500);
     Spreadsheet_001.w.set_size(26, 50);
+    Spreadsheet_001.w.set_default_col_width(84);
+    Spreadsheet_001.w.set_row_height(20);
+    Spreadsheet_001.w.set_grid_line_width(1);
     // NOTE (model-only, no XFrame setter): columns=26
     lg::Holder<XSpreadsheet> Spreadsheet_002(display, screen, window, gc, &styles, 10, 520, 320, 180);
     Spreadsheet_002.w.set_size(1, 1);
+    Spreadsheet_002.w.set_default_col_width(84);
+    Spreadsheet_002.w.set_row_height(20);
+    Spreadsheet_002.w.set_grid_line_width(1);
     lg::Holder<GtkWindow> Toplevel_001(display, screen, window, gc, &styles, 100, 100, 300, 200);
     Toplevel_001.w.set_title("Window 1");
     Toplevel_001.w.set_resizable(true);
+    Toplevel_001.w.set_border_style(0);
+    Toplevel_001.w.set_position(0);
+    Toplevel_001.w.set_window_state(0);
     lg::Holder<GtkWindow> Toplevel_002(display, screen, window, gc, &styles, 200, 200, 300, 200);
     Toplevel_002.w.set_title("Window 2");
     Toplevel_002.w.set_resizable(false);
+    Toplevel_002.w.set_border_style(0);
+    Toplevel_002.w.set_position(0);
+    Toplevel_002.w.set_window_state(0);
     lg::Holder<GtkWindow> Toplevel_003(display, screen, window, gc, &styles, 300, 300, 300, 200);
     Toplevel_003.w.set_title("Window 3");
     Toplevel_003.w.set_resizable(true);
+    Toplevel_003.w.set_border_style(0);
+    Toplevel_003.w.set_position(0);
+    Toplevel_003.w.set_window_state(0);
     std::vector<lg::IWidget*> widgets = { &Spreadsheet_001, &Spreadsheet_002, &Toplevel_001, &Toplevel_002, &Toplevel_003 };
     auto redraw_all = [&]() {
         XClearWindow(display, window);

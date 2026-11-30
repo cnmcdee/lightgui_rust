@@ -7,7 +7,11 @@
     "width": 800,
     "height": 600,
     "background": "",
-    "menubar": ""
+    "menubar": "",
+    "border_style": 0,
+    "icon": "",
+    "position": 0,
+    "window_state": 0
   },
   "widgets": []
 }

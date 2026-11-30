@@ -51,6 +51,9 @@ int main() {
     Checkbutton_004.w.set_inconsistent(false);
     lg::Holder<GtkFrame> Frame_005(display, screen, window, gc, &styles, 690, 10, 200, 120);
     Frame_005.w.set_label("Frame_005");
+    Frame_005.w.set_label_xalign(0.0);
+    Frame_005.w.set_inset(8);
+    Frame_005.w.set_top_inset(14);
     lg::Holder<GtkComboBoxText> Combobox_006(display, screen, window, gc, &styles, 10, 80, 160, 28);
     Combobox_006.w.append_text("Item 1");
     Combobox_006.w.append_text("Item 2");
@@ -81,6 +84,9 @@ int main() {
     Checkbutton_012.w.set_inconsistent(false);
     lg::Holder<GtkFrame> Frame_013(display, screen, window, gc, &styles, 350, 150, 200, 120);
     Frame_013.w.set_label("Frame_013");
+    Frame_013.w.set_label_xalign(0.0);
+    Frame_013.w.set_inset(8);
+    Frame_013.w.set_top_inset(14);
     lg::Holder<GtkComboBoxText> Combobox_014(display, screen, window, gc, &styles, 520, 150, 160, 28);
     Combobox_014.w.append_text("Item 1");
     Combobox_014.w.append_text("Item 2");
@@ -111,6 +117,9 @@ int main() {
     Checkbutton_020.w.set_inconsistent(false);
     lg::Holder<GtkFrame> Frame_021(display, screen, window, gc, &styles, 10, 290, 200, 120);
     Frame_021.w.set_label("Frame_021");
+    Frame_021.w.set_label_xalign(0.0);
+    Frame_021.w.set_inset(8);
+    Frame_021.w.set_top_inset(14);
     lg::Holder<GtkComboBoxText> Combobox_022(display, screen, window, gc, &styles, 180, 290, 160, 28);
     Combobox_022.w.append_text("Item 1");
     Combobox_022.w.append_text("Item 2");
@@ -141,6 +150,9 @@ int main() {
     Checkbutton_028.w.set_inconsistent(false);
     lg::Holder<GtkFrame> Frame_029(display, screen, window, gc, &styles, 520, 360, 200, 120);
     Frame_029.w.set_label("Frame_029");
+    Frame_029.w.set_label_xalign(0.0);
+    Frame_029.w.set_inset(8);
+    Frame_029.w.set_top_inset(14);
     lg::Holder<GtkComboBoxText> Combobox_030(display, screen, window, gc, &styles, 690, 360, 160, 28);
     Combobox_030.w.append_text("Item 1");
     Combobox_030.w.append_text("Item 2");
@@ -171,6 +183,9 @@ int main() {
     Checkbutton_036.w.set_inconsistent(false);
     lg::Holder<GtkFrame> Frame_037(display, screen, window, gc, &styles, 180, 500, 200, 120);
     Frame_037.w.set_label("Frame_037");
+    Frame_037.w.set_label_xalign(0.0);
+    Frame_037.w.set_inset(8);
+    Frame_037.w.set_top_inset(14);
     lg::Holder<GtkComboBoxText> Combobox_038(display, screen, window, gc, &styles, 350, 500, 160, 28);
     Combobox_038.w.append_text("Item 1");
     Combobox_038.w.append_text("Item 2");

@@ -295,6 +295,97 @@ fn build_cases() -> Vec<(String, Project)> {
                 &v.to_string(),
             );
         }
+        // Phase 3 enums: every value of every new enum prop.
+        for v in 0..=3 {
+            add(
+                &mut p,
+                "ListView",
+                format!("Lst_view_{v}"),
+                "view-style",
+                &v.to_string(),
+            );
+        }
+        for v in 0..=2 {
+            add(
+                &mut p,
+                "ListView",
+                format!("Lst_sort_{v}"),
+                "sort-type",
+                &v.to_string(),
+            );
+        }
+        for v in 0..=2 {
+            add(
+                &mut p,
+                "TreeView",
+                format!("Tre_sort_{v}"),
+                "sort-type",
+                &v.to_string(),
+            );
+        }
+        for v in 0..=3 {
+            add(
+                &mut p,
+                "Notebook",
+                format!("Nbk_pos_{v}"),
+                "tab-position",
+                &v.to_string(),
+            );
+        }
+        for v in 0..=1 {
+            add(
+                &mut p,
+                "Splitter",
+                format!("Spl_rs_{v}"),
+                "resize-style",
+                &v.to_string(),
+            );
+        }
+        for v in 0..=3 {
+            add(
+                &mut p,
+                "ColorBox",
+                format!("Clr_style_{v}"),
+                "style",
+                &v.to_string(),
+            );
+        }
+        for v in 0..=9 {
+            add(
+                &mut p,
+                "Shape",
+                format!("Shp_shape_{v}"),
+                "shape",
+                &v.to_string(),
+            );
+        }
+        for v in 0..=3 {
+            add(
+                &mut p,
+                "Toplevel",
+                format!("Top_border_{v}"),
+                "border-style",
+                &v.to_string(),
+            );
+        }
+        for v in 0..=4 {
+            add(
+                &mut p,
+                "Toplevel",
+                format!("Top_pos_{v}"),
+                "position",
+                &v.to_string(),
+            );
+        }
+        for v in 0..=3 {
+            add(
+                &mut p,
+                "Toplevel",
+                format!("Top_state_{v}"),
+                "window-state",
+                &v.to_string(),
+            );
+        }
         cases.push(("04_enum_values".to_string(), p));
     }
 
