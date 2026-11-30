@@ -178,6 +178,12 @@ pub trait Widget {
         s.max = max;
         s.value = s.value.clamp(min, max);
     }
+    fn step(&self) -> f64 {
+        self.state().step
+    }
+    fn set_step(&mut self, step: f64) {
+        self.state_mut().step = step;
+    }
 
     // -- toggle widgets (default: unchecked, no-op set) --
     fn checked(&self) -> bool {
@@ -267,13 +273,14 @@ pub fn draw_button_body(
     target: &mut dyn DrawTarget,
     style: &Style,
     state: &WidgetState,
+    disabled_text_color: u32,
 ) {
     let mut st = style.clone();
     if state.pressed {
         std::mem::swap(&mut st.fill_color, &mut st.outline_color);
     }
     if !state.enabled {
-        st.text_color = 0x8c8c8c; // (140,140,140)
+        st.text_color = disabled_text_color;
     }
     let b = state.bounds;
     draw_polished(target, &st, b.x, b.y, b.right(), b.bottom());

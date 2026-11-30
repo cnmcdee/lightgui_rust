@@ -9,7 +9,7 @@
 //! in `widgets/common/` (see `widget.rs` for the shared helpers).
 
 use xframe_core::draw::{draw_checkmark, draw_polished, draw_text_at, draw_text_centered, draw_text_left, draw_triangle_down, text_width};
-use xframe_core::{DrawTarget, Style, StyleManager};
+use xframe_core::{DrawTarget, Srgb, Style, StyleManager};
 
 use crate::graph::XGraph;
 use crate::icons::load_icon;
@@ -71,6 +71,10 @@ pub struct ButtonWidget {
     pub kind: String,
     pub click_count: u32,
     pub on_click_cb: Option<Box<dyn FnMut()>>,
+    /// Disabled text colour (was hardcoded (140,140,140) in `draw_button_body`).
+    pub disabled_text_color: Srgb,
+    /// Latched/on state (C++ `InstEmergencyStop` / `InstPushButton` `set_on`).
+    pub on: bool,
 }
 
 impl ButtonWidget {
@@ -80,7 +84,24 @@ impl ButtonWidget {
             kind: kind.to_string(),
             click_count: 0,
             on_click_cb: None,
+            disabled_text_color: Srgb::new(140, 140, 140),
+            on: false,
         }
+    }
+
+    /// Disabled text colour (default (140,140,140), as before).
+    pub fn get_disabled_text_color(&self) -> Srgb {
+        self.disabled_text_color
+    }
+    pub fn set_disabled_text_color(&mut self, c: Srgb) {
+        self.disabled_text_color = c;
+    }
+    /// Latched/on state (default off, as in C++ `latched_ = false`).
+    pub fn get_on(&self) -> bool {
+        self.on
+    }
+    pub fn set_on(&mut self, on: bool) {
+        self.on = on;
     }
     pub fn new_widget(name: &str, kind: &str, x: i32, y: i32, w: i32, h: i32) -> ButtonWidget {
         ButtonWidget::new(name, kind, x, y, w, h)
@@ -93,7 +114,7 @@ archetype_impl!(ButtonWidget, Archetype::Button,
             return;
         }
         let style = resolve_style(styles, &self.state.style_name);
-        draw_button_body(target, &style, &self.state);
+        draw_button_body(target, &style, &self.state, self.disabled_text_color.to_pixel());
     }
     fn on_button_press(&mut self, x: i32, y: i32, button: u32) -> bool {
         button_press(&mut self.state, x, y, button)
@@ -126,6 +147,8 @@ pub struct ToggleWidget {
     pub click_count: u32,
     pub on_click_cb: Option<Box<dyn FnMut()>>,
     pub checked: bool,
+    /// Disabled text colour (was hardcoded (140,140,140) in `draw_button_body`).
+    pub disabled_text_color: Srgb,
 }
 
 impl ToggleWidget {
@@ -136,7 +159,16 @@ impl ToggleWidget {
             click_count: 0,
             on_click_cb: None,
             checked: false,
+            disabled_text_color: Srgb::new(140, 140, 140),
         }
+    }
+
+    /// Disabled text colour (default (140,140,140), as before).
+    pub fn get_disabled_text_color(&self) -> Srgb {
+        self.disabled_text_color
+    }
+    pub fn set_disabled_text_color(&mut self, c: Srgb) {
+        self.disabled_text_color = c;
     }
     pub fn new_widget(name: &str, kind: &str, x: i32, y: i32, w: i32, h: i32) -> ToggleWidget {
         ToggleWidget::new(name, kind, x, y, w, h)
@@ -155,7 +187,7 @@ archetype_impl!(ToggleWidget, Archetype::Toggle,
             return;
         }
         let style = resolve_style(styles, &self.state.style_name);
-        draw_button_body(target, &style, &self.state);
+        draw_button_body(target, &style, &self.state, self.disabled_text_color.to_pixel());
         if self.checked {
             let b = self.state.bounds;
             let s = (b.h - 10).max(6);
@@ -283,6 +315,25 @@ impl EntryWidget {
     pub fn new_widget(name: &str, kind: &str, x: i32, y: i32, w: i32, h: i32) -> EntryWidget {
         EntryWidget::new(name, kind, x, y, w, h)
     }
+
+    pub fn get_editable(&self) -> bool {
+        self.editable
+    }
+    pub fn set_editable(&mut self, v: bool) {
+        self.editable = v;
+    }
+    pub fn get_password(&self) -> bool {
+        self.password
+    }
+    pub fn set_password(&mut self, v: bool) {
+        self.password = v;
+    }
+    pub fn get_multiline(&self) -> bool {
+        self.multiline
+    }
+    pub fn set_multiline(&mut self, v: bool) {
+        self.multiline = v;
+    }
 }
 
 archetype_impl!(EntryWidget, Archetype::Entry,
@@ -403,6 +454,25 @@ impl RangeWidget {
     }
     pub fn new_widget(name: &str, kind: &str, x: i32, y: i32, w: i32, h: i32) -> RangeWidget {
         RangeWidget::new(name, kind, x, y, w, h)
+    }
+
+    pub fn get_orientation(&self) -> &str {
+        &self.orientation
+    }
+    pub fn set_orientation(&mut self, o: &str) {
+        self.orientation = o.to_string();
+    }
+    pub fn get_show_value(&self) -> bool {
+        self.show_value
+    }
+    pub fn set_show_value(&mut self, v: bool) {
+        self.show_value = v;
+    }
+    pub fn get_digits(&self) -> i32 {
+        self.digits
+    }
+    pub fn set_digits(&mut self, d: i32) {
+        self.digits = d;
     }
 
     fn frac(&self) -> f64 {
@@ -531,6 +601,8 @@ pub struct ListSelWidget {
     pub selected_set: Vec<usize>,
     pub row_h: i32,
     pub open: bool,
+    /// Selected-row fill (was hardcoded 0xc6dcf5 in `draw`).
+    pub selected_fill: Srgb,
 }
 
 impl ListSelWidget {
@@ -546,10 +618,31 @@ impl ListSelWidget {
             selected_set: Vec::new(),
             row_h: 20,
             open: false,
+            selected_fill: Srgb::new(198, 220, 245),
         }
     }
     pub fn new_widget(name: &str, kind: &str, x: i32, y: i32, w: i32, h: i32) -> ListSelWidget {
         ListSelWidget::new(name, kind, x, y, w, h)
+    }
+
+    /// Selected-row fill (default (198,220,245), as before).
+    pub fn get_selected_fill(&self) -> Srgb {
+        self.selected_fill
+    }
+    pub fn set_selected_fill(&mut self, c: Srgb) {
+        self.selected_fill = c;
+    }
+    pub fn get_row_height(&self) -> i32 {
+        self.row_h
+    }
+    pub fn set_row_height(&mut self, h: i32) {
+        self.row_h = h.max(1);
+    }
+    pub fn get_multi_select(&self) -> bool {
+        self.multi
+    }
+    pub fn set_multi_select(&mut self, v: bool) {
+        self.multi = v;
     }
 
     fn is_combo(&self) -> bool {
@@ -596,7 +689,7 @@ archetype_impl!(ListSelWidget, Archetype::ListSel,
             }
             let sel = self.selected == Some(i) || self.selected_set.contains(&i);
             if sel {
-                target.set_foreground(0xc6dcf5);
+                target.set_foreground(self.selected_fill.to_pixel());
                 target.fill_rect(b.x + 1, ry, b.w - 2, self.row_h);
             }
             draw_text_left(target, &style, b.x + 4, ry, ry + self.row_h, item);
@@ -690,6 +783,10 @@ impl ContainerWidget {
     }
     pub fn add_child(&mut self, child: Box<dyn Widget>) {
         self.children.push(child);
+    }
+
+    pub fn set_active_page(&mut self, page: usize) {
+        self.active_page = page;
     }
 }
 
@@ -798,6 +895,12 @@ impl ChartWidget {
     }
     pub fn new_widget(name: &str, kind: &str, x: i32, y: i32, w: i32, h: i32) -> ChartWidget {
         ChartWidget::new(name, kind, x, y, w, h)
+    }
+
+    /// Annotation overlay kind, if this chart is an annotation widget
+    /// (read-only: derived from `kind` at construction).
+    pub fn get_overlay(&self) -> Option<&str> {
+        self.overlay.as_deref()
     }
 }
 
@@ -1214,17 +1317,17 @@ fn draw_segment_display(
     seg: SegKind,
     lit: u32,
     dim: u32,
+    bg: u32,
+    bezel: u32,
+    label_col: u32,
 ) {
-    const BG: u32 = 0x0c0c0e;
-    const BEZEL: u32 = 0x3a3a3e;
-    const LABEL_COL: u32 = 0xaaaaaa;
-    target.set_foreground(BG);
+    target.set_foreground(bg);
     target.fill_rect(b.x, b.y, b.w, b.h);
-    target.set_foreground(BEZEL);
+    target.set_foreground(bezel);
     target.draw_rect(b.x, b.y, b.w - 1, b.h - 1);
     target.draw_rect(b.x + 2, b.y + 2, b.w - 5, b.h - 5);
     let mut lst = style.clone();
-    lst.text_color = LABEL_COL;
+    lst.text_color = label_col;
     draw_text_at(target, &lst, b.x + 6, b.y + 12, label);
     let n = cells.len().max(1) as i32;
     let ax = b.x + 6;
@@ -1322,19 +1425,20 @@ fn draw_dial_gauge(
     value: f64,
     red_frac: f64,
     unit: &str,
+    white: u32,
+    face: u32,
+    ink: u32,
+    red: u32,
+    needle_width: i32,
 ) {
-    const WHITE: u32 = 0xffffff;
-    const FACE: u32 = 0xf5f5f0;
-    const INK: u32 = 0x282828;
-    const RED: u32 = 0xc81e1e;
-    target.set_foreground(WHITE);
+    target.set_foreground(white);
     target.fill_rect(b.x, b.y, b.w, b.h);
     let cx = (b.x + b.x + b.w) / 2;
     let cy = (b.y + b.y + b.h) / 2;
     let r = (b.w.min(b.h) / 2 - 10).max(6);
-    target.set_foreground(FACE);
+    target.set_foreground(face);
     target.fill_arc(cx - r, cy - r, 2 * r, 2 * r, 0, 360 * 64);
-    target.set_foreground(INK);
+    target.set_foreground(ink);
     target.draw_arc(cx - r, cy - r, 2 * r, 2 * r, 0, 360 * 64);
     let s = r as f64 / 230.0;
     let frac = if max > min {
@@ -1348,7 +1452,7 @@ fn draw_dial_gauge(
         let (ca, sa) = (ang.cos(), ang.sin());
         let o = (r as f64 - 4.0 * s) as i32;
         let n = (r as f64 - 12.0 * s) as i32;
-        target.set_foreground(if f >= red_frac { RED } else { INK });
+        target.set_foreground(if f >= red_frac { red } else { ink });
         target.draw_line(
             cx + (o as f64 * ca) as i32,
             cy - (o as f64 * sa) as i32,
@@ -1371,8 +1475,8 @@ fn draw_dial_gauge(
     let nang = (225.0 - 270.0 * frac).to_radians();
     let (ca, sa) = (nang.cos(), nang.sin());
     let nl = (r as f64 - 14.0 * s) as i32;
-    target.set_line_width((3.0 * s).round().max(1.0) as u32);
-    target.set_foreground(RED);
+    target.set_line_width((needle_width as f64 * s).round().max(1.0) as u32);
+    target.set_foreground(red);
     target.draw_line(
         cx,
         cy,
@@ -1380,7 +1484,7 @@ fn draw_dial_gauge(
         cy - (nl as f64 * sa) as i32,
     );
     target.set_line_width(1);
-    target.set_foreground(INK);
+    target.set_foreground(ink);
     let hd = ((10.0 * s).round() as i32).max(2);
     target.fill_arc(cx - hd / 2, cy - hd / 2, hd, hd, 0, 360 * 64);
     let val = format!("{}{}", inst_fmt(value, 0), unit);
@@ -1417,14 +1521,15 @@ fn draw_bar_meter(
     min: f64,
     max: f64,
     value: f64,
+    white: u32,
+    face: u32,
+    ink: u32,
+    green: u32,
+    amber: u32,
+    red: u32,
+    marker_width: i32,
 ) {
-    const WHITE: u32 = 0xffffff;
-    const FACE: u32 = 0xf5f5f0;
-    const INK: u32 = 0x282828;
-    const GREEN: u32 = 0x009600;
-    const AMBER: u32 = 0xffb000;
-    const RED: u32 = 0xc81e1e;
-    target.set_foreground(WHITE);
+    target.set_foreground(white);
     target.fill_rect(b.x, b.y, b.w, b.h);
     let sx = b.w as f64 / 720.0;
     let sy = b.h as f64 / 480.0;
@@ -1432,9 +1537,9 @@ fn draw_bar_meter(
     let by = b.y + (24.0 * sy) as i32;
     let bw = (b.w as f64 - 48.0 * sx) as i32;
     let bh = (b.h as f64 - 48.0 * sy) as i32;
-    target.set_foreground(FACE);
+    target.set_foreground(face);
     target.fill_rect(bx, by, bw, bh);
-    target.set_foreground(INK);
+    target.set_foreground(ink);
     target.draw_rect(bx, by, bw, bh);
     let frac = if max > min {
         ((value - min) / (max - min)).clamp(0.0, 1.0)
@@ -1443,18 +1548,18 @@ fn draw_bar_meter(
     };
     let fill = (bh as f64 * frac) as i32;
     let bc = if frac < 0.7 {
-        GREEN
+        green
     } else if frac < 0.9 {
-        AMBER
+        amber
     } else {
-        RED
+        red
     };
     target.set_foreground(bc);
     if fill > 0 {
         target.fill_rect(bx, by + bh - fill, bw, fill);
     }
-    target.set_line_width((3.0 * sx).round().max(1.0) as u32);
-    target.set_foreground(INK);
+    target.set_line_width((marker_width as f64 * sx).round().max(1.0) as u32);
+    target.set_foreground(ink);
     let my = by + bh - fill;
     target.draw_line(bx, my, bx + bw, my);
     target.set_line_width(1);
@@ -1487,12 +1592,12 @@ fn draw_flow_meter(
     min: f64,
     max: f64,
     value: f64,
+    white: u32,
+    face: u32,
+    ink: u32,
+    red: u32,
 ) {
-    const WHITE: u32 = 0xffffff;
-    const FACE: u32 = 0xf5f5f0;
-    const INK: u32 = 0x282828;
-    const RED: u32 = 0xc81e1e;
-    target.set_foreground(WHITE);
+    target.set_foreground(white);
     target.fill_rect(b.x, b.y, b.w, b.h);
     let sx = b.w as f64 / 720.0;
     let sy = b.h as f64 / 480.0;
@@ -1501,7 +1606,7 @@ fn draw_flow_meter(
     let bot = b.y + b.h - (34.0 * sy) as i32;
     let topw = (90.0 * sx) as i32;
     let botw = (34.0 * sx) as i32;
-    target.set_foreground(FACE);
+    target.set_foreground(face);
     for y in top..=bot {
         let f = if bot > top {
             (bot - y) as f64 / (bot - top) as f64
@@ -1512,7 +1617,7 @@ fn draw_flow_meter(
         let hw = hw as i32;
         target.fill_rect(cx - hw, y, 2 * hw, 1);
     }
-    target.set_foreground(INK);
+    target.set_foreground(ink);
     target.draw_line(cx - topw / 2, top, cx + topw / 2, top);
     target.draw_line(cx + topw / 2, top, cx + botw / 2, bot);
     target.draw_line(cx + botw / 2, bot, cx - botw / 2, bot);
@@ -1542,9 +1647,9 @@ fn draw_flow_meter(
     let fy = bot - (frac * (bot - top) as f64) as i32;
     let rx = (11.0 * sx) as i32;
     let ry = (11.0 * sy) as i32;
-    target.set_foreground(RED);
+    target.set_foreground(red);
     target.fill_arc(cx - rx, fy - ry, 2 * rx, 2 * ry, 0, 360 * 64);
-    target.set_foreground(INK);
+    target.set_foreground(ink);
     target.draw_arc(cx - rx, fy - ry, 2 * rx, 2 * ry, 0, 360 * 64);
     let val = format!("{label}  {} L/min", inst_fmt(value, 0));
     let vw = text_width(style, &val);
@@ -1562,12 +1667,12 @@ fn draw_manometer(
     b: Rect,
     label: &str,
     value: f64,
+    white: u32,
+    face: u32,
+    ink: u32,
+    blue: u32,
 ) {
-    const WHITE: u32 = 0xffffff;
-    const FACE: u32 = 0xf5f5f0;
-    const INK: u32 = 0x282828;
-    const BLUE: u32 = 0x1e78c8;
-    target.set_foreground(WHITE);
+    target.set_foreground(white);
     target.fill_rect(b.x, b.y, b.w, b.h);
     let sx = b.w as f64 / 720.0;
     let sy = b.h as f64 / 480.0;
@@ -1579,7 +1684,7 @@ fn draw_manometer(
     let lx = cx - gap / 2 - colw;
     let rx = cx + gap / 2;
     let base_h = (18.0 * sy) as i32;
-    target.set_foreground(FACE);
+    target.set_foreground(face);
     target.fill_rect(lx, top, colw, bot - top);
     target.fill_rect(rx, top, colw, bot - top);
     target.fill_rect(lx, bot - base_h, (rx + colw) - lx, base_h);
@@ -1587,11 +1692,11 @@ fn draw_manometer(
     let dh = ((value / 50.0) * ((bot - top) as f64 / 4.0)) as i32;
     let ltop = mid + dh;
     let rtop = mid - dh;
-    target.set_foreground(BLUE);
+    target.set_foreground(blue);
     target.fill_rect(lx, ltop, colw, (bot - ltop).max(0));
     target.fill_rect(rx, rtop, colw, (bot - rtop).max(0));
     target.fill_rect(lx, bot - base_h, (rx + colw) - lx, base_h);
-    target.set_foreground(INK);
+    target.set_foreground(ink);
     target.draw_rect(lx, top, colw, bot - top);
     target.draw_rect(rx, top, colw, bot - top);
     target.draw_line(lx, bot, rx + colw, bot);
@@ -1626,13 +1731,13 @@ fn draw_digital_readout(
     b: Rect,
     label: &str,
     value: f64,
+    white: u32,
+    dark: u32,
+    ink: u32,
+    amber: u32,
+    amber_dim: u32,
 ) {
-    const WHITE: u32 = 0xffffff;
-    const DARK: u32 = 0x1e1e1e;
-    const INK: u32 = 0x282828;
-    const AMBER: u32 = 0xffb000;
-    const AMBER_DIM: u32 = 0x322d14;
-    target.set_foreground(WHITE);
+    target.set_foreground(white);
     target.fill_rect(b.x, b.y, b.w, b.h);
     let sx = b.w as f64 / 720.0;
     let sy = b.h as f64 / 480.0;
@@ -1648,9 +1753,9 @@ fn draw_digital_readout(
     let dy = b.y + (30.0 * sy) as i32;
     let dw = (b.w as f64 - 24.0 * sx) as i32;
     let dh = (b.h as f64 - 42.0 * sy) as i32;
-    target.set_foreground(DARK);
+    target.set_foreground(dark);
     target.fill_rect(dx, dy, dw, dh);
-    target.set_foreground(INK);
+    target.set_foreground(ink);
     target.draw_rect(dx, dy, dw, dh);
     let s = inst_fmt(value, 1);
     let (mut totalw, digw, digh, gap) = (0i32, 45i32, 85i32, 11i32);
@@ -1673,13 +1778,13 @@ fn draw_digital_readout(
     for c in s.chars() {
         match c {
             '.' => {
-                target.set_foreground(AMBER);
+                target.set_foreground(amber);
                 let d = ((11.0 * scale) as i32).max(1);
                 target.fill_rect(tx, ty + digh - d, d, d);
                 tx += ((16.0 * scale) as i32).max(1);
             }
             '-' => {
-                target.set_foreground(AMBER);
+                target.set_foreground(amber);
                 target.fill_rect(
                     tx,
                     ty + digh / 2 - ((4.0 * scale) as i32).max(1),
@@ -1697,8 +1802,8 @@ fn draw_digital_readout(
                     digh,
                     t,
                     c.to_digit(10).unwrap_or(0) as u8,
-                    AMBER,
-                    AMBER_DIM,
+                    amber,
+                    amber_dim,
                 );
                 tx += digw + gap;
             }
@@ -1720,21 +1825,21 @@ fn draw_led(
     label: &str,
     rgb: (u8, u8, u8),
     on: bool,
+    white: u32,
+    dark: u32,
+    lead: u32,
 ) {
-    const WHITE: u32 = 0xffffff;
-    const DARK: u32 = 0x282828;
-    const LEAD: u32 = 0x787878;
     let sy = b.h as f64 / 480.0;
-    target.set_foreground(WHITE);
+    target.set_foreground(white);
     target.fill_rect(b.x, b.y, b.w, b.h);
     let cx = (b.x + b.x + b.w) / 2;
     let cy = (b.y + b.y + b.h) / 2 - (16.0 * sy) as i32;
     let r = (b.w.min(b.h) / 4).max(8);
-    target.set_foreground(DARK);
+    target.set_foreground(dark);
     target.fill_rect(cx - r - 8, cy - r - 8, 2 * r + 16, 2 * r + 16);
     let lead_top = cy + r + 8;
     let lead_h = (b.y + b.h - (16.0 * sy) as i32 - lead_top).max(1);
-    target.set_foreground(LEAD);
+    target.set_foreground(lead);
     target.fill_rect(cx - 10, lead_top, 4, lead_h);
     target.fill_rect(cx + 6, lead_top, 4, lead_h);
     let f = if on { 1.0 } else { 0.10 };
@@ -1745,7 +1850,7 @@ fn draw_led(
     target.fill_arc(cx - r, cy - r, 2 * r, 2 * r, 0, 360 * 64);
     if on {
         let hr = (r / 4).max(2);
-        target.set_foreground(WHITE);
+        target.set_foreground(white);
         target.fill_arc(cx - r / 2 - hr, cy - r / 2 - hr, 2 * hr, 2 * hr, 0, 360 * 64);
         target.set_foreground(col);
         target.draw_arc(cx - r - 4, cy - r - 4, 2 * (r + 4), 2 * (r + 4), 0, 360 * 64);
@@ -1766,20 +1871,20 @@ fn draw_panel_lamp(
     label: &str,
     rgb: (u8, u8, u8),
     on: bool,
+    white: u32,
+    bezel: u32,
+    ring: u32,
 ) {
-    const WHITE: u32 = 0xffffff;
-    const BEZEL: u32 = 0x464646;
-    const RING: u32 = 0xa0a0a0;
     let sy = b.h as f64 / 480.0;
-    target.set_foreground(WHITE);
+    target.set_foreground(white);
     target.fill_rect(b.x, b.y, b.w, b.h);
     let cx = (b.x + b.x + b.w) / 2;
     let cy = (b.y + b.y + b.h) / 2 - (8.0 * sy) as i32;
     let r = (b.w.min(b.h) / 2 - 10).max(6);
     let lr = (r - 8).max(4);
-    target.set_foreground(BEZEL);
+    target.set_foreground(bezel);
     target.fill_arc(cx - r, cy - r, 2 * r, 2 * r, 0, 360 * 64);
-    target.set_foreground(RING);
+    target.set_foreground(ring);
     target.fill_arc(cx - r + 3, cy - r + 3, 2 * (r - 3), 2 * (r - 3), 0, 360 * 64);
     let f = if on { 1.0 } else { 0.10 };
     let col = (((rgb.0 as f64 * f) as u32) << 16)
@@ -1789,7 +1894,7 @@ fn draw_panel_lamp(
     target.fill_arc(cx - lr, cy - lr, 2 * lr, 2 * lr, 0, 360 * 64);
     if on {
         let hr = (lr / 4).max(2);
-        target.set_foreground(WHITE);
+        target.set_foreground(white);
         target.fill_arc(cx - lr / 2 - hr, cy - lr / 2 - hr, 2 * hr, 2 * hr, 0, 360 * 64);
         target.set_foreground(col);
         target.draw_arc(cx - lr - 4, cy - lr - 4, 2 * (lr + 4), 2 * (lr + 4), 0, 360 * 64);
@@ -1803,31 +1908,41 @@ fn draw_panel_lamp(
 /// Beacon, C++ `InstBeacon::draw`, lit phase (as in the screenshot):
 /// amber dome with highlight and rays, dark base plate carrying the
 /// flash rate, label at the bottom.
-fn draw_beacon(target: &mut dyn DrawTarget, style: &Style, b: Rect, label: &str) {
-    const WHITE: u32 = 0xffffff;
-    const DARK: u32 = 0x282828;
-    const AMBER: u32 = 0xe6a014;
+fn draw_beacon(target: &mut dyn DrawTarget, style: &Style, b: Rect, label: &str,    white: u32,
+    dark: u32,
+    amber: u32,
+    on: bool,
+) {
     let sx = b.w as f64 / 720.0;
     let sy = b.h as f64 / 480.0;
-    target.set_foreground(WHITE);
+    // Lamp off dims the beacon (C++ lamp on/off; off-factor as the stack tiers use).
+    let amber = if on {
+        amber
+    } else {
+        let f = 0.10;
+        ((((amber >> 16) & 0xff) as f64 * f) as u32) << 16
+            | ((((amber >> 8) & 0xff) as f64 * f) as u32) << 8
+            | (((amber & 0xff) as f64 * f) as u32)
+    };
+    target.set_foreground(white);
     target.fill_rect(b.x, b.y, b.w, b.h);
     let cx = (b.x + b.x + b.w) / 2;
     let base_y = b.y + b.h - (44.0 * sy) as i32;
     let r = (b.w.min(b.h) / 3).max(10);
     let cy = base_y - r + (10.0 * sy) as i32;
-    target.set_foreground(DARK);
+    target.set_foreground(dark);
     target.fill_rect(
         cx - (70.0 * sx) as i32,
         base_y,
         (140.0 * sx) as i32,
         (22.0 * sy) as i32,
     );
-    target.set_foreground(AMBER);
+    target.set_foreground(amber);
     target.fill_arc(cx - r, cy - r, 2 * r, 2 * r, 0, 360 * 64);
     let hr = (r / 4).max(2);
-    target.set_foreground(WHITE);
+    target.set_foreground(white);
     target.fill_arc(cx - r / 2 - hr, cy - r / 2 - hr, 2 * hr, 2 * hr, 0, 360 * 64);
-    target.set_foreground(AMBER);
+    target.set_foreground(amber);
     target.draw_line(
         cx + r / 2,
         cy - r / 2,
@@ -1849,7 +1964,7 @@ fn draw_beacon(target: &mut dyn DrawTarget, style: &Style, b: Rect, label: &str)
     let rate = "FLASH 2 Hz";
     let twr = text_width(style, rate);
     let mut rst = style.clone();
-    rst.text_color = WHITE;
+    rst.text_color = white;
     draw_text_at(target, &rst, cx - twr / 2, base_y + (17.0 * sy) as i32, rate);
     let tw = text_width(style, label);
     draw_text_at(target, style, cx - tw / 2, b.y + b.h - (4.0 * sy) as i32, label);
@@ -1860,21 +1975,33 @@ fn draw_beacon(target: &mut dyn DrawTarget, style: &Style, b: Rect, label: &str)
 /// Stack light, C++ `InstStackLight::draw`: three tiers (red lit,
 /// amber off, green lit — the demo main sets red + green on), pole,
 /// base, label at the bottom.
-fn draw_stack_light(target: &mut dyn DrawTarget, style: &Style, b: Rect, label: &str) {
-    const WHITE: u32 = 0xffffff;
-    const DARK: u32 = 0x282828;
-    const OUTLINE: u32 = 0x3c3c3c;
+fn draw_stack_light(target: &mut dyn DrawTarget, style: &Style, b: Rect, label: &str,    white: u32,
+    dark: u32,
+    outline: u32,
+    red: u32,
+    amber: u32,
+    green: u32,
+    red_on: bool,
+    amber_on: bool,
+    green_on: bool,
+) {
     let sx = b.w as f64 / 720.0;
     let sy = b.h as f64 / 480.0;
-    target.set_foreground(WHITE);
+    target.set_foreground(white);
     target.fill_rect(b.x, b.y, b.w, b.h);
     let cx = (b.x + b.x + b.w) / 2;
     let tw2 = (70.0 * sx) as i32;
     let th = ((b.h - 80) / 3).max(20);
+    let tier_rgb = |c: u32| -> (i32, i32, i32) {
+        ((c >> 16 & 0xff) as i32, (c >> 8 & 0xff) as i32, (c & 0xff) as i32)
+    };
+    let (rr, rg, rb) = tier_rgb(red);
+    let (ar, ag, ab) = tier_rgb(amber);
+    let (gr, gg, gb) = tier_rgb(green);
     let tiers: [(i32, i32, i32, bool, &str); 3] = [
-        (220, 30, 30, true, "R"),
-        (230, 160, 20, false, "A"),
-        (30, 200, 60, true, "G"),
+        (rr, rg, rb, red_on, "R"),
+        (ar, ag, ab, amber_on, "A"),
+        (gr, gg, gb, green_on, "G"),
     ];
     for (i, (r, g, bl, on, lab)) in tiers.iter().enumerate() {
         let y = b.y + 8 + (i as i32) * (th + 4);
@@ -1884,7 +2011,7 @@ fn draw_stack_light(target: &mut dyn DrawTarget, style: &Style, b: Rect, label: 
             | ((*bl as f64 * f) as u32);
         target.set_foreground(col);
         target.fill_rect(cx - tw2 / 2, y, tw2, th);
-        target.set_foreground(OUTLINE);
+        target.set_foreground(outline);
         target.draw_rect(cx - tw2 / 2, y, tw2, th);
         let tw = text_width(style, lab);
         draw_text_at(
@@ -1897,7 +2024,7 @@ fn draw_stack_light(target: &mut dyn DrawTarget, style: &Style, b: Rect, label: 
     }
     let pole_top = b.y + 8 + 2 * (th + 4) + th + 4;
     let pole_bot = (pole_top + 1).max(b.y + b.h - (30.0 * sy) as i32);
-    target.set_foreground(DARK);
+    target.set_foreground(dark);
     target.fill_rect(cx - 4, pole_top, 8, (pole_bot - pole_top).max(1));
     target.fill_rect(
         cx - (50.0 * sx) as i32,
@@ -1914,34 +2041,40 @@ fn draw_stack_light(target: &mut dyn DrawTarget, style: &Style, b: Rect, label: 
 /// RGB status LED, C++ `InstRgbStatusLed::draw`: the demo main sets
 /// red + green on, so the lens is yellow; the R/G channel squares
 /// are lit, B is dark.
-fn draw_rgb_led(target: &mut dyn DrawTarget, style: &Style, b: Rect, label: &str) {
-    const WHITE: u32 = 0xffffff;
-    const DARK: u32 = 0x282828;
-    const OUTLINE: u32 = 0x3c3c3c;
+fn draw_rgb_led(target: &mut dyn DrawTarget, style: &Style, b: Rect, label: &str,    white: u32,
+    dark: u32,
+    outline: u32,
+    red_ch: u32,
+    green_ch: u32,
+    blue_ch: u32,
+    red_on: bool,
+    green_on: bool,
+    blue_on: bool,
+) {
     let sx = b.w as f64 / 720.0;
     let sy = b.h as f64 / 480.0;
-    target.set_foreground(WHITE);
+    target.set_foreground(white);
     target.fill_rect(b.x, b.y, b.w, b.h);
     let cx = (b.x + b.x + b.w) / 2;
     let cy = (b.y + b.y + b.h) / 2 - (20.0 * sy) as i32;
     let r = (b.w.min(b.h) / 4).max(8);
-    target.set_foreground(DARK);
+    target.set_foreground(dark);
     target.fill_rect(cx - r - 8, cy - r - 8, 2 * r + 16, 2 * r + 16);
     target.set_foreground(0xffff00);
     target.fill_arc(cx - r, cy - r, 2 * r, 2 * r, 0, 360 * 64);
     let hr = (r / 4).max(2);
-    target.set_foreground(WHITE);
+    target.set_foreground(white);
     target.fill_arc(cx - r / 2 - hr, cy - r / 2 - hr, 2 * hr, 2 * hr, 0, 360 * 64);
     let labs = ["R", "G", "B"];
-    let on = [true, true, false];
-    let cols: [u32; 3] = [0xdc1e1e, 0x1ec83c, 0x2878e6];
+    let on = [red_on, green_on, blue_on];
+    let cols: [u32; 3] = [red_ch, green_ch, blue_ch];
     let sq = (20.0 * sx) as i32;
     let syy = b.y + b.h - (40.0 * sy) as i32;
     for i in 0..3 {
         let sxx = cx - (33.0 * sx) as i32 + (i as i32) * (24.0 * sx) as i32;
-        target.set_foreground(if on[i] { cols[i] } else { DARK });
+        target.set_foreground(if on[i] { cols[i] } else { dark });
         target.fill_rect(sxx, syy, sq, sq);
-        target.set_foreground(OUTLINE);
+        target.set_foreground(outline);
         target.draw_rect(sxx, syy, sq, sq);
         let twl = text_width(style, labs[i]);
         draw_text_at(
@@ -1960,12 +2093,6 @@ fn draw_rgb_led(target: &mut dyn DrawTarget, style: &Style, b: Rect, label: &str
 
 // --- Tanks: shared palette (C++ `Inst*TankLevel*` / `InstLevel*`). ---
 
-const TANK_INK: u32 = 0x3c3c3c;
-const TANK_PALE: u32 = 0xebf2f8;
-const TANK_FILL: u32 = 0x2878c8;
-const TANK_GRID: u32 = 0xd2d2d2;
-const TANK_AMBER: u32 = 0xdc9600;
-const TANK_RED: u32 = 0xc81e1e;
 
 /// Alarm-band marker: a horizontal (or vertical) line plus its label.
 #[allow(clippy::too_many_arguments)]
@@ -1994,29 +2121,36 @@ fn draw_vertical_tank(
     label: &str,
     level: f64,
     hovered: bool,
+    white: u32,
+    ink: u32,
+    pale: u32,
+    fill: u32,
+    grid: u32,
+    amber: u32,
+    red: u32,
+    hover: u32,
 ) {
-    const WHITE: u32 = 0xffffff;
     let sx = b.w as f64 / 720.0;
     let sy = b.h as f64 / 480.0;
-    target.set_foreground(WHITE);
+    target.set_foreground(white);
     target.fill_rect(b.x, b.y, b.w, b.h);
     let tx = b.x + (60.0 * sx) as i32;
     let ty = b.y + (30.0 * sy) as i32;
     let tw = (220.0 * sx) as i32;
     let th = ((b.h as f64 - 90.0 * sy) as i32).max(10);
-    target.set_foreground(TANK_PALE);
+    target.set_foreground(pale);
     target.fill_rect(tx, ty, tw, th);
     let fh = (th as f64 * level / 100.0) as i32;
     if fh > 0 {
-        target.set_foreground(TANK_FILL);
+        target.set_foreground(fill);
         target.fill_rect(tx, ty + th - fh, tw, fh);
     }
-    target.set_foreground(TANK_INK);
+    target.set_foreground(ink);
     target.draw_rect(tx, ty, tw, th);
     target.draw_arc(tx, ty - (12.0 * sy) as i32, tw, (24.0 * sy) as i32, 0, 180 * 64);
     for v in (0..=100).step_by(25) {
         let gy = ty + th - (th * v / 100);
-        target.set_foreground(TANK_GRID);
+        target.set_foreground(grid);
         target.draw_line(tx + tw + 4, gy, tx + tw + (14.0 * sx) as i32, gy);
         draw_text_at(
             target,
@@ -2027,10 +2161,10 @@ fn draw_vertical_tank(
         );
     }
     for (pct, col, lab) in [
-        (95.0, TANK_RED, "HI-HI"),
-        (80.0, TANK_AMBER, "HI"),
-        (20.0, TANK_AMBER, "LO"),
-        (5.0, TANK_RED, "LO-LO"),
+        (95.0, red, "HI-HI"),
+        (80.0, amber, "HI"),
+        (20.0, amber, "LO"),
+        (5.0, red, "LO-LO"),
     ] {
         let gy = ty + th - (th as f64 * pct / 100.0) as i32;
         tank_mark_h(
@@ -2054,7 +2188,7 @@ fn draw_vertical_tank(
         &pct,
     );
     draw_text_at(target, style, b.x + 8, b.y + (16.0 * sy) as i32, label);
-    target.set_foreground(if hovered { 0xffaa00 } else { style.line_color });
+    target.set_foreground(if hovered { hover } else { style.line_color });
     target.draw_rect(b.x, b.y, b.w, b.h);
 }
 
@@ -2068,41 +2202,48 @@ fn draw_horizontal_tank(
     label: &str,
     level: f64,
     hovered: bool,
+    white: u32,
+    ink: u32,
+    pale: u32,
+    fill: u32,
+    grid: u32,
+    amber: u32,
+    red: u32,
+    hover: u32,
 ) {
-    const WHITE: u32 = 0xffffff;
     let sx = b.w as f64 / 720.0;
     let sy = b.h as f64 / 480.0;
-    target.set_foreground(WHITE);
+    target.set_foreground(white);
     target.fill_rect(b.x, b.y, b.w, b.h);
     let tx = b.x + (40.0 * sx) as i32;
     let ty = b.y + (90.0 * sy) as i32;
     let tw = (b.w as f64 - 180.0 * sx) as i32;
     let th = (150.0 * sy) as i32;
-    target.set_foreground(TANK_PALE);
+    target.set_foreground(pale);
     target.fill_rect(tx, ty, tw, th);
     let fw = (tw as f64 * level / 100.0) as i32;
     if fw > 0 {
-        target.set_foreground(TANK_FILL);
+        target.set_foreground(fill);
         target.fill_rect(tx, ty, fw, th);
     }
-    target.set_foreground(TANK_INK);
+    target.set_foreground(ink);
     target.draw_line(tx, ty, tx + tw, ty);
     target.draw_line(tx, ty + th, tx + tw, ty + th);
     target.draw_arc(tx - th / 2, ty, th, th, 90 * 64, 180 * 64);
     target.draw_arc(tx + tw - th / 2, ty, th, th, 270 * 64, 180 * 64);
     for v in (0..=100).step_by(25) {
         let gx = tx + (tw * v / 100);
-        target.set_foreground(TANK_GRID);
+        target.set_foreground(grid);
         target.draw_line(gx, ty + th + (4.0 * sy) as i32, gx, ty + th + (14.0 * sy) as i32);
         let lab = v.to_string();
         let lw = text_width(style, &lab);
         draw_text_at(target, style, gx - lw / 2, ty + th + (28.0 * sy) as i32, &lab);
     }
     for (pct, col, lab) in [
-        (95.0, TANK_RED, "HI-HI"),
-        (80.0, TANK_AMBER, "HI"),
-        (20.0, TANK_AMBER, "LO"),
-        (5.0, TANK_RED, "LO-LO"),
+        (95.0, red, "HI-HI"),
+        (80.0, amber, "HI"),
+        (20.0, amber, "LO"),
+        (5.0, red, "LO-LO"),
     ] {
         let gx = tx + (tw as f64 * pct / 100.0) as i32;
         target.set_foreground(col);
@@ -2118,7 +2259,7 @@ fn draw_horizontal_tank(
         &pct,
     );
     draw_text_at(target, style, b.x + 8, b.y + (16.0 * sy) as i32, label);
-    target.set_foreground(if hovered { 0xffaa00 } else { style.line_color });
+    target.set_foreground(if hovered { hover } else { style.line_color });
     target.draw_rect(b.x, b.y, b.w, b.h);
 }
 
@@ -2133,19 +2274,26 @@ fn draw_spherical_tank(
     label: &str,
     level: f64,
     hovered: bool,
+    white: u32,
+    ink: u32,
+    pale: u32,
+    fill: u32,
+    grid: u32,
+    amber: u32,
+    red: u32,
+    hover: u32,
 ) {
-    const WHITE: u32 = 0xffffff;
     let sx = b.w as f64 / 720.0;
     let sy = b.h as f64 / 480.0;
-    target.set_foreground(WHITE);
+    target.set_foreground(white);
     target.fill_rect(b.x, b.y, b.w, b.h);
     let cx = b.x + b.w / 2 - (30.0 * sx) as i32;
     let cy = b.y + b.h / 2 + (10.0 * sy) as i32;
     let r = (b.w.min(b.h) / 2 - (50.0 * sy) as i32).max(8);
-    target.set_foreground(TANK_PALE);
+    target.set_foreground(pale);
     target.fill_arc(cx - r, cy - r, 2 * r, 2 * r, 0, 360 * 64);
     let fill_top = cy + r - (2.0 * r as f64 * level / 100.0) as i32;
-    target.set_foreground(TANK_FILL);
+    target.set_foreground(fill);
     let mut yy = fill_top;
     while yy <= cy + r {
         let dy = (yy - cy) as f64;
@@ -2153,7 +2301,7 @@ fn draw_spherical_tank(
         target.draw_line(cx - hw, yy, cx + hw, yy);
         yy += 2;
     }
-    target.set_foreground(TANK_INK);
+    target.set_foreground(ink);
     target.draw_arc(cx - r, cy - r, 2 * r, 2 * r, 0, 360 * 64);
     target.draw_line(cx - r / 2, cy + r - 6, cx - r / 2 - (14.0 * sx) as i32, cy + r + (34.0 * sy) as i32);
     target.draw_line(cx + r / 2, cy + r - 6, cx + r / 2 + (14.0 * sx) as i32, cy + r + (34.0 * sy) as i32);
@@ -2165,7 +2313,7 @@ fn draw_spherical_tank(
     );
     for v in (0..=100).step_by(25) {
         let gy = cy + r - (2.0 * r as f64 * v as f64 / 100.0) as i32;
-        target.set_foreground(TANK_GRID);
+        target.set_foreground(grid);
         target.draw_line(cx + r + (4.0 * sx) as i32, gy, cx + r + (14.0 * sx) as i32, gy);
         draw_text_at(
             target,
@@ -2176,10 +2324,10 @@ fn draw_spherical_tank(
         );
     }
     for (pct, col, lab) in [
-        (95.0, TANK_RED, "HI-HI"),
-        (80.0, TANK_AMBER, "HI"),
-        (20.0, TANK_AMBER, "LO"),
-        (5.0, TANK_RED, "LO-LO"),
+        (95.0, red, "HI-HI"),
+        (80.0, amber, "HI"),
+        (20.0, amber, "LO"),
+        (5.0, red, "LO-LO"),
     ] {
         let gy = cy + r - (2.0 * r as f64 * pct / 100.0) as i32;
         tank_mark_h(target, style, cx - r, cx + r, gy, col, lab, cx - r - (52.0 * sx) as i32);
@@ -2194,7 +2342,7 @@ fn draw_spherical_tank(
         &pct,
     );
     draw_text_at(target, style, b.x + 8, b.y + (16.0 * sy) as i32, label);
-    target.set_foreground(if hovered { 0xffaa00 } else { style.line_color });
+    target.set_foreground(if hovered { hover } else { style.line_color });
     target.draw_rect(b.x, b.y, b.w, b.h);
 }
 
@@ -2208,29 +2356,36 @@ fn draw_level_column(
     label: &str,
     level: f64,
     hovered: bool,
+    white: u32,
+    ink: u32,
+    pale: u32,
+    fill: u32,
+    grid: u32,
+    amber: u32,
+    red: u32,
+    hover: u32,
 ) {
-    const WHITE: u32 = 0xffffff;
     let sx = b.w as f64 / 720.0;
     let sy = b.h as f64 / 480.0;
-    target.set_foreground(WHITE);
+    target.set_foreground(white);
     target.fill_rect(b.x, b.y, b.w, b.h);
     let tx = b.x + (90.0 * sx) as i32;
     let ty = b.y + (40.0 * sy) as i32;
     let tw = (54.0 * sx) as i32;
     let th = (370.0 * sy) as i32;
-    target.set_foreground(TANK_PALE);
+    target.set_foreground(pale);
     target.fill_rect(tx, ty, tw, th);
     let fh = (th as f64 * level / 100.0) as i32;
     if fh > 0 {
-        target.set_foreground(TANK_FILL);
+        target.set_foreground(fill);
         target.fill_rect(tx, ty + th - fh, tw, fh);
     }
-    target.set_foreground(TANK_INK);
+    target.set_foreground(ink);
     target.draw_rect(tx, ty, tw, th);
     for v in (0..=100).step_by(10) {
         let gy = ty + th - (th * v / 100);
         let len = if v % 25 == 0 { 14.0 } else { 7.0 };
-        target.set_foreground(TANK_GRID);
+        target.set_foreground(grid);
         target.draw_line(
             tx + tw + (4.0 * sx) as i32,
             gy,
@@ -2248,10 +2403,10 @@ fn draw_level_column(
         }
     }
     for (pct, col, lab) in [
-        (95.0, TANK_RED, "HI-HI"),
-        (80.0, TANK_AMBER, "HI"),
-        (20.0, TANK_AMBER, "LO"),
-        (5.0, TANK_RED, "LO-LO"),
+        (95.0, red, "HI-HI"),
+        (80.0, amber, "HI"),
+        (20.0, amber, "LO"),
+        (5.0, red, "LO-LO"),
     ] {
         let gy = ty + th - (th as f64 * pct / 100.0) as i32;
         target.set_foreground(col);
@@ -2259,7 +2414,7 @@ fn draw_level_column(
         draw_text_at(target, style, tx - (52.0 * sx) as i32, gy + 4, lab);
     }
     let fy = ty + th - (th as f64 * level / 100.0) as i32;
-    target.set_foreground(TANK_RED);
+    target.set_foreground(red);
     target.draw_line(tx - 2, fy, tx + tw + 2, fy);
     target.fill_rect(
         tx + tw + 2,
@@ -2277,7 +2432,7 @@ fn draw_level_column(
         &pct,
     );
     draw_text_at(target, style, b.x + 8, b.y + (16.0 * sy) as i32, label);
-    target.set_foreground(if hovered { 0xffaa00 } else { style.line_color });
+    target.set_foreground(if hovered { hover } else { style.line_color });
     target.draw_rect(b.x, b.y, b.w, b.h);
 }
 
@@ -2291,18 +2446,25 @@ fn draw_sight_glass(
     label: &str,
     level: f64,
     hovered: bool,
+    white: u32,
+    ink: u32,
+    pale: u32,
+    fill: u32,
+    grid: u32,
+    amber: u32,
+    red: u32,
+    hover: u32,
+    steel: u32,
 ) {
-    const WHITE: u32 = 0xffffff;
-    const STEEL: u32 = 0x969696;
     let sx = b.w as f64 / 720.0;
     let sy = b.h as f64 / 480.0;
-    target.set_foreground(WHITE);
+    target.set_foreground(white);
     target.fill_rect(b.x, b.y, b.w, b.h);
     let tx = b.x + (120.0 * sx) as i32;
     let ty = b.y + (40.0 * sy) as i32;
     let tw = (40.0 * sx) as i32;
     let th = (360.0 * sy) as i32;
-    target.set_foreground(STEEL);
+    target.set_foreground(steel);
     target.fill_rect(
         tx - (60.0 * sx) as i32,
         ty - (16.0 * sy) as i32,
@@ -2315,21 +2477,21 @@ fn draw_sight_glass(
         tw + (120.0 * sx) as i32,
         (12.0 * sy) as i32,
     );
-    target.set_foreground(TANK_PALE);
+    target.set_foreground(pale);
     target.fill_rect(tx, ty, tw, th);
     let fh = (th as f64 * level / 100.0) as i32;
     if fh > 0 {
-        target.set_foreground(TANK_FILL);
+        target.set_foreground(fill);
         target.fill_rect(tx, ty + th - fh, tw, fh);
     }
-    target.set_foreground(WHITE);
+    target.set_foreground(white);
     target.fill_rect(tx + 6, ty + 4, 5, (th - 8).max(1));
-    target.set_foreground(TANK_INK);
+    target.set_foreground(ink);
     target.draw_rect(tx, ty, tw, th);
     for v in (0..=100).step_by(25) {
         let gy = ty + th - (th * v / 100);
         let len = if v % 25 == 0 { 14.0 } else { 7.0 };
-        target.set_foreground(TANK_GRID);
+        target.set_foreground(grid);
         target.draw_line(
             tx - (4.0 * sx) as i32 - (len * sx) as i32,
             gy,
@@ -2343,10 +2505,10 @@ fn draw_sight_glass(
         }
     }
     for (pct, col, lab) in [
-        (95.0, TANK_RED, "HI-HI"),
-        (80.0, TANK_AMBER, "HI"),
-        (20.0, TANK_AMBER, "LO"),
-        (5.0, TANK_RED, "LO-LO"),
+        (95.0, red, "HI-HI"),
+        (80.0, amber, "HI"),
+        (20.0, amber, "LO"),
+        (5.0, red, "LO-LO"),
     ] {
         let gy = ty + th - (th as f64 * pct / 100.0) as i32;
         target.set_foreground(col);
@@ -2362,7 +2524,7 @@ fn draw_sight_glass(
         &pct,
     );
     draw_text_at(target, style, b.x + 8, b.y + (16.0 * sy) as i32, label);
-    target.set_foreground(if hovered { 0xffaa00 } else { style.line_color });
+    target.set_foreground(if hovered { hover } else { style.line_color });
     target.draw_rect(b.x, b.y, b.w, b.h);
 }
 
@@ -2376,28 +2538,35 @@ fn draw_level_transmitter(
     label: &str,
     level: f64,
     hovered: bool,
+    white: u32,
+    ink: u32,
+    pale: u32,
+    fill: u32,
+    grid: u32,
+    amber: u32,
+    red: u32,
+    hover: u32,
 ) {
-    const WHITE: u32 = 0xffffff;
     let sx = b.w as f64 / 720.0;
     let sy = b.h as f64 / 480.0;
-    target.set_foreground(WHITE);
+    target.set_foreground(white);
     target.fill_rect(b.x, b.y, b.w, b.h);
     let tx = b.x + (80.0 * sx) as i32;
     let ty = b.y + (50.0 * sy) as i32;
     let tw = (60.0 * sx) as i32;
     let th = (320.0 * sy) as i32;
-    target.set_foreground(TANK_PALE);
+    target.set_foreground(pale);
     target.fill_rect(tx, ty, tw, th);
     let fh = (th as f64 * level / 100.0) as i32;
     if fh > 0 {
-        target.set_foreground(TANK_FILL);
+        target.set_foreground(fill);
         target.fill_rect(tx, ty + th - fh, tw, fh);
     }
-    target.set_foreground(TANK_INK);
+    target.set_foreground(ink);
     target.draw_rect(tx, ty, tw, th);
     for v in (0..=100).step_by(25) {
         let gy = ty + th - (th * v / 100);
-        target.set_foreground(TANK_GRID);
+        target.set_foreground(grid);
         target.draw_line(tx + tw + 4, gy, tx + tw + (14.0 * sx) as i32, gy);
         draw_text_at(
             target,
@@ -2408,10 +2577,10 @@ fn draw_level_transmitter(
         );
     }
     for (pct, col, lab) in [
-        (95.0, TANK_RED, "HI-HI"),
-        (80.0, TANK_AMBER, "HI"),
-        (20.0, TANK_AMBER, "LO"),
-        (5.0, TANK_RED, "LO-LO"),
+        (95.0, red, "HI-HI"),
+        (80.0, amber, "HI"),
+        (20.0, amber, "LO"),
+        (5.0, red, "LO-LO"),
     ] {
         let gy = ty + th - (th as f64 * pct / 100.0) as i32;
         tank_mark_h(
@@ -2432,7 +2601,7 @@ fn draw_level_transmitter(
     let ma = format!("{} mA", inst_fmt(4.0 + level / 100.0 * 16.0, 1));
     draw_text_at(target, style, rx, ty + (60.0 * sy) as i32, &ma);
     draw_text_at(target, style, rx, ty + (80.0 * sy) as i32, "4-20 mA loop");
-    target.set_foreground(TANK_INK);
+    target.set_foreground(ink);
     target.draw_arc(rx, ty + (100.0 * sy) as i32, (16.0 * sx) as i32, (16.0 * sy) as i32, 0, 360 * 64);
     target.draw_arc(
         rx + (26.0 * sx) as i32,
@@ -2445,7 +2614,7 @@ fn draw_level_transmitter(
     draw_text_at(target, style, rx + 5, ty + (112.0 * sy) as i32, "+");
     draw_text_at(target, style, rx + (31.0 * sx) as i32, ty + (112.0 * sy) as i32, "-");
     draw_text_at(target, style, b.x + 8, b.y + (16.0 * sy) as i32, label);
-    target.set_foreground(if hovered { 0xffaa00 } else { style.line_color });
+    target.set_foreground(if hovered { hover } else { style.line_color });
     target.draw_rect(b.x, b.y, b.w, b.h);
 }
 
@@ -2461,12 +2630,19 @@ fn draw_open_channel(
     label: &str,
     level: f64,
     hovered: bool,
+    white: u32,
+    ink: u32,
+    pale: u32,
+    fill: u32,
+    grid: u32,
+    _amber: u32,
+    _red: u32,
+    hover: u32,
+    surface: u32,
 ) {
-    const WHITE: u32 = 0xffffff;
-    const SURFACE: u32 = 0x1450a0;
     let sx = b.w as f64 / 720.0;
     let sy = b.h as f64 / 480.0;
-    target.set_foreground(WHITE);
+    target.set_foreground(white);
     target.fill_rect(b.x, b.y, b.w, b.h);
     let tx = b.x + (60.0 * sx) as i32;
     let ty = b.y + (60.0 * sy) as i32;
@@ -2474,7 +2650,7 @@ fn draw_open_channel(
     let th = (340.0 * sy) as i32;
     let inset_bot = (40.0 * sx) as i32;
     // Basin: top width tw, bottom inset 40 each side.
-    target.set_foreground(TANK_PALE);
+    target.set_foreground(pale);
     for y in ty..=(ty + th) {
         let f = if th > 0 { (y - ty) as f64 / th as f64 } else { 0.0 };
         let inset = (inset_bot as f64 * f) as i32;
@@ -2484,23 +2660,23 @@ fn draw_open_channel(
     let syy = ty + (th as f64 * (1.0 - f)) as i32;
     let inset = (inset_bot as f64 * (syy - ty) as f64 / th.max(1) as f64) as i32;
     if level > 0.0 {
-        target.set_foreground(TANK_FILL);
+        target.set_foreground(fill);
         for y in syy..=(ty + th) {
             let ff = if th > 0 { (y - ty) as f64 / th as f64 } else { 0.0 };
             let ins = (inset_bot as f64 * ff) as i32;
             target.fill_rect(tx + ins, y, (tw - 2 * ins).max(1), 1);
         }
     }
-    target.set_foreground(TANK_INK);
+    target.set_foreground(ink);
     target.draw_line(tx, ty, tx + tw, ty);
     target.draw_line(tx, ty, tx + inset_bot, ty + th);
     target.draw_line(tx + tw, ty, tx + tw - inset_bot, ty + th);
     target.draw_line(tx + inset_bot, ty + th, tx + tw - inset_bot, ty + th);
-    target.set_foreground(SURFACE);
+    target.set_foreground(surface);
     target.draw_line(tx + inset, syy, tx + tw - inset, syy);
     for v in (0..=100).step_by(25) {
         let gy = ty + th - (th * v / 100);
-        target.set_foreground(TANK_GRID);
+        target.set_foreground(grid);
         target.draw_line(tx - (14.0 * sx) as i32, gy, tx - (4.0 * sx) as i32, gy);
         let lab = v.to_string();
         let lw = text_width(style, &lab);
@@ -2523,7 +2699,7 @@ fn draw_open_channel(
         &pct,
     );
     draw_text_at(target, style, b.x + 8, b.y + (16.0 * sy) as i32, label);
-    target.set_foreground(if hovered { 0xffaa00 } else { style.line_color });
+    target.set_foreground(if hovered { hover } else { style.line_color });
     target.draw_rect(b.x, b.y, b.w, b.h);
 }
 
@@ -2537,28 +2713,35 @@ fn draw_tank_alarms(
     label: &str,
     level: f64,
     hovered: bool,
+    white: u32,
+    ink: u32,
+    pale: u32,
+    fill: u32,
+    grid: u32,
+    amber: u32,
+    red: u32,
+    hover: u32,
 ) {
-    const WHITE: u32 = 0xffffff;
     let sx = b.w as f64 / 720.0;
     let sy = b.h as f64 / 480.0;
-    target.set_foreground(WHITE);
+    target.set_foreground(white);
     target.fill_rect(b.x, b.y, b.w, b.h);
     let tx = b.x + (60.0 * sx) as i32;
     let ty = b.y + (30.0 * sy) as i32;
     let tw = (180.0 * sx) as i32;
     let th = (390.0 * sy) as i32;
-    target.set_foreground(TANK_PALE);
+    target.set_foreground(pale);
     target.fill_rect(tx, ty, tw, th);
     let fh = (th as f64 * level / 100.0) as i32;
     if fh > 0 {
-        target.set_foreground(TANK_FILL);
+        target.set_foreground(fill);
         target.fill_rect(tx, ty + th - fh, tw, fh);
     }
-    target.set_foreground(TANK_INK);
+    target.set_foreground(ink);
     target.draw_rect(tx, ty, tw, th);
     for v in (0..=100).step_by(25) {
         let gy = ty + th - (th * v / 100);
-        target.set_foreground(TANK_GRID);
+        target.set_foreground(grid);
         target.draw_line(tx + tw + 4, gy, tx + tw + (14.0 * sx) as i32, gy);
         draw_text_at(
             target,
@@ -2569,10 +2752,10 @@ fn draw_tank_alarms(
         );
     }
     for (pct, col, lab, active) in [
-        (95.0, TANK_RED, "HI-HI", level >= 95.0),
-        (80.0, TANK_AMBER, "HI", level >= 80.0),
-        (20.0, TANK_AMBER, "LO", level <= 20.0),
-        (5.0, TANK_RED, "LO-LO", level <= 5.0),
+        (95.0, red, "HI-HI", level >= 95.0),
+        (80.0, amber, "HI", level >= 80.0),
+        (20.0, amber, "LO", level <= 20.0),
+        (5.0, red, "LO-LO", level <= 5.0),
     ] {
         let gy = ty + th - (th as f64 * pct / 100.0) as i32;
         target.set_foreground(col);
@@ -2596,7 +2779,7 @@ fn draw_tank_alarms(
         &pct,
     );
     draw_text_at(target, style, b.x + 8, b.y + (16.0 * sy) as i32, label);
-    target.set_foreground(if hovered { 0xffaa00 } else { style.line_color });
+    target.set_foreground(if hovered { hover } else { style.line_color });
     target.draw_rect(b.x, b.y, b.w, b.h);
 }
 
@@ -2613,18 +2796,18 @@ fn draw_needle_vu(
     b: Rect,
     label: &str,
     value: f64,
+    panel: u32,
+    face: u32,
+    bezel: u32,
+    tick: u32,
+    red: u32,
+    needle: u32,
 ) {
-    const PANEL: u32 = 0xe2e2e2;
-    const FACE: u32 = 0xf8eecd;
-    const BEZEL: u32 = 0x323232;
-    const TICK: u32 = 0x141414;
-    const RED: u32 = 0xc81e1e;
-    const NEEDLE: u32 = 0x0f0f0f;
-    target.set_foreground(PANEL);
+    target.set_foreground(panel);
     target.fill_rect(b.x, b.y, b.w, b.h);
-    target.set_foreground(FACE);
+    target.set_foreground(face);
     target.fill_rect(b.x + 6, b.y + 6, b.w - 12, b.h - 12);
-    target.set_foreground(BEZEL);
+    target.set_foreground(bezel);
     target.draw_rect(b.x + 6, b.y + 6, b.w - 13, b.h - 13);
     let px = b.x + b.w / 2;
     let py = b.y + b.h - 14;
@@ -2650,7 +2833,7 @@ fn draw_needle_vu(
     for i in 0..10 {
         let f0 = vu_fraction(KDB[i]);
         let f1 = if i == 9 { f0 } else { vu_fraction(KDB[i + 1]) };
-        let col = if KDB[i] >= 0.0 { RED } else { TICK };
+        let col = if KDB[i] >= 0.0 { red } else { tick };
         let mut prev: Option<(i32, i32)> = None;
         for step in 0..=8 {
             let f = f0 + (f1 - f0) * step as f64 / 8.0;
@@ -2693,10 +2876,10 @@ fn draw_needle_vu(
     let tail_x = px - (12.0 * s * dx) as i32;
     let tail_y = py - (12.0 * s * dy) as i32;
     target.set_line_width(2);
-    target.set_foreground(NEEDLE);
+    target.set_foreground(needle);
     target.draw_line(tail_x, tail_y, tip_x, tip_y);
     target.set_line_width(1);
-    target.set_foreground(BEZEL);
+    target.set_foreground(bezel);
     let hd = ((14.0 * s).round() as i32).max(3);
     target.fill_arc(px - hd / 2, py - hd / 2, hd, hd, 0, 360 * 64);
     let tw = text_width(style, "VU");
@@ -2727,18 +2910,18 @@ fn draw_needle_generic(
     max: f64,
     value: f64,
     sweep: f64,
+    panel: u32,
+    face: u32,
+    bezel: u32,
+    tick: u32,
+    red: u32,
+    needle: u32,
 ) {
-    const PANEL: u32 = 0xe8e8e8;
-    const FACE: u32 = 0xfafaf8;
-    const BEZEL: u32 = 0x323232;
-    const TICK: u32 = 0x141414;
-    const RED: u32 = 0xc81e1e;
-    const NEEDLE: u32 = 0x0f0f0f;
-    target.set_foreground(PANEL);
+    target.set_foreground(panel);
     target.fill_rect(b.x, b.y, b.w, b.h);
-    target.set_foreground(FACE);
+    target.set_foreground(face);
     target.fill_rect(b.x + 6, b.y + 6, b.w - 12, b.h - 12);
-    target.set_foreground(BEZEL);
+    target.set_foreground(bezel);
     target.draw_rect(b.x + 6, b.y + 6, b.w - 13, b.h - 13);
     let px = b.x + b.w / 2;
     let py = b.y + b.h - 14;
@@ -2758,7 +2941,7 @@ fn draw_needle_generic(
         let x = px + (r as f64 * a.sin()) as i32;
         let y = py - (r as f64 * a.cos()) as i32;
         if let Some((px0, py0)) = prev {
-            target.set_foreground(TICK);
+            target.set_foreground(tick);
             target.draw_line(px0, py0, x, y);
         }
         prev = Some((x, y));
@@ -2771,7 +2954,7 @@ fn draw_needle_generic(
         let ty0 = py + ((r as f64 - 10.0 * s) * -ca) as i32;
         let tx1 = px + (r as f64 * sa) as i32;
         let ty1 = py + (r as f64 * -ca) as i32;
-        target.set_foreground(if f >= 0.99 { RED } else { TICK });
+        target.set_foreground(if f >= 0.99 { red } else { tick });
         target.draw_line(tx0, ty0, tx1, ty1);
         let lab = inst_fmt(min + f * (max - min), 0);
         let tw = text_width(style, &lab);
@@ -2790,10 +2973,10 @@ fn draw_needle_generic(
     let tail_x = px - (12.0 * s * dx) as i32;
     let tail_y = py - (12.0 * s * dy) as i32;
     target.set_line_width(2);
-    target.set_foreground(NEEDLE);
+    target.set_foreground(needle);
     target.draw_line(tail_x, tail_y, tip_x, tip_y);
     target.set_line_width(1);
-    target.set_foreground(BEZEL);
+    target.set_foreground(bezel);
     let hd = ((14.0 * s).round() as i32).max(3);
     target.fill_arc(px - hd / 2, py - hd / 2, hd, hd, 0, 360 * 64);
     let tw2 = text_width(style, label);
@@ -2817,6 +3000,66 @@ pub struct InstrumentWidget {
     pub on_click_cb: Option<Box<dyn FnMut()>>,
     pub unit: String,
     pub display_text: String,
+    // -- Colours (Srgb, C++ `*_color_` members; defaults are the values
+    //    the draw functions hardcoded before this pass). Fields whose
+    //    default varies by kind are set in `new()` below.
+    pub white_color: Srgb,
+    pub face_color: Srgb,
+    pub ink_color: Srgb,
+    pub red_color: Srgb,
+    pub amber_color: Srgb,
+    pub green_color: Srgb,
+    pub blue_color: Srgb,
+    pub dark_color: Srgb,
+    pub lead_color: Srgb,
+    pub bezel_color: Srgb,
+    pub ring_color: Srgb,
+    pub outline_color: Srgb,
+    pub panel_color: Srgb,
+    pub tick_color: Srgb,
+    pub needle_color: Srgb,
+    pub pale_color: Srgb,
+    pub fill_color: Srgb,
+    pub grid_color: Srgb,
+    pub hover_color: Srgb,
+    pub beacon_color: Srgb,
+    pub steel_color: Srgb,
+    pub surface_color: Srgb,
+    pub seg_bg_color: Srgb,
+    pub seg_bezel_color: Srgb,
+    pub seg_label_color: Srgb,
+    pub seg7_lit_color: Srgb,
+    pub seg7_dim_color: Srgb,
+    pub seg14_lit_color: Srgb,
+    pub seg14_dim_color: Srgb,
+    pub seg16_lit_color: Srgb,
+    pub seg16_dim_color: Srgb,
+    pub segment_on_color: Srgb,
+    pub segment_off_color: Srgb,
+    pub led_color: Srgb,
+    pub lamp_color: Srgb,
+    pub stack_red_color: Srgb,
+    pub stack_amber_color: Srgb,
+    pub stack_green_color: Srgb,
+    pub red_channel_color: Srgb,
+    pub green_channel_color: Srgb,
+    pub blue_channel_color: Srgb,
+    /// Lamp on/off (Led / PanelLamp / Beacon; C++ `set_on`).
+    pub on: bool,
+    /// Stack-light tier on/off (C++ `set_red` / `set_amber` / `set_green`).
+    pub stack_red_on: bool,
+    pub stack_amber_on: bool,
+    pub stack_green_on: bool,
+    /// RGB-LED channel on/off (C++ `set_red` / `set_green` / `set_blue`).
+    pub red_on: bool,
+    pub green_on: bool,
+    pub blue_on: bool,
+    /// Dial needle width (C++ `InstAnalogGauge::needle_line_width_`, 3;
+    /// the Rust draw scales it by the gauge radius factor).
+    pub needle_line_width: i32,
+    /// Bar-meter marker width (C++ `InstBarMeter::marker_line_width_`, 3;
+    /// the Rust draw scales it by the horizontal factor).
+    pub marker_line_width: i32,
 }
 
 impl InstrumentWidget {
@@ -2905,6 +3148,67 @@ impl InstrumentWidget {
         state.min = min;
         state.max = max;
         state.value = value;
+        // Per-kind colour defaults (the values the draw code hardcoded).
+        let is_tank = matches!(
+            kind,
+            "VerticalTankLevel"
+                | "HorizontalTankLevel"
+                | "SphericalTankLevel"
+                | "LevelColumnGauge"
+                | "SightGlassLevel"
+                | "LevelTransmitter"
+                | "OpenChannelLevel"
+                | "TankLevelAlarms"
+        );
+        let is_needle_vu = kind == "NeedleVu";
+        let is_needle_generic = matches!(
+            kind,
+            "NeedleEdgewise" | "NeedleKnifeEdge" | "NeedleTapered"
+        );
+        let face_color = if is_needle_vu {
+            Srgb::new(248, 238, 205)
+        } else if is_needle_generic {
+            Srgb::new(250, 250, 248)
+        } else {
+            Srgb::new(245, 245, 240)
+        };
+        let panel_color = if is_needle_generic {
+            Srgb::new(232, 232, 232)
+        } else {
+            Srgb::new(226, 226, 226)
+        };
+        let bezel_color = if is_needle_vu || is_needle_generic {
+            Srgb::new(50, 50, 50)
+        } else {
+            Srgb::new(70, 70, 70)
+        };
+        let ink_color = if is_tank {
+            Srgb::new(60, 60, 60)
+        } else {
+            Srgb::new(40, 40, 40)
+        };
+        let amber_color = if is_tank {
+            Srgb::new(220, 150, 0)
+        } else {
+            Srgb::new(255, 176, 0)
+        };
+        let dark_color = if kind == "DigitalReadout" {
+            Srgb::new(30, 30, 30)
+        } else {
+            Srgb::new(40, 40, 40)
+        };
+        let led_color = match kind {
+            "LedGreen" => Srgb::new(30, 200, 60),
+            "LedBlue" => Srgb::new(40, 120, 230),
+            _ => Srgb::new(220, 30, 30),
+        };
+        let lamp_color = match kind {
+            "PanelLampBlue" => Srgb::new(40, 120, 230),
+            "PanelLampGreen" => Srgb::new(30, 200, 60),
+            "PanelLampRed" => Srgb::new(220, 30, 30),
+            "PanelLampWhite" => Srgb::new(235, 235, 235),
+            _ => Srgb::new(230, 160, 20),
+        };
         InstrumentWidget {
             state,
             kind: kind.to_string(),
@@ -2912,10 +3216,380 @@ impl InstrumentWidget {
             on_click_cb: None,
             unit: String::new(),
             display_text,
+            white_color: Srgb::new(255, 255, 255),
+            face_color,
+            ink_color,
+            red_color: Srgb::new(200, 30, 30),
+            amber_color,
+            green_color: Srgb::new(0, 150, 0),
+            blue_color: Srgb::new(30, 120, 200),
+            dark_color,
+            lead_color: Srgb::new(120, 120, 120),
+            bezel_color,
+            ring_color: Srgb::new(160, 160, 160),
+            outline_color: Srgb::new(60, 60, 60),
+            panel_color,
+            tick_color: Srgb::new(20, 20, 20),
+            needle_color: Srgb::new(15, 15, 15),
+            pale_color: Srgb::new(235, 242, 248),
+            fill_color: Srgb::new(40, 120, 200),
+            grid_color: Srgb::new(210, 210, 210),
+            hover_color: Srgb::new(255, 170, 0),
+            beacon_color: Srgb::new(230, 160, 20),
+            steel_color: Srgb::new(150, 150, 150),
+            surface_color: Srgb::new(20, 80, 160),
+            seg_bg_color: Srgb::new(12, 12, 14),
+            seg_bezel_color: Srgb::new(58, 58, 62),
+            seg_label_color: Srgb::new(170, 170, 170),
+            seg7_lit_color: Srgb::new(255, 60, 35),
+            seg7_dim_color: Srgb::new(52, 14, 11),
+            seg14_lit_color: Srgb::new(255, 176, 0),
+            seg14_dim_color: Srgb::new(60, 42, 8),
+            seg16_lit_color: Srgb::new(255, 176, 0),
+            seg16_dim_color: Srgb::new(60, 42, 8),
+            segment_on_color: Srgb::new(255, 176, 0),
+            segment_off_color: Srgb::new(50, 45, 20),
+            led_color,
+            lamp_color,
+            stack_red_color: Srgb::new(220, 30, 30),
+            stack_amber_color: Srgb::new(230, 160, 20),
+            stack_green_color: Srgb::new(30, 200, 60),
+            red_channel_color: Srgb::new(220, 30, 30),
+            green_channel_color: Srgb::new(30, 200, 60),
+            blue_channel_color: Srgb::new(40, 120, 230),
+            on: true,
+            stack_red_on: true,
+            stack_amber_on: false,
+            stack_green_on: true,
+            red_on: true,
+            green_on: true,
+            blue_on: false,
+            needle_line_width: 3,
+            marker_line_width: 3,
         }
     }
     pub fn new_widget(name: &str, kind: &str, x: i32, y: i32, w: i32, h: i32) -> InstrumentWidget {
         InstrumentWidget::new(name, kind, x, y, w, h)
+    }
+
+    fn led_rgb(&self) -> (u8, u8, u8) {
+        (self.led_color.r as u8, self.led_color.g as u8, self.led_color.b as u8)
+    }
+    fn lamp_rgb(&self) -> (u8, u8, u8) {
+        (self.lamp_color.r as u8, self.lamp_color.g as u8, self.lamp_color.b as u8)
+    }
+
+    pub fn get_white_color(&self) -> Srgb {
+        self.white_color
+    }
+    pub fn set_white_color(&mut self, c: Srgb) {
+        self.white_color = c;
+    }
+    pub fn get_face_color(&self) -> Srgb {
+        self.face_color
+    }
+    pub fn set_face_color(&mut self, c: Srgb) {
+        self.face_color = c;
+    }
+    pub fn get_ink_color(&self) -> Srgb {
+        self.ink_color
+    }
+    pub fn set_ink_color(&mut self, c: Srgb) {
+        self.ink_color = c;
+    }
+    pub fn get_red_color(&self) -> Srgb {
+        self.red_color
+    }
+    pub fn set_red_color(&mut self, c: Srgb) {
+        self.red_color = c;
+    }
+    pub fn get_amber_color(&self) -> Srgb {
+        self.amber_color
+    }
+    pub fn set_amber_color(&mut self, c: Srgb) {
+        self.amber_color = c;
+    }
+    pub fn get_green_color(&self) -> Srgb {
+        self.green_color
+    }
+    pub fn set_green_color(&mut self, c: Srgb) {
+        self.green_color = c;
+    }
+    pub fn get_blue_color(&self) -> Srgb {
+        self.blue_color
+    }
+    pub fn set_blue_color(&mut self, c: Srgb) {
+        self.blue_color = c;
+    }
+    pub fn get_dark_color(&self) -> Srgb {
+        self.dark_color
+    }
+    pub fn set_dark_color(&mut self, c: Srgb) {
+        self.dark_color = c;
+    }
+    pub fn get_lead_color(&self) -> Srgb {
+        self.lead_color
+    }
+    pub fn set_lead_color(&mut self, c: Srgb) {
+        self.lead_color = c;
+    }
+    pub fn get_bezel_color(&self) -> Srgb {
+        self.bezel_color
+    }
+    pub fn set_bezel_color(&mut self, c: Srgb) {
+        self.bezel_color = c;
+    }
+    pub fn get_ring_color(&self) -> Srgb {
+        self.ring_color
+    }
+    pub fn set_ring_color(&mut self, c: Srgb) {
+        self.ring_color = c;
+    }
+    pub fn get_outline_color(&self) -> Srgb {
+        self.outline_color
+    }
+    pub fn set_outline_color(&mut self, c: Srgb) {
+        self.outline_color = c;
+    }
+    pub fn get_panel_color(&self) -> Srgb {
+        self.panel_color
+    }
+    pub fn set_panel_color(&mut self, c: Srgb) {
+        self.panel_color = c;
+    }
+    pub fn get_tick_color(&self) -> Srgb {
+        self.tick_color
+    }
+    pub fn set_tick_color(&mut self, c: Srgb) {
+        self.tick_color = c;
+    }
+    pub fn get_needle_color(&self) -> Srgb {
+        self.needle_color
+    }
+    pub fn set_needle_color(&mut self, c: Srgb) {
+        self.needle_color = c;
+    }
+    pub fn get_pale_color(&self) -> Srgb {
+        self.pale_color
+    }
+    pub fn set_pale_color(&mut self, c: Srgb) {
+        self.pale_color = c;
+    }
+    pub fn get_fill_color(&self) -> Srgb {
+        self.fill_color
+    }
+    pub fn set_fill_color(&mut self, c: Srgb) {
+        self.fill_color = c;
+    }
+    pub fn get_grid_color(&self) -> Srgb {
+        self.grid_color
+    }
+    pub fn set_grid_color(&mut self, c: Srgb) {
+        self.grid_color = c;
+    }
+    pub fn get_hover_color(&self) -> Srgb {
+        self.hover_color
+    }
+    pub fn set_hover_color(&mut self, c: Srgb) {
+        self.hover_color = c;
+    }
+    pub fn get_beacon_color(&self) -> Srgb {
+        self.beacon_color
+    }
+    pub fn set_beacon_color(&mut self, c: Srgb) {
+        self.beacon_color = c;
+    }
+    pub fn get_steel_color(&self) -> Srgb {
+        self.steel_color
+    }
+    pub fn set_steel_color(&mut self, c: Srgb) {
+        self.steel_color = c;
+    }
+    pub fn get_surface_color(&self) -> Srgb {
+        self.surface_color
+    }
+    pub fn set_surface_color(&mut self, c: Srgb) {
+        self.surface_color = c;
+    }
+    pub fn get_seg_bg_color(&self) -> Srgb {
+        self.seg_bg_color
+    }
+    pub fn set_seg_bg_color(&mut self, c: Srgb) {
+        self.seg_bg_color = c;
+    }
+    pub fn get_seg_bezel_color(&self) -> Srgb {
+        self.seg_bezel_color
+    }
+    pub fn set_seg_bezel_color(&mut self, c: Srgb) {
+        self.seg_bezel_color = c;
+    }
+    pub fn get_seg_label_color(&self) -> Srgb {
+        self.seg_label_color
+    }
+    pub fn set_seg_label_color(&mut self, c: Srgb) {
+        self.seg_label_color = c;
+    }
+    pub fn get_seg7_lit_color(&self) -> Srgb {
+        self.seg7_lit_color
+    }
+    pub fn set_seg7_lit_color(&mut self, c: Srgb) {
+        self.seg7_lit_color = c;
+    }
+    pub fn get_seg7_dim_color(&self) -> Srgb {
+        self.seg7_dim_color
+    }
+    pub fn set_seg7_dim_color(&mut self, c: Srgb) {
+        self.seg7_dim_color = c;
+    }
+    pub fn get_seg14_lit_color(&self) -> Srgb {
+        self.seg14_lit_color
+    }
+    pub fn set_seg14_lit_color(&mut self, c: Srgb) {
+        self.seg14_lit_color = c;
+    }
+    pub fn get_seg14_dim_color(&self) -> Srgb {
+        self.seg14_dim_color
+    }
+    pub fn set_seg14_dim_color(&mut self, c: Srgb) {
+        self.seg14_dim_color = c;
+    }
+    pub fn get_seg16_lit_color(&self) -> Srgb {
+        self.seg16_lit_color
+    }
+    pub fn set_seg16_lit_color(&mut self, c: Srgb) {
+        self.seg16_lit_color = c;
+    }
+    pub fn get_seg16_dim_color(&self) -> Srgb {
+        self.seg16_dim_color
+    }
+    pub fn set_seg16_dim_color(&mut self, c: Srgb) {
+        self.seg16_dim_color = c;
+    }
+    pub fn get_segment_on_color(&self) -> Srgb {
+        self.segment_on_color
+    }
+    pub fn set_segment_on_color(&mut self, c: Srgb) {
+        self.segment_on_color = c;
+    }
+    pub fn get_segment_off_color(&self) -> Srgb {
+        self.segment_off_color
+    }
+    pub fn set_segment_off_color(&mut self, c: Srgb) {
+        self.segment_off_color = c;
+    }
+    pub fn get_led_color(&self) -> Srgb {
+        self.led_color
+    }
+    pub fn set_led_color(&mut self, c: Srgb) {
+        self.led_color = c;
+    }
+    pub fn get_lamp_color(&self) -> Srgb {
+        self.lamp_color
+    }
+    pub fn set_lamp_color(&mut self, c: Srgb) {
+        self.lamp_color = c;
+    }
+    pub fn get_stack_red_color(&self) -> Srgb {
+        self.stack_red_color
+    }
+    pub fn set_stack_red_color(&mut self, c: Srgb) {
+        self.stack_red_color = c;
+    }
+    pub fn get_stack_amber_color(&self) -> Srgb {
+        self.stack_amber_color
+    }
+    pub fn set_stack_amber_color(&mut self, c: Srgb) {
+        self.stack_amber_color = c;
+    }
+    pub fn get_stack_green_color(&self) -> Srgb {
+        self.stack_green_color
+    }
+    pub fn set_stack_green_color(&mut self, c: Srgb) {
+        self.stack_green_color = c;
+    }
+    pub fn get_red_channel_color(&self) -> Srgb {
+        self.red_channel_color
+    }
+    pub fn set_red_channel_color(&mut self, c: Srgb) {
+        self.red_channel_color = c;
+    }
+    pub fn get_green_channel_color(&self) -> Srgb {
+        self.green_channel_color
+    }
+    pub fn set_green_channel_color(&mut self, c: Srgb) {
+        self.green_channel_color = c;
+    }
+    pub fn get_blue_channel_color(&self) -> Srgb {
+        self.blue_channel_color
+    }
+    pub fn set_blue_channel_color(&mut self, c: Srgb) {
+        self.blue_channel_color = c;
+    }
+    pub fn get_on(&self) -> bool {
+        self.on
+    }
+    pub fn set_on(&mut self, v: bool) {
+        self.on = v;
+    }
+    pub fn get_stack_red_on(&self) -> bool {
+        self.stack_red_on
+    }
+    pub fn set_stack_red_on(&mut self, v: bool) {
+        self.stack_red_on = v;
+    }
+    pub fn get_stack_amber_on(&self) -> bool {
+        self.stack_amber_on
+    }
+    pub fn set_stack_amber_on(&mut self, v: bool) {
+        self.stack_amber_on = v;
+    }
+    pub fn get_stack_green_on(&self) -> bool {
+        self.stack_green_on
+    }
+    pub fn set_stack_green_on(&mut self, v: bool) {
+        self.stack_green_on = v;
+    }
+    pub fn get_red_on(&self) -> bool {
+        self.red_on
+    }
+    pub fn set_red_on(&mut self, v: bool) {
+        self.red_on = v;
+    }
+    pub fn get_green_on(&self) -> bool {
+        self.green_on
+    }
+    pub fn set_green_on(&mut self, v: bool) {
+        self.green_on = v;
+    }
+    pub fn get_blue_on(&self) -> bool {
+        self.blue_on
+    }
+    pub fn set_blue_on(&mut self, v: bool) {
+        self.blue_on = v;
+    }
+    pub fn get_needle_line_width(&self) -> i32 {
+        self.needle_line_width
+    }
+    pub fn set_needle_line_width(&mut self, w: i32) {
+        self.needle_line_width = w;
+    }
+    pub fn get_marker_line_width(&self) -> i32 {
+        self.marker_line_width
+    }
+    pub fn set_marker_line_width(&mut self, w: i32) {
+        self.marker_line_width = w;
+    }
+    pub fn get_unit(&self) -> &str {
+        &self.unit
+    }
+    pub fn set_unit(&mut self, u: &str) {
+        self.unit = u.to_string();
+    }
+    pub fn get_display_text(&self) -> &str {
+        &self.display_text
+    }
+    pub fn set_display_text(&mut self, t: &str) {
+        self.display_text = t.to_string();
     }
 }
 
@@ -2941,7 +3615,12 @@ archetype_impl!(InstrumentWidget, Archetype::Instrument,
             };
             draw_segment_display(
                 target, &style, b, &label, &cells, dp_after,
-                SegKind::Seven, 0xff3c23, 0x340e0b,
+                SegKind::Seven,
+                self.seg7_lit_color.to_pixel(),
+                self.seg7_dim_color.to_pixel(),
+                self.seg_bg_color.to_pixel(),
+                self.seg_bezel_color.to_pixel(),
+                self.seg_label_color.to_pixel(),
             );
             return;
         }
@@ -2954,7 +3633,12 @@ archetype_impl!(InstrumentWidget, Archetype::Instrument,
             cells.truncate(digits as usize);
             draw_segment_display(
                 target, &style, b, &label, &cells, -1,
-                SegKind::Fourteen, 0xffb000, 0x3c2a08,
+                SegKind::Fourteen,
+                self.seg14_lit_color.to_pixel(),
+                self.seg14_dim_color.to_pixel(),
+                self.seg_bg_color.to_pixel(),
+                self.seg_bezel_color.to_pixel(),
+                self.seg_label_color.to_pixel(),
             );
             return;
         }
@@ -2967,42 +3651,47 @@ archetype_impl!(InstrumentWidget, Archetype::Instrument,
             cells.truncate(digits as usize);
             draw_segment_display(
                 target, &style, b, &label, &cells, -1,
-                SegKind::Sixteen, 0xffb000, 0x3c2a08,
+                SegKind::Sixteen,
+                self.seg16_lit_color.to_pixel(),
+                self.seg16_dim_color.to_pixel(),
+                self.seg_bg_color.to_pixel(),
+                self.seg_bezel_color.to_pixel(),
+                self.seg_label_color.to_pixel(),
             );
             return;
         }
         match k {
-            "LedRed" => draw_led(target, &style, b, &label, (220, 30, 30), true),
-            "LedGreen" => draw_led(target, &style, b, &label, (30, 200, 60), true),
-            "LedBlue" => draw_led(target, &style, b, &label, (40, 120, 230), true),
-            "PanelLampAmber" => draw_panel_lamp(target, &style, b, &label, (230, 160, 20), true),
-            "PanelLampBlue" => draw_panel_lamp(target, &style, b, &label, (40, 120, 230), true),
-            "PanelLampGreen" => draw_panel_lamp(target, &style, b, &label, (30, 200, 60), true),
-            "PanelLampRed" => draw_panel_lamp(target, &style, b, &label, (220, 30, 30), true),
-            "PanelLampWhite" => draw_panel_lamp(target, &style, b, &label, (235, 235, 235), true),
-            "Beacon" => draw_beacon(target, &style, b, &label),
-            "StackLight" => draw_stack_light(target, &style, b, &label),
-            "RgbStatusLed" => draw_rgb_led(target, &style, b, &label),
-            "AnalogGauge" => draw_dial_gauge(target, &style, b, &label, mn, mx, value, 1.01, ""),
-            "PressureGauge" => draw_dial_gauge(target, &style, b, &label, mn, mx, value, 0.8, " psi"),
-            "TemperatureGauge" => draw_dial_gauge(target, &style, b, &label, mn, mx, value, 0.7727, " C"),
-            "VuMeter" => draw_dial_gauge(target, &style, b, &label, mn, mx, value, 0.8696, " VU"),
-            "BarMeter" => draw_bar_meter(target, &style, b, &label, mn, mx, value),
-            "FlowMeter" => draw_flow_meter(target, &style, b, &label, mn, mx, value),
-            "Manometer" => draw_manometer(target, &style, b, &label, value),
-            "DigitalReadout" => draw_digital_readout(target, &style, b, &label, value),
-            "VerticalTankLevel" => draw_vertical_tank(target, &style, b, &label, value, self.state.hover),
-            "HorizontalTankLevel" => draw_horizontal_tank(target, &style, b, &label, value, self.state.hover),
-            "SphericalTankLevel" => draw_spherical_tank(target, &style, b, &label, value, self.state.hover),
-            "LevelColumnGauge" => draw_level_column(target, &style, b, &label, value, self.state.hover),
-            "SightGlassLevel" => draw_sight_glass(target, &style, b, &label, value, self.state.hover),
-            "LevelTransmitter" => draw_level_transmitter(target, &style, b, &label, value, self.state.hover),
-            "OpenChannelLevel" => draw_open_channel(target, &style, b, &label, value, self.state.hover),
-            "TankLevelAlarms" => draw_tank_alarms(target, &style, b, &label, value, self.state.hover),
-            "NeedleVu" => draw_needle_vu(target, &style, b, &label, value),
-            "NeedleEdgewise" => draw_needle_generic(target, &style, b, &label, mn, mx, value, 100.0),
-            "NeedleKnifeEdge" => draw_needle_generic(target, &style, b, &label, mn, mx, value, 240.0),
-            "NeedleTapered" => draw_needle_generic(target, &style, b, &label, mn, mx, value, 270.0),
+            "LedRed" => draw_led(target, &style, b, &label, self.led_rgb(), self.on, self.white_color.to_pixel(), self.dark_color.to_pixel(), self.lead_color.to_pixel()),
+            "LedGreen" => draw_led(target, &style, b, &label, self.led_rgb(), self.on, self.white_color.to_pixel(), self.dark_color.to_pixel(), self.lead_color.to_pixel()),
+            "LedBlue" => draw_led(target, &style, b, &label, self.led_rgb(), self.on, self.white_color.to_pixel(), self.dark_color.to_pixel(), self.lead_color.to_pixel()),
+            "PanelLampAmber" => draw_panel_lamp(target, &style, b, &label, self.lamp_rgb(), self.on, self.white_color.to_pixel(), self.bezel_color.to_pixel(), self.ring_color.to_pixel()),
+            "PanelLampBlue" => draw_panel_lamp(target, &style, b, &label, self.lamp_rgb(), self.on, self.white_color.to_pixel(), self.bezel_color.to_pixel(), self.ring_color.to_pixel()),
+            "PanelLampGreen" => draw_panel_lamp(target, &style, b, &label, self.lamp_rgb(), self.on, self.white_color.to_pixel(), self.bezel_color.to_pixel(), self.ring_color.to_pixel()),
+            "PanelLampRed" => draw_panel_lamp(target, &style, b, &label, self.lamp_rgb(), self.on, self.white_color.to_pixel(), self.bezel_color.to_pixel(), self.ring_color.to_pixel()),
+            "PanelLampWhite" => draw_panel_lamp(target, &style, b, &label, self.lamp_rgb(), self.on, self.white_color.to_pixel(), self.bezel_color.to_pixel(), self.ring_color.to_pixel()),
+            "Beacon" => draw_beacon(target, &style, b, &label, self.white_color.to_pixel(), self.dark_color.to_pixel(), self.beacon_color.to_pixel(), self.on),
+            "StackLight" => draw_stack_light(target, &style, b, &label, self.white_color.to_pixel(), self.dark_color.to_pixel(), self.outline_color.to_pixel(), self.stack_red_color.to_pixel(), self.stack_amber_color.to_pixel(), self.stack_green_color.to_pixel(), self.stack_red_on, self.stack_amber_on, self.stack_green_on),
+            "RgbStatusLed" => draw_rgb_led(target, &style, b, &label, self.white_color.to_pixel(), self.dark_color.to_pixel(), self.outline_color.to_pixel(), self.red_channel_color.to_pixel(), self.green_channel_color.to_pixel(), self.blue_channel_color.to_pixel(), self.red_on, self.green_on, self.blue_on),
+            "AnalogGauge" => draw_dial_gauge(target, &style, b, &label, mn, mx, value, 1.01, "", self.white_color.to_pixel(), self.face_color.to_pixel(), self.ink_color.to_pixel(), self.red_color.to_pixel(), self.needle_line_width),
+            "PressureGauge" => draw_dial_gauge(target, &style, b, &label, mn, mx, value, 0.8, " psi", self.white_color.to_pixel(), self.face_color.to_pixel(), self.ink_color.to_pixel(), self.red_color.to_pixel(), self.needle_line_width),
+            "TemperatureGauge" => draw_dial_gauge(target, &style, b, &label, mn, mx, value, 0.7727, " C", self.white_color.to_pixel(), self.face_color.to_pixel(), self.ink_color.to_pixel(), self.red_color.to_pixel(), self.needle_line_width),
+            "VuMeter" => draw_dial_gauge(target, &style, b, &label, mn, mx, value, 0.8696, " VU", self.white_color.to_pixel(), self.face_color.to_pixel(), self.ink_color.to_pixel(), self.red_color.to_pixel(), self.needle_line_width),
+            "BarMeter" => draw_bar_meter(target, &style, b, &label, mn, mx, value, self.white_color.to_pixel(), self.face_color.to_pixel(), self.ink_color.to_pixel(), self.green_color.to_pixel(), self.amber_color.to_pixel(), self.red_color.to_pixel(), self.marker_line_width),
+            "FlowMeter" => draw_flow_meter(target, &style, b, &label, mn, mx, value, self.white_color.to_pixel(), self.face_color.to_pixel(), self.ink_color.to_pixel(), self.red_color.to_pixel()),
+            "Manometer" => draw_manometer(target, &style, b, &label, value, self.white_color.to_pixel(), self.face_color.to_pixel(), self.ink_color.to_pixel(), self.blue_color.to_pixel()),
+            "DigitalReadout" => draw_digital_readout(target, &style, b, &label, value, self.white_color.to_pixel(), self.dark_color.to_pixel(), self.ink_color.to_pixel(), self.segment_on_color.to_pixel(), self.segment_off_color.to_pixel()),
+            "VerticalTankLevel" => draw_vertical_tank(target, &style, b, &label, value, self.state.hover, self.white_color.to_pixel(), self.ink_color.to_pixel(), self.pale_color.to_pixel(), self.fill_color.to_pixel(), self.grid_color.to_pixel(), self.amber_color.to_pixel(), self.red_color.to_pixel(), self.hover_color.to_pixel()),
+            "HorizontalTankLevel" => draw_horizontal_tank(target, &style, b, &label, value, self.state.hover, self.white_color.to_pixel(), self.ink_color.to_pixel(), self.pale_color.to_pixel(), self.fill_color.to_pixel(), self.grid_color.to_pixel(), self.amber_color.to_pixel(), self.red_color.to_pixel(), self.hover_color.to_pixel()),
+            "SphericalTankLevel" => draw_spherical_tank(target, &style, b, &label, value, self.state.hover, self.white_color.to_pixel(), self.ink_color.to_pixel(), self.pale_color.to_pixel(), self.fill_color.to_pixel(), self.grid_color.to_pixel(), self.amber_color.to_pixel(), self.red_color.to_pixel(), self.hover_color.to_pixel()),
+            "LevelColumnGauge" => draw_level_column(target, &style, b, &label, value, self.state.hover, self.white_color.to_pixel(), self.ink_color.to_pixel(), self.pale_color.to_pixel(), self.fill_color.to_pixel(), self.grid_color.to_pixel(), self.amber_color.to_pixel(), self.red_color.to_pixel(), self.hover_color.to_pixel()),
+            "SightGlassLevel" => draw_sight_glass(target, &style, b, &label, value, self.state.hover, self.white_color.to_pixel(), self.ink_color.to_pixel(), self.pale_color.to_pixel(), self.fill_color.to_pixel(), self.grid_color.to_pixel(), self.amber_color.to_pixel(), self.red_color.to_pixel(), self.hover_color.to_pixel(), self.steel_color.to_pixel()),
+            "LevelTransmitter" => draw_level_transmitter(target, &style, b, &label, value, self.state.hover, self.white_color.to_pixel(), self.ink_color.to_pixel(), self.pale_color.to_pixel(), self.fill_color.to_pixel(), self.grid_color.to_pixel(), self.amber_color.to_pixel(), self.red_color.to_pixel(), self.hover_color.to_pixel()),
+            "OpenChannelLevel" => draw_open_channel(target, &style, b, &label, value, self.state.hover, self.white_color.to_pixel(), self.ink_color.to_pixel(), self.pale_color.to_pixel(), self.fill_color.to_pixel(), self.grid_color.to_pixel(), self.amber_color.to_pixel(), self.red_color.to_pixel(), self.hover_color.to_pixel(), self.surface_color.to_pixel()),
+            "TankLevelAlarms" => draw_tank_alarms(target, &style, b, &label, value, self.state.hover, self.white_color.to_pixel(), self.ink_color.to_pixel(), self.pale_color.to_pixel(), self.fill_color.to_pixel(), self.grid_color.to_pixel(), self.amber_color.to_pixel(), self.red_color.to_pixel(), self.hover_color.to_pixel()),
+            "NeedleVu" => draw_needle_vu(target, &style, b, &label, value, self.panel_color.to_pixel(), self.face_color.to_pixel(), self.bezel_color.to_pixel(), self.tick_color.to_pixel(), self.red_color.to_pixel(), self.needle_color.to_pixel()),
+            "NeedleEdgewise" => draw_needle_generic(target, &style, b, &label, mn, mx, value, 100.0, self.panel_color.to_pixel(), self.face_color.to_pixel(), self.bezel_color.to_pixel(), self.tick_color.to_pixel(), self.red_color.to_pixel(), self.needle_color.to_pixel()),
+            "NeedleKnifeEdge" => draw_needle_generic(target, &style, b, &label, mn, mx, value, 240.0, self.panel_color.to_pixel(), self.face_color.to_pixel(), self.bezel_color.to_pixel(), self.tick_color.to_pixel(), self.red_color.to_pixel(), self.needle_color.to_pixel()),
+            "NeedleTapered" => draw_needle_generic(target, &style, b, &label, mn, mx, value, 270.0, self.panel_color.to_pixel(), self.face_color.to_pixel(), self.bezel_color.to_pixel(), self.tick_color.to_pixel(), self.red_color.to_pixel(), self.needle_color.to_pixel()),
             _ => {
                 // Anything else keeps the old generic dial + needle.
                 let style2 = style;
@@ -3086,6 +3775,19 @@ impl DialogWidget {
     }
     pub fn add_child(&mut self, child: Box<dyn Widget>) {
         self.children.push(child);
+    }
+
+    pub fn get_modal(&self) -> bool {
+        self.modal
+    }
+    pub fn set_modal(&mut self, v: bool) {
+        self.modal = v;
+    }
+    pub fn get_result(&self) -> i32 {
+        self.result
+    }
+    pub fn set_result(&mut self, v: i32) {
+        self.result = v;
     }
 }
 
@@ -3182,6 +3884,14 @@ impl DisplayWidget {
     }
     pub fn new_widget(name: &str, kind: &str, x: i32, y: i32, w: i32, h: i32) -> DisplayWidget {
         DisplayWidget::new(name, kind, x, y, w, h)
+    }
+
+    /// Progress fraction 0..1 (progress kinds only; default 0).
+    pub fn get_progress(&self) -> f64 {
+        self.progress
+    }
+    pub fn set_progress(&mut self, v: f64) {
+        self.progress = v;
     }
 }
 
