@@ -352,14 +352,22 @@ int main() {
     // NOTE (model-only, no XFrame setter): hint="Test value", tooltip-text="tip with \"quotes\" and \\ slash", cursor="Test value", tab-stop=false, show-hint=true, font-underline=true, font-strikeout=true, columns=4
     apply_autosize(&Spreadsheet_001, styles, "Spreadsheet_001_style", 10, 530, 0, 0, 0, 0);
     lg::Holder<StockCandlestickChart> StockChart_001(display, screen, window, gc, &styles, 200, 530, 320, 200);
-    StockChart_001.w.set_up_color(Srgb{51, 102, 153});
-    StockChart_001.w.set_down_color(Srgb{51, 102, 153});
+    StockChart_001.w.set_text("Test value");
     // NOTE: StockChart design data not representable through the StockCandlestickChart API:
     //   data-file: "Test value"
     //   indicators: "Test value"
     //   drawings: "Test value"
     //   compare-files: "Test value"
     //   scale-mode: 1 (0 = price, 1 = percent)
+    StockChart_001.w.set_y_range(42.5, 42.5);
+    StockChart_001.w.set_down_color(Srgb{51, 102, 153});
+    StockChart_001.w.set_grid_color(Srgb{51, 102, 153});
+    StockChart_001.w.set_up_color(Srgb{51, 102, 153});
+    StockChart_001.w.set_auto_y(false);
+    StockChart_001.w.set_axis_h(20);
+    StockChart_001.w.set_axis_w(56);
+    StockChart_001.w.set_view_count(42.5);
+    StockChart_001.w.set_view_first(42.5);
     StockChart_001.w.set_bg_color(Srgb{51, 102, 153});
     StockChart_001.w.set_style_name("StockChart_001_style");
     StockChart_001.set_enabled(false);

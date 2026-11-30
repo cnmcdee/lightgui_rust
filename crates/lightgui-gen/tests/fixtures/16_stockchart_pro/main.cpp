@@ -34,14 +34,21 @@ int main() {
     styles.add_style_ex("dark", Srgb{45, 45, 48}, Srgb{20, 20, 22}, Srgb{200, 200, 200}, Srgb{240, 240, 240}, 6, 1, "-misc-fixed-medium-r-normal--13-*");
     styles.set_active_style_byName("default");
     lg::Holder<StockCandlestickChart> StockChart_001(display, screen, window, gc, &styles, 10, 10, 1004, 748);
-    StockChart_001.w.set_up_color(Srgb{0, 200, 0});
-    StockChart_001.w.set_down_color(Srgb{220, 0, 0});
     // NOTE: StockChart design data not representable through the StockCandlestickChart API:
     //   data-file: "/opt/lightgui/tests/out/16_stockchart_pro/SPY_fake_long.csv"
     //   indicators: "SMA(20), RSI"
     //   drawings: "trend 790 676 1150 690 red; hline 688 blue; fib 800 674 1000 692 purple; text 830 691 orange Resistance zone; rect 860 678 960 684 teal; arrow 920 690 1090 680 magenta; measure 840 677 1010 689 black"
     //   compare-files: "/opt/lightgui/tests/out/16_stockchart_pro/QQQ_fake_long.csv"
     //   scale-mode: 1 (0 = price, 1 = percent)
+    StockChart_001.w.set_y_range(0.0, 1.0);
+    StockChart_001.w.set_down_color(Srgb{200, 30, 30});
+    StockChart_001.w.set_grid_color(Srgb{225, 225, 225});
+    StockChart_001.w.set_up_color(Srgb{0, 150, 0});
+    StockChart_001.w.set_auto_y(true);
+    StockChart_001.w.set_axis_h(20);
+    StockChart_001.w.set_axis_w(56);
+    StockChart_001.w.set_view_count(0.0);
+    StockChart_001.w.set_view_first(0.0);
     std::vector<lg::IWidget*> widgets = { &StockChart_001 };
     auto redraw_all = [&]() {
         XClearWindow(display, window);

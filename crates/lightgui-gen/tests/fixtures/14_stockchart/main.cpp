@@ -34,11 +34,18 @@ int main() {
     styles.add_style_ex("dark", Srgb{45, 45, 48}, Srgb{20, 20, 22}, Srgb{200, 200, 200}, Srgb{240, 240, 240}, 6, 1, "-misc-fixed-medium-r-normal--13-*");
     styles.set_active_style_byName("default");
     lg::Holder<StockCandlestickChart> StockChart_001(display, screen, window, gc, &styles, 10, 10, 640, 320);
-    StockChart_001.w.set_up_color(Srgb{0, 200, 0});
-    StockChart_001.w.set_down_color(Srgb{220, 0, 0});
     // NOTE: StockChart design data not representable through the StockCandlestickChart API:
     //   data-file: "/opt/lightgui/tests/out/14_stockchart/SPY_fake.csv"
     //   scale-mode: 0 (0 = price, 1 = percent)
+    StockChart_001.w.set_y_range(0.0, 1.0);
+    StockChart_001.w.set_down_color(Srgb{200, 30, 30});
+    StockChart_001.w.set_grid_color(Srgb{225, 225, 225});
+    StockChart_001.w.set_up_color(Srgb{0, 150, 0});
+    StockChart_001.w.set_auto_y(true);
+    StockChart_001.w.set_axis_h(20);
+    StockChart_001.w.set_axis_w(56);
+    StockChart_001.w.set_view_count(0.0);
+    StockChart_001.w.set_view_first(0.0);
     lg::Holder<GtkLabel> Label_001(display, screen, window, gc, &styles, 10, 340, 100, 24);
     Label_001.w.set_text("Label_001");
     Label_001.w.set_xalign(0.5);
