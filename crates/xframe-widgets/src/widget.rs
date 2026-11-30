@@ -190,6 +190,7 @@ pub trait Widget {
         false
     }
     fn set_checked(&mut self, _checked: bool) {}
+    fn set_inconsistent(&mut self, _v: bool) {}
 
     // -- list / selection widgets (default: no items) --
     fn items(&self) -> &[String] {
@@ -210,6 +211,45 @@ pub trait Widget {
     fn set_page_size(&mut self, _v: f64) {}
     fn set_multi_select(&mut self, _v: bool) {}
     fn set_items(&mut self, _items: &[String]) {}
+    // -- Phase 2 per-widget setters (proposal §2.1–§2.10 + CheckListBox;
+    //    default: no-op; archetypes override the ones their class supports) --
+    fn set_default(&mut self, _v: bool) {}
+    fn set_cancel(&mut self, _v: bool) {}
+    fn set_modal_result(&mut self, _v: i32) {}
+    fn set_kind(&mut self, _v: i32) {}
+    fn set_layout(&mut self, _v: i32) {}
+    fn set_alignment(&mut self, _v: i32) {}
+    fn set_char_case(&mut self, _v: i32) {}
+    fn set_numbers_only(&mut self, _v: bool) {}
+    fn set_hide_selection(&mut self, _v: bool) {}
+    fn set_auto_select(&mut self, _v: bool) {}
+    fn set_transparent(&mut self, _v: bool) {}
+    fn set_show_accel_char(&mut self, _v: bool) {}
+    fn set_focus_control(&mut self, _v: &str) {}
+    fn set_allow_grayed(&mut self, _v: bool) {}
+    fn set_value_checked(&mut self, _v: &str) {}
+    fn set_value_unchecked(&mut self, _v: &str) {}
+    fn set_group_id(&mut self, _v: i32) {}
+    fn set_style(&mut self, _v: i32) {}
+    fn set_drop_down_count(&mut self, _v: i32) {}
+    fn set_drop_down_width(&mut self, _v: i32) {}
+    fn set_sorted(&mut self, _v: bool) {}
+    fn set_read_only(&mut self, _v: bool) {}
+    fn set_auto_complete(&mut self, _v: bool) {}
+    fn set_selected_row(&mut self, _v: i32) {}
+    fn set_row_height(&mut self, _v: i32) {}
+    fn set_page_step(&mut self, _v: f64) {}
+    fn set_marks(&mut self, _v: &[f64]) {}
+    fn set_show_sel_range(&mut self, _v: bool) {}
+    fn set_sel_start(&mut self, _v: f64) {}
+    fn set_sel_end(&mut self, _v: f64) {}
+    fn set_scroll_bars(&mut self, _v: i32) {}
+    fn set_want_tabs(&mut self, _v: bool) {}
+    fn set_want_returns(&mut self, _v: bool) {}
+    fn set_yalign(&mut self, _v: f64) {}
+    fn set_checked_items(&mut self, _csv: &str) {}
+    fn set_max_length(&mut self, _v: i32) {}
+    fn set_xalign(&mut self, _v: f64) {}
 
     // -- containers (default: no children) --
     fn children_count(&self) -> usize {
