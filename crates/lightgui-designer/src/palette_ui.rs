@@ -23,6 +23,7 @@ pub fn xframe_icons_dir() -> String {
     for cand in [
         "widgets/icons",
         "../widgets/icons",
+        "/usr/local/share/lightgui/icons",
         "/opt/lightgui/widgets/icons",
     ] {
         if std::path::Path::new(&format!("{cand}/GtkButton.ico")).is_file() {

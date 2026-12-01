@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=LightGUI (Rust)
+GenericName=GUI Designer
+Comment=Visual GUI designer for GTK 3, rewritten in Rust
+Exec=lightgui-designer
+Icon=lightgui-designer
+Terminal=false
+Categories=Development;IDE;GUIDesigner;
+Keywords=GTK;GUI;designer;widgets;IDE;Rust;
