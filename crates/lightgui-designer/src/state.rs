@@ -77,6 +77,11 @@ pub struct App {
     pub backend: CanvasBackend,
     /// Scratch dir for generated code shown in the code window.
     pub gen_dir: std::path::PathBuf,
+    /// Folder of the last generated project (set by Generate and by
+    /// Open CMake Project), so File → Build with CMake… rebuilds it
+    /// without asking again. Mirrors C++ `g_last_generated_dir`.
+    /// Empty = none yet.
+    pub last_cmake_dir: String,
 }
 
 pub type Shared = Rc<RefCell<App>>;
