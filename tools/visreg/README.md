@@ -89,3 +89,17 @@ git diff --stat tools/visreg/golden/   # confirm only intended goldens moved
   (RMSE 0) to the current render — so the golden, not the widget, was
   wrong. Refreshed from a settled harness capture; the stale file is
   not kept.
+- **Five indicator/instrument goldens refreshed Dec 2, 2026** (first
+  full run: 537 PASS, 9 FAIL, 1 SKIP): IndAdaptiveCyberCycle
+  (3.2035%), IndCyberCycle (4.2955%), IndRegressionChannel (4.5600%),
+  IndRelativeVolatilityIndex (4.0846%), InstTankLevelAlarms (4.2938%).
+  Same mid-draw signature as GtkCalendar — the golden shows the chart
+  data but is missing the border, title text and overlay lines the
+  widget draws last. Each refreshed golden is a settled harness render
+  verified bit-stable across two independent runs (RMSE 0 between
+  them) with the failure RMSE reproducing exactly; the widget/drawing
+  code is unchanged since Nov 30, so the goldens were the stale side.
+- **"No window" flakes in the first full run** (GtkEntry,
+  IndLinearRegressionIntercept, IndRSquared, IndShannonEntropy): all
+  four pass at 0.0000% on re-run — under 4-way parallel load the
+  10s window-wait budget was too short. The budget is now 20s.

@@ -158,7 +158,10 @@ for name in "${NAMES[@]}"; do
     timeout 20 "$BIN_DIR/$name" >/dev/null 2>&1 &
     pid=$!
     wid=""
-    for _ in $(seq 1 50); do
+    # 100 x 0.2s = 20s budget: under parallel load a big example binary
+    # can take seconds to map its window; a short budget misreports a
+    # slow start as a missing window.
+    for _ in $(seq 1 100); do
         wid=$(xdotool search --name "$name - XFrame demo" 2>/dev/null | head -1)
         [ -n "$wid" ] && break
         sleep 0.2
