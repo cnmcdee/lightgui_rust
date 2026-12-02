@@ -43,6 +43,9 @@ pub enum SeriesKind {
     Line = 0,
     OhlcBars = 1,
     Candlesticks = 2,
+    /// Vertical bars from the zero line (volume). Values live in `line`,
+    /// like `Line` — see `GraphSeries::bar_series`.
+    Bars = 3,
 }
 
 /// One data series (C++ `XGraph::Series`).
@@ -93,11 +96,29 @@ impl GraphSeries {
         }
     }
 
+    /// Volume-style series: vertical bars from the zero line, values in
+    /// `line` (see `SeriesKind::Bars`).
+    pub fn bar_series(name: &str, color: Srgb, values: Vec<f64>) -> GraphSeries {
+        GraphSeries {
+            name: name.to_string(),
+            color,
+            kind: SeriesKind::Bars,
+            line: values,
+            bars: Vec::new(),
+            up_color: Srgb::new(0, 150, 0),
+            down_color: Srgb::new(200, 30, 30),
+        }
+    }
+
     pub fn len(&self) -> usize {
         match self.kind {
-            SeriesKind::Line => self.line.len(),
+            SeriesKind::Line | SeriesKind::Bars => self.line.len(),
             _ => self.bars.len(),
         }
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
     }
 }
 
@@ -174,7 +195,7 @@ impl PlotView {
         let i1 = (self.first + self.effective_count(total)).ceil() as i32;
         for s in series {
             match s.kind {
-                SeriesKind::Line => {
+                SeriesKind::Line | SeriesKind::Bars => {
                     for i in i0..i1 {
                         if i < 0 || i as usize >= s.line.len() {
                             continue;
@@ -198,6 +219,12 @@ impl PlotView {
         }
         if lo > hi {
             return (0.0, 1.0);
+        }
+        // Bars series draw from the zero line, so the range must contain
+        // zero or the bars overflow the plot area below the axis.
+        if series.iter().any(|s| s.kind == SeriesKind::Bars) {
+            lo = lo.min(0.0);
+            hi = hi.max(0.0);
         }
         let pad = (hi - lo) * 0.06 + 1e-9;
         (lo - pad, hi + pad)
@@ -400,6 +427,14 @@ impl XGraph {
         self.view.reset(0);
     }
 
+    /// Drop every series AND every x label, and reset the view.
+    /// (`clear_series` drops the series but keeps the labels.)
+    pub fn clear_data(&mut self) {
+        self.series.clear();
+        self.x_labels.clear();
+        self.view.reset(0);
+    }
+
     pub fn add_line_series(&mut self, name: &str, color: Srgb, values: Vec<f64>) {
         self.series.push(GraphSeries::line_series(name, color, values));
     }
@@ -413,6 +448,270 @@ impl XGraph {
     ) {
         self.series
             .push(GraphSeries::ohlc_series(name, color, bars, candlesticks));
+    }
+
+    // ------------------------------------------------------------ CSV loading
+    //
+    // Every loader parses with `crate::csv::parse_ohlcv_csv` (format:
+    // `date,open,high,low,close[,volume]`, header row optional) and
+    // returns the number of CSV rows loaded. The `load_*` loaders replace
+    // all plotted data (clear-then-add); `add_ohlc_csv` appends a second
+    // series (two-symbol compare). A parse error leaves the chart
+    // untouched: the rows are parsed before anything is cleared.
+
+    fn push_ohlcv(&mut self, name: &str, rows: &[crate::csv::OhlcvRow], candlesticks: bool) {
+        let bars: Vec<XGraphBar> = rows
+            .iter()
+            .map(|r| XGraphBar::new(r.open, r.high, r.low, r.close))
+            .collect();
+        self.add_ohlc_series(name, self.line_color, bars, candlesticks);
+        self.x_labels.extend(rows.iter().map(|r| r.date.clone()));
+        self.view.reset(self.item_count());
+    }
+
+    fn replace_line(&mut self, name: &str, values: Vec<f64>, labels: Vec<String>) {
+        self.clear_data();
+        self.add_line_series(name, self.line_color, values);
+        self.x_labels = labels;
+        self.view.reset(self.item_count());
+    }
+
+    fn labels_of(rows: &[crate::csv::OhlcvRow]) -> Vec<String> {
+        rows.iter().map(|r| r.date.clone()).collect()
+    }
+
+    /// Replace the chart with one OHLC series from CSV text
+    /// (`candlesticks`: candles vs plain OHLC bars).
+    pub fn load_ohlcv_csv(
+        &mut self,
+        name: &str,
+        text: &str,
+        candlesticks: bool,
+    ) -> Result<usize, String> {
+        let rows = crate::csv::parse_ohlcv_csv(text)?;
+        self.clear_data();
+        self.push_ohlcv(name, &rows, candlesticks);
+        Ok(rows.len())
+    }
+
+    /// Append an OHLC series from CSV text without clearing the ones
+    /// already plotted (two-symbol compare: load the first symbol with
+    /// `load_ohlcv_csv`, the second with this, then `add_ratio_line` /
+    /// `add_spread_line`).
+    pub fn add_ohlc_csv(
+        &mut self,
+        name: &str,
+        text: &str,
+        candlesticks: bool,
+    ) -> Result<usize, String> {
+        let rows = crate::csv::parse_ohlcv_csv(text)?;
+        self.push_ohlcv(name, &rows, candlesticks);
+        Ok(rows.len())
+    }
+
+    /// Replace the chart with one line series of close prices.
+    pub fn load_close_line_csv(&mut self, name: &str, text: &str) -> Result<usize, String> {
+        let rows = crate::csv::parse_ohlcv_csv(text)?;
+        let values = crate::csv::closes(&rows);
+        let labels = Self::labels_of(&rows);
+        let n = rows.len();
+        self.replace_line(name, values, labels);
+        Ok(n)
+    }
+
+    /// Replace the chart with close prices indexed to 100 at the first
+    /// bar (IndexedComparison / RelativePerformance / SectorComparison).
+    /// Errors when the first close is 0.
+    pub fn load_indexed_close_csv(&mut self, name: &str, text: &str) -> Result<usize, String> {
+        let rows = crate::csv::parse_ohlcv_csv(text)?;
+        let first = rows[0].close;
+        if first == 0.0 {
+            return Err("first close is 0, cannot index to 100".to_string());
+        }
+        let values: Vec<f64> = crate::csv::closes(&rows)
+            .iter()
+            .map(|c| c / first * 100.0)
+            .collect();
+        let labels = Self::labels_of(&rows);
+        let n = rows.len();
+        self.replace_line(name, values, labels);
+        Ok(n)
+    }
+
+    /// Replace the chart with one volume series (vertical bars from zero).
+    pub fn load_volume_csv(&mut self, name: &str, text: &str) -> Result<usize, String> {
+        let rows = crate::csv::parse_ohlcv_csv(text)?;
+        let values = crate::csv::volumes(&rows);
+        let labels = Self::labels_of(&rows);
+        let n = rows.len();
+        self.clear_data();
+        self.series
+            .push(GraphSeries::bar_series(name, self.line_color, values));
+        self.x_labels = labels;
+        self.view.reset(self.item_count());
+        Ok(n)
+    }
+
+    /// Replace the chart with volume candles: each bar's open is the
+    /// previous bar's volume, close the bar's own volume (up when volume
+    /// grew, down when it shrank).
+    pub fn load_volume_candles_csv(&mut self, name: &str, text: &str) -> Result<usize, String> {
+        let rows = crate::csv::parse_ohlcv_csv(text)?;
+        let vols = crate::csv::volumes(&rows);
+        let mut bars = Vec::with_capacity(vols.len());
+        for (i, &v) in vols.iter().enumerate() {
+            let o = if i == 0 { v } else { vols[i - 1] };
+            bars.push(XGraphBar::new(o, o.max(v), o.min(v), v));
+        }
+        let labels = Self::labels_of(&rows);
+        let n = rows.len();
+        self.clear_data();
+        self.add_ohlc_series(name, self.line_color, bars, true);
+        self.x_labels = labels;
+        self.view.reset(self.item_count());
+        Ok(n)
+    }
+
+    /// Replace the chart with the price candles plus the VWAP line
+    /// (two series: the candles named `name`, the line named `"VWAP"`).
+    pub fn load_vwap_csv(&mut self, name: &str, text: &str) -> Result<usize, String> {
+        let rows = crate::csv::parse_ohlcv_csv(text)?;
+        let vwap = crate::csv::vwap_line(&rows);
+        let n = rows.len();
+        self.clear_data();
+        self.push_ohlcv(name, &rows, true);
+        self.add_line_series("VWAP", self.line_color, vwap);
+        self.view.reset(self.item_count());
+        Ok(n)
+    }
+
+    /// Replace the chart with the On-Balance Volume line.
+    pub fn load_obv_csv(&mut self, name: &str, text: &str) -> Result<usize, String> {
+        let rows = crate::csv::parse_ohlcv_csv(text)?;
+        let values = crate::csv::obv_line(&rows);
+        let labels = Self::labels_of(&rows);
+        let n = rows.len();
+        self.replace_line(name, values, labels);
+        Ok(n)
+    }
+
+    /// Replace the chart with the Accumulation/Distribution line.
+    pub fn load_accum_dist_csv(&mut self, name: &str, text: &str) -> Result<usize, String> {
+        let rows = crate::csv::parse_ohlcv_csv(text)?;
+        let values = crate::csv::accum_dist_line(&rows);
+        let labels = Self::labels_of(&rows);
+        let n = rows.len();
+        self.replace_line(name, values, labels);
+        Ok(n)
+    }
+
+    /// Replace the chart with the per-bar money-flow line.
+    pub fn load_money_flow_csv(&mut self, name: &str, text: &str) -> Result<usize, String> {
+        let rows = crate::csv::parse_ohlcv_csv(text)?;
+        let values = crate::csv::money_flow_line(&rows);
+        let labels = Self::labels_of(&rows);
+        let n = rows.len();
+        self.replace_line(name, values, labels);
+        Ok(n)
+    }
+
+    /// Replace the chart with Heikin-Ashi candles computed from the rows.
+    pub fn load_heikin_ashi_csv(&mut self, name: &str, text: &str) -> Result<usize, String> {
+        let rows = crate::csv::parse_ohlcv_csv(text)?;
+        let bars = crate::csv::heikin_ashi_bars(&rows);
+        let labels = Self::labels_of(&rows);
+        let n = rows.len();
+        self.clear_data();
+        self.add_ohlc_series(name, self.line_color, bars, true);
+        self.x_labels = labels;
+        self.view.reset(self.item_count());
+        Ok(n)
+    }
+
+    /// Replace the chart with fixed-brick Renko candles computed from the
+    /// closes. `brick`: the brick size in price units; `None` picks 1%
+    /// of the first close (at least 0.01).
+    pub fn load_renko_csv(
+        &mut self,
+        name: &str,
+        text: &str,
+        brick: Option<f64>,
+    ) -> Result<usize, String> {
+        let rows = crate::csv::parse_ohlcv_csv(text)?;
+        let brick = match brick {
+            Some(b) if b > 0.0 && b.is_finite() => b,
+            Some(_) => return Err("renko brick size must be a positive finite number".to_string()),
+            None => (rows[0].close * 0.01).max(0.01),
+        };
+        let bars = crate::csv::renko_bars(&rows, brick);
+        let labels = Self::labels_of(&rows);
+        let n = rows.len();
+        self.clear_data();
+        self.add_ohlc_series(name, self.line_color, bars, true);
+        self.x_labels = labels;
+        self.view.reset(self.item_count());
+        Ok(n)
+    }
+
+    /// Replace the chart with the volume profile: per-price-bin volume
+    /// bars (`bins` bins, clamped to 1..=50) with `"lo-hi"` price labels.
+    pub fn load_volume_profile_csv(
+        &mut self,
+        name: &str,
+        text: &str,
+        bins: usize,
+    ) -> Result<usize, String> {
+        let rows = crate::csv::parse_ohlcv_csv(text)?;
+        let (vols, labels) = crate::csv::volume_profile(&rows, bins);
+        let n = rows.len();
+        self.clear_data();
+        self.series
+            .push(GraphSeries::bar_series(name, self.line_color, vols));
+        self.x_labels = labels;
+        self.view.reset(self.item_count());
+        Ok(n)
+    }
+
+    fn close_values(&self, index: usize) -> Option<Vec<f64>> {
+        self.series.get(index).map(|s| match s.kind {
+            SeriesKind::Line | SeriesKind::Bars => s.line.clone(),
+            _ => s.bars.iter().map(|b| b.close).collect(),
+        })
+    }
+
+    fn two_close_series(&self) -> Result<(Vec<f64>, Vec<f64>), String> {
+        match (self.close_values(0), self.close_values(1)) {
+            (Some(a), Some(b)) => Ok((a, b)),
+            _ => Err(
+                "needs two loaded series: load the first symbol with load_ohlcv_csv, the second with add_ohlc_csv"
+                    .to_string(),
+            ),
+        }
+    }
+
+    /// Add a ratio line (series 0 closes / series 1 closes) on top of the
+    /// two series already loaded. Returns the line length. A zero
+    /// divisor plots as a gap (NaN), not a crash.
+    pub fn add_ratio_line(&mut self) -> Result<usize, String> {
+        let (a, b) = self.two_close_series()?;
+        let values: Vec<f64> = a
+            .iter()
+            .zip(b.iter())
+            .map(|(x, y)| if *y != 0.0 { x / y } else { f64::NAN })
+            .collect();
+        let n = values.len();
+        self.add_line_series("Ratio", self.line_color, values);
+        Ok(n)
+    }
+
+    /// Add a spread line (series 0 closes - series 1 closes) on top of
+    /// the two series already loaded. Returns the line length.
+    pub fn add_spread_line(&mut self) -> Result<usize, String> {
+        let (a, b) = self.two_close_series()?;
+        let values: Vec<f64> = a.iter().zip(b.iter()).map(|(x, y)| x - y).collect();
+        let n = values.len();
+        self.add_line_series("Spread", self.line_color, values);
+        Ok(n)
     }
 
     pub fn set_series_kind(&mut self, index: usize, kind: SeriesKind) {
@@ -502,7 +801,7 @@ impl XGraph {
                 continue;
             }
             match s.kind {
-                SeriesKind::Line => {
+                SeriesKind::Line | SeriesKind::Bars => {
                     if (idx as usize) < s.line.len() {
                         out.push((s.name.clone(), s.line[idx as usize]));
                     }
@@ -551,6 +850,23 @@ impl XGraph {
                     }
                     target.set_line_width(1);
                 }
+                SeriesKind::Bars => {
+                    // Vertical bars from the zero line (volume): one filled
+                    // rect per value, from y(0) to y(v).
+                    let bw = ((self.view.item_w(total) * 0.6) as i32).max(1);
+                    let y0 = self.view.y_at(0.0, lo, hi);
+                    for (i, &v) in s.line.iter().enumerate() {
+                        if !v.is_finite() {
+                            continue;
+                        }
+                        let cx = self.view.x_center(i as i32, total);
+                        if cx < px || cx > px + pw {
+                            continue;
+                        }
+                        let yv = self.view.y_at(v, lo, hi);
+                        target.fill_rect(cx - bw / 2, yv.min(y0), bw, (y0 - yv).abs().max(1));
+                    }
+                }
                 SeriesKind::OhlcBars | SeriesKind::Candlesticks => {
                     let bw = ((self.view.item_w(total) * 0.6) as i32).max(1);
                     for i in 0..s.bars.len() {
@@ -593,6 +909,11 @@ impl Widget for XGraph {
     }
     fn kind(&self) -> &str {
         &self.kind
+    }
+    fn load_csv_data(&mut self, csv: &str) -> Result<usize, String> {
+        // The bare XGraph widget plots OHLCV as candles.
+        let name = self.state.name.clone();
+        self.load_ohlcv_csv(&name, csv, true)
     }
     fn state(&self) -> &WidgetState {
         &self.state

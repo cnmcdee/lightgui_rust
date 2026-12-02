@@ -32,7 +32,7 @@ use std::process::ExitCode;
 use xframe_common::registry;
 
 fn usage() -> &'static str {
-    "usage: xframe-demo <WidgetName> [--dark] [--hold SECS] [--geometry X,Y,W,H] [--list]\n       xframe-demo --list   # print all 547 registry widget names"
+    "usage: xframe-demo <WidgetName> [--dark] [--hold SECS] [--geometry X,Y,W,H] [--csv FILE] [--list]\n       xframe-demo --list   # print all 547 registry widget names"
 }
 
 struct Args {
@@ -41,6 +41,7 @@ struct Args {
     list: bool,
     hold: Option<u64>,
     geometry: Option<(i16, i16, u16, u16)>,
+    csv: Option<String>,
 }
 
 fn parse_args(argv: &[String]) -> Result<Args, String> {
@@ -50,6 +51,7 @@ fn parse_args(argv: &[String]) -> Result<Args, String> {
         list: false,
         hold: None,
         geometry: None,
+        csv: None,
     };
     let mut i = 1;
     while i < argv.len() {
@@ -63,6 +65,10 @@ fn parse_args(argv: &[String]) -> Result<Args, String> {
                         .and_then(|v| v.parse().ok())
                         .ok_or("--hold needs SECS")?,
                 );
+            }
+            "--csv" => {
+                i += 1;
+                args.csv = Some(argv.get(i).ok_or("--csv needs a file path")?.to_string());
             }
             "--geometry" => {
                 i += 1;
@@ -116,7 +122,13 @@ fn run() -> Result<i32, Box<dyn std::error::Error>> {
         Some(n) => n.clone(),
         None => return Err(format!("no widget name\n{}", usage()).into()),
     };
-    xframe_demo::run_widget(&name, args.dark, args.hold, args.geometry)
+    let csv = match &args.csv {
+        Some(path) => {
+            Some(std::fs::read_to_string(path).map_err(|e| format!("--csv {}: {}", path, e))?)
+        }
+        None => None,
+    };
+    xframe_demo::run_widget_with_csv(&name, args.dark, args.hold, args.geometry, csv)
 }
 
 fn main() -> ExitCode {

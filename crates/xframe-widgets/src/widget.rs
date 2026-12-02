@@ -250,6 +250,17 @@ pub trait Widget {
     fn set_want_returns(&mut self, _v: bool) {}
     fn set_yalign(&mut self, _v: f64) {}
     fn set_checked_items(&mut self, _csv: &str) {}
+    /// Load OHLCV CSV text into this widget (`csv::parse_ohlcv_csv`
+    /// format: `date,open,high,low,close[,volume]`). Returns the number
+    /// of rows loaded. Default: this widget plots no data series.
+    /// Chart widgets override it (`ChartWidget` picks the series for
+    /// its kind; `XGraph` loads candles).
+    fn load_csv_data(&mut self, _csv: &str) -> Result<usize, String> {
+        Err(format!(
+            "{} plots no data series, so CSV data cannot be loaded into it",
+            self.name()
+        ))
+    }
     // --- Phase 3 (Inspector properties §2.11-§2.22) ---
     fn set_show_text(&mut self, _v: bool) {}
     fn set_pulsing(&mut self, _v: bool) {}

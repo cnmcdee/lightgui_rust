@@ -2357,6 +2357,52 @@ impl ChartWidget {
     pub fn get_overlay(&self) -> Option<&str> {
         self.overlay.as_deref()
     }
+
+    /// Load OHLCV CSV text into this chart, plotting the series this
+    /// kind stands for — see `docs/stock-charts-csv.md` for the per-kind
+    /// table. Candles for `CandlestickChart` / `HollowCandles`, plain
+    /// OHLC bars for `OHLCBarChart`, Heikin-Ashi candles, Renko bricks
+    /// (brick = 1% of the first close), the close line for the line
+    /// kinds, closes indexed to 100 for the comparison kinds, candles
+    /// plus the VWAP line for `VWAP`, the OBV / money-flow /
+    /// accumulation-distribution lines, volume bars / volume candles /
+    /// the 10-bin volume profile. Returns the number of CSV rows
+    /// loaded. Drawing/annotation kinds (Arrow, Trendline, ...) plot no
+    /// data series and return an error.
+    pub fn populate_from_csv(&mut self, text: &str) -> Result<usize, String> {
+        let name = self.state.name.clone();
+        match self.kind.as_str() {
+            "CandlestickChart" | "HollowCandles" => {
+                self.graph.load_ohlcv_csv(&name, text, true)
+            }
+            "OHLCBarChart" => self.graph.load_ohlcv_csv(&name, text, false),
+            "HeikinAshi" => self.graph.load_heikin_ashi_csv(&name, text),
+            "Renko" => self.graph.load_renko_csv(&name, text, None),
+            "LineChart" | "AreaChart" | "BaselineChart" | "CorrelationView"
+            | "MultiSymbolChart" | "OverlayChart" | "RatioChart" | "SpreadChart" => {
+                self.graph.load_close_line_csv(&name, text)
+            }
+            "IndexedComparison" | "RelativePerformance" | "SectorComparison" => {
+                self.graph.load_indexed_close_csv(&name, text)
+            }
+            "VWAP" => self.graph.load_vwap_csv(&name, text),
+            "OBVChart" => self.graph.load_obv_csv(&name, text),
+            "MoneyFlowChart" => self.graph.load_money_flow_csv(&name, text),
+            "AccumulationDistribution" => self.graph.load_accum_dist_csv(&name, text),
+            "VolumeBars" => self.graph.load_volume_csv(&name, text),
+            "VolumeCandles" => self.graph.load_volume_candles_csv(&name, text),
+            "VolumeProfile" => self.graph.load_volume_profile_csv(&name, text, 10),
+            _ => Err(format!(
+                "{} is a drawing/annotation overlay: it plots no data series, so CSV data cannot be loaded into it. Position it with set_anchor(bar, price) instead.",
+                self.state.name
+            )),
+        }
+    }
+
+    /// Drop every plotted series and every x label.
+    pub fn clear_data(&mut self) {
+        self.graph.clear_data();
+    }
 }
 
 archetype_impl!(ChartWidget, Archetype::Chart,
@@ -2492,6 +2538,9 @@ archetype_impl!(ChartWidget, Archetype::Chart,
         let b = self.state.bounds;
         self.graph.state.bounds = b;
         self.graph.view.bounds = b;
+    }
+    fn load_csv_data(&mut self, csv: &str) -> Result<usize, String> {
+        self.populate_from_csv(csv)
     }
     fn draw(&self, target: &mut dyn DrawTarget, styles: &mut StyleManager) {
         if !self.state.visible {

@@ -24,3 +24,8 @@ cargo build   # must be warning-free (the C++ build was zero-warning)
 ```
 
 Rust 1.100.1 stable, GTK 3.24 (gtk-rs 0.18), serde/serde_json 1.0.
+
+## Docs
+
+- `docs/stock-charts-csv.md` — how the stock chart widgets ingest
+  plotting data (CSV format, per-kind series, clear/populate, limits).

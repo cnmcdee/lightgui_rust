@@ -57,6 +57,22 @@ pub fn run_widget(
     hold: Option<u64>,
     geometry: Option<(i16, i16, u16, u16)>,
 ) -> Result<i32, Box<dyn std::error::Error>> {
+    run_widget_with_csv(name, dark, hold, geometry, None)
+}
+
+/// Like [`run_widget`], but when `csv` holds OHLCV CSV text
+/// (`date,open,high,low,close[,volume]`) it is loaded into the widget
+/// first (`Widget::load_csv_data` — chart widgets plot it, other
+/// widgets report an error and the demo exits 2). This is how the stock
+/// chart widgets are shown with real data: see
+/// `docs/stock-charts-csv.md` and the `--csv` flag of the binary.
+pub fn run_widget_with_csv(
+    name: &str,
+    dark: bool,
+    hold: Option<u64>,
+    geometry: Option<(i16, i16, u16, u16)>,
+    csv: Option<String>,
+) -> Result<i32, Box<dyn std::error::Error>> {
     let meta: &'static WidgetMeta = match registry::by_name(name) {
         Some(m) => m,
         None => {
@@ -95,6 +111,12 @@ pub fn run_widget(
     // default text (see the module docs of the binary).
     let kind = widget.kind().to_string();
     widget.set_text(&kind);
+    if let Some(text) = &csv {
+        if let Err(e) = widget.load_csv_data(text) {
+            eprintln!("xframe-demo: --csv: {}", e);
+            return Ok(2);
+        }
+    }
 
     let ctx = DrawCtx::new(&x, win, gc, font);
     ctx.bind_font();

@@ -2345,10 +2345,14 @@ fn emit_widget_props(o: &mut String, w: &Widget, m: &XFrameMap, var: &str, kind:
             ));
         }
     } else if t == "StockChart" {
-        // StockCandlestickChart draws its seeded preview series; the old
-        // GTK chart's CSV/indicator/drawing engine has no counterpart in
-        // the XFrame widget API, so the design data is recorded here for
-        // hand-wiring instead of silently dropped.
+        // A fresh StockCandlestickChart plots no data: XGraph starts with
+        // an empty series list (there is no seeded preview series in the
+        // Rust widget). Load OHLCV CSV text at runtime
+        // (`ChartWidget::populate_from_csv` / `Widget::load_csv_data`,
+        // see docs/stock-charts-csv.md). The old GTK chart's
+        // CSV/indicator/drawing engine has no counterpart in the XFrame
+        // widget API, so the design data is recorded here for hand-wiring
+        // instead of silently dropped.
         // up/down colours are emitted by the generic Phase 4 loop below.
         if has("data-file")
             || has("indicators")
