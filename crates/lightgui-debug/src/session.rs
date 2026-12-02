@@ -495,6 +495,15 @@ impl GdbSession {
             g.state = DbgState::Error;
             return Err("gdb exited immediately".to_string());
         }
+        // Async mode: without it gdb runs synchronously and never reads
+        // a new MI command while the inferior runs, so -exec-interrupt
+        // sits unread in gdb's stdin until the target stops or exits
+        // on its own — Stop then times out on anything that keeps
+        // running (a GUI app in gtk_main, a busy loop). With mi-async
+        // on, gdb answers -exec-interrupt with ^done + *stopped at
+        // once. Best effort: old gdb without mi-async keeps working
+        // through interrupt()'s direct-signal fallbacks.
+        let _ = self.command("-gdb-set mi-async on", 2000);
         if self.settings().pretty_print {
             let _ = self.command("-enable-pretty-printing", 2000);
         }
@@ -579,7 +588,9 @@ impl GdbSession {
         }
         // Re-apply saved breakpoints (restart keeps them), with their
         // full handler options. Best effort: a stale location must not
-        // abort the run.
+        // abort the run. Temporary breakpoints (break-on-main) are
+        // skipped: they are re-created below when the setting is on,
+        // and must not accumulate.
         let old: Vec<Breakpoint> = {
             let mut g = self.shared.inner.lock().unwrap();
             let old = g.bps.clone();
@@ -587,10 +598,37 @@ impl GdbSession {
             old
         };
         for b in old {
+            if b.temporary {
+                continue;
+            }
             let _ = self.add_breakpoint_opts(&b.location, &b);
         }
         if self.settings().break_on_main || self.settings().stop_on_entry {
-            let _ = self.add_breakpoint("main");
+            // The break-on-main breakpoint is temporary: it lives only
+            // for this run and is never persisted (see
+            // save_breakpoints), so a fresh session cannot show a
+            // duplicate `main` row for it. Do not add a second one
+            // when a `main` breakpoint is already there (e.g. loaded
+            // from an older bps file, or added by hand).
+            let have_main = self
+                .shared
+                .inner
+                .lock()
+                .unwrap()
+                .bps
+                .iter()
+                .any(|b| b.location == "main" || b.function == "main");
+            if !have_main {
+                if let Ok(bp) = self.add_breakpoint("main") {
+                    let mut g = self.shared.inner.lock().unwrap();
+                    for b in g.bps.iter_mut() {
+                        if b.id == bp.id {
+                            b.temporary = true;
+                        }
+                    }
+                }
+            }
+            // best effort; main may not exist
         }
         self.run()
     }
@@ -633,7 +671,18 @@ impl GdbSession {
     }
 
     pub fn step_out(&mut self) -> Result<(), String> {
-        self.issue_exec("-exec-finish")
+        // In the outermost frame (main) gdb rejects -exec-finish with
+        // `"finish" not meaningful in the outermost frame.` — the C
+        // bug (c) modal. There is no caller to return to, so run on
+        // like Continue (which still stops at breakpoints) instead of
+        // failing; other errors propagate unchanged.
+        match self.issue_exec("-exec-finish") {
+            Ok(()) => Ok(()),
+            Err(e) if e.contains("not meaningful in the outermost frame") => {
+                self.issue_exec("-exec-continue")
+            }
+            Err(e) => Err(e),
+        }
     }
 
     pub fn kill_target(&mut self) -> Result<(), String> {
@@ -651,6 +700,18 @@ impl GdbSession {
             if self.state() == DbgState::Running {
                 self.pump(500);
             }
+            // A stopped inferior killed from outside leaves gdb
+            // holding a dead thread: it never reports the exit, and
+            // -file-exec-and-symbols then fails with "Couldn't get
+            // registers: No such process." Tell gdb to drop the
+            // inferior via the console `kill` command so a later
+            // load can proceed (best effort; the inferior is dead
+            // either way). Without this, restart_or_start() cannot
+            // switch targets after a same-target restart.
+            if self.state() == DbgState::Stopped {
+                let _ = self.command("-interpreter-exec console \"kill\"", 2000);
+                self.pump(500);
+            }
             return Ok(());
         }
         // No inferior pid known: fall back to interrupting, then the
@@ -663,8 +724,52 @@ impl GdbSession {
     }
 
     pub fn interrupt(&mut self) -> Result<(), String> {
-        self.command("-exec-interrupt", -1)?;
-        Ok(())
+        // Stop a running target (the Stop action). A bare
+        // -exec-interrupt times out on anything that keeps running —
+        // gdb in synchronous mode never reads the command while the
+        // inferior runs — so this falls back the way the C version
+        // does: MI interrupt, then SIGINT straight to the inferior
+        // pid, then SIGSTOP, which cannot be blocked or ignored.
+        // (mi-async, enabled in spawn_gdb, makes stage 1 answer at
+        // once on modern gdb; the fallbacks cover old gdb and
+        // stubborn targets.) C bug (d): Stop must never time out on
+        // a GUI app sitting in gtk_main.
+        if self.state() == DbgState::Stopped {
+            return Ok(());
+        }
+        if self.state() != DbgState::Running {
+            return Err("target is not running".to_string());
+        }
+        // 1. The MI interrupt. Works when gdb runs in async mode.
+        if self.command("-exec-interrupt", 2000).is_ok()
+            && self.wait_for_stop(2000)
+        {
+            return Ok(());
+        }
+        self.pump(100);
+        if self.state() == DbgState::Stopped {
+            return Ok(());
+        }
+        let inferior_pid = self.shared.inner.lock().unwrap().inferior_pid;
+        // 2. SIGINT straight to the inferior pid. gdb is blocked in
+        // waitpid while the target runs, so the signal wakes it up
+        // and gdb reports the stop even in synchronous mode.
+        if inferior_pid > 0 {
+            unsafe { libc::kill(inferior_pid, libc::SIGINT) };
+            if self.wait_for_stop(2000) {
+                return Ok(());
+            }
+        }
+        // 3. SIGSTOP cannot be blocked or ignored: gdb reports the stop.
+        if inferior_pid > 0 {
+            unsafe { libc::kill(inferior_pid, libc::SIGSTOP) };
+            if self.wait_for_stop(2000) {
+                return Ok(());
+            }
+        }
+        Err("could not interrupt the target (still running); use Restart \
+             to kill it"
+            .to_string())
     }
 
     pub fn restart(&mut self) -> Result<(), String> {
@@ -674,6 +779,38 @@ impl GdbSession {
         }
         self.shared.inner.lock().unwrap().last_stop = StopInfo::new();
         self.run()
+    }
+
+    /// Run from Stopped/Exited, honouring the Target field: when the
+    /// executable/args match the loaded target this is a plain
+    /// restart, otherwise the new target is loaded and run (C bug
+    /// (e): Run silently re-ran the old program after the Target
+    /// entry changed, with no UI path to switch targets without
+    /// restarting LightGUI). The future debugger UI calls this for
+    /// its Run button instead of run().
+    pub fn restart_or_start(
+        &mut self,
+        executable: &str,
+        args: &str,
+    ) -> Result<(), String> {
+        let (cur_exe, cur_args) = {
+            let g = self.shared.inner.lock().unwrap();
+            (g.executable.clone(), g.args.clone())
+        };
+        if (self.state() == DbgState::Stopped || self.state() == DbgState::Exited)
+            && executable == cur_exe
+            && args == cur_args
+        {
+            return self.restart();
+        }
+        // Different target (or a fresh session): kill a stopped
+        // inferior first so -file-exec-and-symbols does not have to
+        // displace a live one, then load and run the new executable.
+        if self.state() == DbgState::Stopped || self.state() == DbgState::Running {
+            self.kill_target()?;
+            self.pump(300);
+        }
+        self.start(executable, args)
     }
 
     pub fn poll_events(&mut self) {
@@ -906,6 +1043,10 @@ impl GdbSession {
             let mut replaced = false;
             for old in g.bps.iter_mut() {
                 if old.id == b.id {
+                    // A re-insert keeps the entry's temporary flag: a
+                    // break-on-main breakpoint stays temporary even
+                    // when re-applied.
+                    b.temporary = old.temporary;
                     *old = b.clone();
                     replaced = true;
                 }
@@ -986,6 +1127,7 @@ impl GdbSession {
             let mut want = opts.clone();
             want.location = cur.location.clone();
             want.id = cur.id;
+            want.temporary = cur.temporary;
             want.file = cur.file.clone();
             want.line = cur.line;
             want.function = cur.function.clone();
@@ -1007,6 +1149,7 @@ impl GdbSession {
         let loc = cur.location.clone();
         let mut want = opts.clone();
         want.location = loc.clone();
+        want.temporary = cur.temporary;
         self.remove_breakpoint(id)?;
         self.add_breakpoint_opts(&loc, &want)
     }
@@ -1096,8 +1239,9 @@ impl GdbSession {
             }
         }
         // Merge: gdb is authoritative for kind/condition/ignore/hits,
-        // but our own records keep the log template and group (gdb
-        // cannot report them). Staged entries (id 0) are kept.
+        // but our own records keep the log template, group and
+        // temporary flag (gdb cannot report them). Staged entries (id
+        // 0) are kept.
         let mut merged: Vec<Breakpoint> = Vec::new();
         {
             let g = self.shared.inner.lock().unwrap();
@@ -1108,6 +1252,7 @@ impl GdbSession {
                     }
                     f.log_message = old.log_message.clone();
                     f.group = old.group.clone();
+                    f.temporary = old.temporary;
                     if f.condition.is_empty() {
                         f.condition = old.condition.clone();
                     }
@@ -1139,6 +1284,12 @@ impl GdbSession {
         let mut body = String::from("# location|enabled|kind|condition|ignore|log_message|group\n");
         let g = self.shared.inner.lock().unwrap();
         for b in g.bps.iter() {
+            if b.temporary {
+                continue; // break-on-main temp bp: live only, never
+                // persisted (a saved copy would come back as a
+                // duplicate `main` row next session, alongside the
+                // fresh temp one)
+            }
             body.push_str(&format!(
                 "{}|{}|{}|{}|{}|{}|{}\n",
                 bps_escape(&b.location),

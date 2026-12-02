@@ -18,6 +18,8 @@ pub struct Targets {
     pub spin: PathBuf,
     pub gtkapp: PathBuf,
     pub gtkapp_src: PathBuf,
+    pub gtkspin: PathBuf,
+    pub gtkspin_src: PathBuf,
 }
 
 pub fn targets() -> &'static Targets {
@@ -45,9 +47,11 @@ fn build_targets() -> Targets {
     let console_src = src_dir.join("console.cpp");
     let spin_src = src_dir.join("spin.cpp");
     let gtk_src = src_dir.join("gtkapp.cpp");
+    let gtkspin_src = src_dir.join("gtkspin.cpp");
     let console = dir.join("console");
     let spin = dir.join("spin");
     let gtkapp = dir.join("gtkapp");
+    let gtkspin = dir.join("gtkspin");
 
     run_or_panic(
         {
@@ -89,6 +93,17 @@ fn build_targets() -> Targets {
         },
         "build gtkapp target",
     );
+    run_or_panic(
+        {
+            let mut c = Command::new("g++");
+            c.args(["-g", "-O0", "-o"]);
+            c.arg(&gtkspin);
+            c.arg(&gtkspin_src);
+            c.args(&flags);
+            c
+        },
+        "build gtkspin target",
+    );
 
     Targets {
         dir,
@@ -97,6 +112,8 @@ fn build_targets() -> Targets {
         spin,
         gtkapp,
         gtkapp_src: gtk_src,
+        gtkspin,
+        gtkspin_src,
     }
 }
 

@@ -18,6 +18,9 @@ fn app() -> PathBuf {
 fn app_src() -> PathBuf {
     targets().gtkapp_src.clone()
 }
+fn gtkspin() -> PathBuf {
+    targets().gtkspin.clone()
+}
 fn marks() -> (i32, i32) {
     let src = app_src();
     (mark_line(&src, "MARK:CB"), mark_line(&src, "MARK:CB_NEXT"))
@@ -149,4 +152,27 @@ fn gtk_conditional_in_callback() {
     assert_eq!(sess.state(), DbgState::Exited);
     assert_eq!(sess.exit_code(), 0);
     assert!(sess.target_output().contains("CLICKS=1"));
+}
+
+// Bug (d): Stop (interrupt) on a GUI app sitting in gtk_main() must
+// not time out waiting for a gdb reply — it interrupts the inferior,
+// falling back to a direct kill if gdb does not answer.
+#[test]
+fn gtk_interrupt_running_app() {
+    let mut sess = GdbSession::default();
+    sess.start(gtkspin().to_str().unwrap(), "").expect("start");
+    std::thread::sleep(std::time::Duration::from_millis(500));
+    assert!(sess.target_running(), "gtkspin should be in gtk_main");
+    let t0 = std::time::Instant::now();
+    let r = sess.interrupt();
+    let dt = t0.elapsed();
+    assert!(
+        r.is_ok(),
+        "interrupt timed out after {:?}: {:?}",
+        dt,
+        r.err()
+    );
+    assert!(sess.wait_for_stop(5000), "no stop after interrupt");
+    assert_eq!(sess.state(), DbgState::Stopped);
+    sess.kill_target().expect("kill_target");
 }

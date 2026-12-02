@@ -830,3 +830,129 @@ fn bp_handlers_persist_roundtrip() {
     assert!(!r.unwrap_err().is_empty());
     assert!(s4.breakpoints().is_empty());
 }
+
+// Bug (c): Step Out while stopped in main() must not fail with
+// "finish not meaningful in the outermost frame" — it degrades to
+// Continue, like the Python port (no modal, no error).
+#[test]
+fn step_out_in_main_degrades_to_continue() {
+    let s = DebuggerSettings {
+        break_on_main: true,
+        ..Default::default()
+    };
+    let mut sess = GdbSession::new(s);
+    sess.start(console().to_str().unwrap(), "").expect("start");
+    assert!(sess.wait_for_stop(-1));
+    assert_eq!(sess.last_stop().frame.function, "main");
+    let r = sess.step_out();
+    assert!(r.is_ok(), "step_out in main failed: {:?}", r.err());
+    assert!(sess.wait_for_stop(10_000));
+    assert_eq!(sess.state(), DbgState::Exited);
+    assert_eq!(sess.exit_code(), 0);
+}
+
+// Bug (f): break-on-main must not duplicate on a second start() —
+// the "main" breakpoint is re-applied from the kept list AND added
+// again by start(), which used to leave two identical "main" rows.
+#[test]
+fn break_on_main_no_duplicate_on_second_start() {
+    let s = DebuggerSettings {
+        break_on_main: true,
+        ..Default::default()
+    };
+    let mut sess = GdbSession::new(s);
+    sess.start(console().to_str().unwrap(), "").expect("start 1");
+    assert!(sess.wait_for_stop(-1));
+    let count_main = |sess: &GdbSession| {
+        sess.breakpoints()
+            .iter()
+            .filter(|b| b.location == "main")
+            .count()
+    };
+    assert_eq!(
+        count_main(&sess),
+        1,
+        "after start 1: {:?}",
+        sess.breakpoints()
+    );
+    sess.start(console().to_str().unwrap(), "").expect("start 2");
+    assert!(sess.wait_for_stop(-1));
+    assert_eq!(sess.last_stop().frame.function, "main");
+    assert_eq!(
+        count_main(&sess),
+        1,
+        "after start 2: {:?}",
+        sess.breakpoints()
+    );
+}
+
+// Bug (f), persisted variant: a saved "main" breakpoint loaded from
+// disk plus break_on_main must still leave exactly one "main" row.
+#[test]
+fn break_on_main_no_duplicate_after_load() {
+    let s = DebuggerSettings {
+        break_on_main: true,
+        ..Default::default()
+    };
+    let mut sess = GdbSession::new(s);
+    sess.start(console().to_str().unwrap(), "").expect("start");
+    assert!(sess.wait_for_stop(-1));
+    let p = tmp_path("bps_main");
+    assert!(sess.save_breakpoints(p.to_str().unwrap()));
+    // Bug (f), root cause: the break-on-main temp breakpoint must
+    // never be written to the bps file — a saved copy comes back as
+    // a duplicate `main` row next session.
+    let saved = std::fs::read_to_string(p.to_str().unwrap()).unwrap();
+    assert!(
+        !saved.lines().any(|l| l.starts_with("main|")),
+        "temp main bp must not be persisted: {}",
+        saved
+    );
+    sess.shutdown();
+    let mut sess2 = GdbSession::new(DebuggerSettings {
+        break_on_main: true,
+        ..Default::default()
+    });
+    assert!(sess2.load_breakpoints(p.to_str().unwrap()));
+    sess2
+        .start(console().to_str().unwrap(), "")
+        .expect("start 2");
+    assert!(sess2.wait_for_stop(-1));
+    let n = sess2
+        .breakpoints()
+        .iter()
+        .filter(|b| b.location == "main")
+        .count();
+    assert_eq!(
+        n,
+        1,
+        "loaded + break_on_main: {:?}",
+        sess2.breakpoints()
+    );
+}
+
+// Bug (e): Run from Stopped/Exited must honour the Target field —
+// restart_or_start with a different executable loads and runs it
+// instead of silently re-running the loaded program.
+#[test]
+fn restart_or_start_switches_target() {
+    let (l_loop, _, _, _, _, _) = marks();
+    let mut sess = GdbSession::default();
+    sess.stage_breakpoint(&loc(&console_src(), l_loop));
+    sess.start(console().to_str().unwrap(), "").expect("start console");
+    assert!(sess.wait_for_stop(-1));
+    assert_eq!(sess.last_stop().frame.line, l_loop);
+    // Same target + args: plain restart, hits the breakpoint again.
+    sess.restart_or_start(console().to_str().unwrap(), "")
+        .expect("restart same");
+    assert!(sess.wait_for_stop(-1));
+    assert_eq!(sess.last_stop().frame.line, l_loop);
+    // Different target: spin runs (never stops on its own).
+    sess.restart_or_start(spin().to_str().unwrap(), "")
+        .expect("switch to spin");
+    std::thread::sleep(std::time::Duration::from_millis(500));
+    assert!(sess.target_running());
+    assert_eq!(sess.executable(), spin().to_str().unwrap());
+    sess.kill_target().expect("kill spin");
+    assert!(sess.wait_for_stop(5000));
+}

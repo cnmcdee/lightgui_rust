@@ -206,6 +206,11 @@ pub struct Breakpoint {
     pub log_message: String,
     /// Optional group label (organisation only).
     pub group: String,
+    /// Break-on-main / stop-on-entry breakpoint: lives only for this
+    /// run, is never persisted, and is skipped when breakpoints are
+    /// re-applied on the next start (C bug 6: a persisted temp `main`
+    /// breakpoint comes back as a duplicate row next session).
+    pub temporary: bool,
 }
 
 impl Default for Breakpoint {
@@ -223,6 +228,7 @@ impl Default for Breakpoint {
             ignore_count: 0,
             log_message: String::new(),
             group: String::new(),
+            temporary: false,
         }
     }
 }
