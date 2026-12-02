@@ -517,7 +517,7 @@ pub static REGISTRY: &[RegistryEntry] = &[
     RegistryEntry { index: 487, name: "TFindDialog", family: "T", section: "Windows & Dialogs", section_index: 0, default_w: 380, default_h: 260, archetype: Archetype::Dialog, kind: "FindDialog", line: None },
     RegistryEntry { index: 488, name: "TFloatSpinEdit", family: "T", section: "Text & Entry", section_index: 4, default_w: 150, default_h: 36, archetype: Archetype::Range, kind: "FloatSpinEdit", line: None },
     RegistryEntry { index: 489, name: "TFlowPanel", family: "T", section: "Containers & Layout", section_index: 1, default_w: 200, default_h: 90, archetype: Archetype::Container, kind: "FlowPanel", line: None },
-    RegistryEntry { index: 490, name: "TFontDialog", family: "T", section: "Windows & Dialogs", section_index: 0, default_w: 320, default_h: 340, archetype: Archetype::Dialog, kind: "FontDialog", line: None },
+    RegistryEntry { index: 490, name: "TFontDialog", family: "T", section: "Windows & Dialogs", section_index: 0, default_w: 320, default_h: 420, archetype: Archetype::Dialog, kind: "FontDialog", line: None },
     RegistryEntry { index: 491, name: "TForm", family: "T", section: "Windows & Dialogs", section_index: 0, default_w: 300, default_h: 220, archetype: Archetype::Container, kind: "Form", line: None },
     RegistryEntry { index: 492, name: "TFrame", family: "T", section: "Containers & Layout", section_index: 1, default_w: 200, default_h: 90, archetype: Archetype::Container, kind: "Frame", line: None },
     RegistryEntry { index: 493, name: "TGroupBox", family: "T", section: "Containers & Layout", section_index: 1, default_w: 200, default_h: 90, archetype: Archetype::Container, kind: "GroupBox", line: None },
