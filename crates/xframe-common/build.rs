@@ -38,6 +38,44 @@ struct Palette {
     xframe_count: usize,
 }
 
+/// Task 3 — content minimum sizes (w, h) per widget type, measured from
+/// the widget's fixed content (drawn text rows, columns, grids, action bars).
+/// Placement uses max(registry default, content minimum) so the outer border
+/// encloses the contents at placement time. Same values as the C repo's
+/// widgets/tools/gen_registry.py MIN_SIZES and gen_data.py.
+fn min_size(name: &str) -> (u16, u16) {
+    match name {
+        "GtkAboutDialog" => (520, 260),
+        "GtkAssistant" => (320, 280),
+        "GtkColorChooserDialog" => (340, 240),
+        "GtkFileChooserDialog" => (360, 240),
+        "GtkFontChooserDialog" => (340, 240),
+        "GtkPrintUnixDialog" => (360, 300),
+        "GtkShortcutsWindow" => (320, 300),
+        "TCalendarDialog" => (320, 280),
+        "TColorDialog" => (520, 300),
+        "TFindDialog" => (380, 260),
+        "TFontDialog" => (320, 320),
+        "TOpenPictureDialog" => (400, 240),
+        "TPageSetupDialog" => (320, 400),
+        "TPrintDialog" => (320, 300),
+        "TReplaceDialog" => (360, 260),
+        "TSavePictureDialog" => (400, 240),
+        "TSelectDirectoryDialog" => (360, 260),
+        "TTaskDialog" => (340, 280),
+        "GtkCalendar" => (260, 200),
+        "TCalendar" => (260, 200),
+        "GtkTreeView" => (320, 200),
+        "TListView" => (320, 200),
+        "TStringGrid" => (360, 200),
+        "GtkAppChooserWidget" => (320, 240),
+        "GtkColorChooserWidget" => (340, 260),
+        "GtkFileChooserWidget" => (340, 260),
+        "GtkFontChooserWidget" => (340, 260),
+        _ => (0, 0),
+    }
+}
+
 fn main() {
     let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
     let reg_path = manifest.join("../../data/registry.json");
@@ -94,9 +132,13 @@ fn main() {
     out.push_str("];\n");
     out.push_str("pub static WIDGETS: [WidgetMeta; WIDGET_COUNT] = [");
     for w in &reg.widgets {
+        // Task 3: placement size is max(registry default, content minimum).
+        let (mw, mh) = min_size(&w.name);
+        let dw = w.default_w.max(mw);
+        let dh = w.default_h.max(mh);
         out.push_str(&format!(
             "WidgetMeta {{ index: {}, name: {:?}, family: {:?}, section_index: {}, default_w: {}, default_h: {} }}, ",
-            w.index, w.name, w.family, w.section_index, w.default_w, w.default_h
+            w.index, w.name, w.family, w.section_index, dw, dh
         ));
     }
     out.push_str("];\n");

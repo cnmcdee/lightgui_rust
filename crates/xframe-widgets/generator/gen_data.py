@@ -169,9 +169,50 @@ def rust_ident(s):
     return re.sub(r"[^A-Za-z0-9_]", "_", s)
 
 
+# Task 3 — content minimum sizes (w, h) per widget type, measured from
+# the widget's fixed content (drawn text rows, columns, grids, action bars).
+# Placement uses max(registry default, content minimum) so the outer border
+# encloses the contents at placement time. Same values as the C repo's
+# widgets/tools/gen_registry.py MIN_SIZES.
+MIN_SIZES = {
+    "GtkAboutDialog": (520, 260),
+    "GtkAssistant": (320, 280),
+    "GtkColorChooserDialog": (340, 240),
+    "GtkFileChooserDialog": (360, 240),
+    "GtkFontChooserDialog": (340, 240),
+    "GtkPrintUnixDialog": (360, 300),
+    "GtkShortcutsWindow": (320, 300),
+    "TCalendarDialog": (320, 280),
+    "TColorDialog": (520, 300),
+    "TFindDialog": (380, 260),
+    "TFontDialog": (320, 320),
+    "TOpenPictureDialog": (400, 240),
+    "TPageSetupDialog": (320, 400),
+    "TPrintDialog": (320, 300),
+    "TReplaceDialog": (360, 260),
+    "TSavePictureDialog": (400, 240),
+    "TSelectDirectoryDialog": (360, 260),
+    "TTaskDialog": (340, 280),
+    "GtkCalendar": (260, 200),
+    "TCalendar": (260, 200),
+    "GtkTreeView": (320, 200),
+    "TListView": (320, 200),
+    "TStringGrid": (360, 200),
+    "GtkAppChooserWidget": (320, 240),
+    "GtkColorChooserWidget": (340, 260),
+    "GtkFileChooserWidget": (340, 260),
+    "GtkFontChooserWidget": (340, 260),
+}
+
+
 entries = []
 counts = {}
 for w in reg["widgets"]:
+    # Task 3: placement size is max(registry default, content minimum).
+    mn = MIN_SIZES.get(w["name"])
+    if mn:
+        w["default_w"] = max(w["default_w"], mn[0])
+        w["default_h"] = max(w["default_h"], mn[1])
     arch, kind, line = classify(w)
     counts[arch] = counts.get(arch, 0) + 1
     entries.append((w, arch, kind, line))
