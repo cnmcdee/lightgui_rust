@@ -95,16 +95,31 @@ pub fn palette_build_xframe_sections(app: &Shared, grid: &gtk::Grid) {
             let index = e.registry_index;
             let app2 = app.clone();
             b.connect_clicked(move |_| {
-                // In-process placement: arm the canvas to place this
-                // widget on the next canvas click (no selection file).
-                {
+                // Clicking the already-selected entry again cancels
+                // placement.
+                let armed = {
                     let mut a = app2.borrow_mut();
-                    a.backend.sel_type = index;
-                    a.backend.sel_name = name.clone();
-                }
-                app2.borrow().status(&format!(
-                    "XFrame selected: {name} — click in the canvas to place it"
-                ));
+                    if a.backend.sel_type == index {
+                        a.backend.sel_type = -1;
+                        a.backend.sel_name.clear();
+                        false
+                    } else {
+                        // In-process placement: arm the canvas to place
+                        // this widget on the next canvas click (no
+                        // selection file).
+                        a.backend.sel_type = index;
+                        a.backend.sel_name = name.clone();
+                        true
+                    }
+                };
+                let msg = if armed {
+                    format!(
+                        "XFrame selected: {name} — click in the canvas to place it"
+                    )
+                } else {
+                    "Placement cancelled".to_string()
+                };
+                app2.borrow().status(&msg);
             });
             let mut a = app.borrow_mut();
             a.xframe_buttons.push(b);

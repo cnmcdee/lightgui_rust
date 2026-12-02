@@ -20,6 +20,7 @@
 //! threshold — a double-click jiggles, so sub-8px motion must not move
 //! the widget out from under the second press.
 
+use crate::codeview::refresh_code_view;
 use crate::inspector::refresh_props;
 use crate::state::{App, Placed, Shared};
 use gtk::prelude::*;
@@ -798,6 +799,17 @@ pub fn canvas_button_press(app: &Shared, x: i32, y: i32, button: u32) {
     };
     if let Some((name, px, py, w, h)) = place {
         place_widget(app, &name, px, py, w, h);
+        // Single-placement: placing one widget disarms placement mode,
+        // so the next click does not place another fresh widget.
+        // Select a widget in the palette again to place another.
+        {
+            let mut a = app.borrow_mut();
+            a.backend.sel_type = -1;
+            a.backend.sel_name.clear();
+        }
+        // Lazarus-style sync: the code view shows the placed widget
+        // at once, without pressing Generate.
+        refresh_code_view(app);
     }
     redraw_canvas(app);
     refresh_props(app);
@@ -908,19 +920,28 @@ pub fn canvas_key(app: &Shared, key: gdk::keys::Key) -> bool {
         return false;
     }
     if key == gdk::keys::constants::Escape {
-        let had = {
+        let (had, cancelled_placement) = {
             let mut a = app.borrow_mut();
-            let had = a.backend.handles_on || a.selected.is_some();
+            let cancelled_placement = a.backend.sel_type >= 0;
+            let had = a.backend.handles_on || a.selected.is_some()
+                || cancelled_placement;
             a.backend.handles_on = false;
             a.selected = None;
+            // Escape also cancels an armed placement (same as clicking
+            // the selected palette entry again).
+            a.backend.sel_type = -1;
+            a.backend.sel_name.clear();
             if had {
                 write_state(&a);
             }
-            had
+            (had, cancelled_placement)
         };
         if had {
             redraw_canvas(app);
             refresh_props(app);
+        }
+        if cancelled_placement {
+            app.borrow().status("Placement cancelled");
         }
         return had;
     }

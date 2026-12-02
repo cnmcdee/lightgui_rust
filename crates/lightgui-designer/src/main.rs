@@ -221,6 +221,29 @@ fn main() {
     // Clicking one arms it for placement; the canvas click places it.
     palette_build_xframe_sections(&app, &palette_box);
 
+    // Escape in the palette window cancels an armed placement (the
+    // palette is its own top-level window, so the canvas key handler
+    // never sees the key when the palette has focus).
+    {
+        let app2 = app.clone();
+        palette_window.connect_key_press_event(move |_, ev| {
+            if ev.keyval() == gdk::keys::constants::Escape {
+                let was_armed = {
+                    let mut a = app2.borrow_mut();
+                    let was = a.backend.sel_type >= 0;
+                    a.backend.sel_type = -1;
+                    a.backend.sel_name.clear();
+                    was
+                };
+                if was_armed {
+                    app2.borrow().status("Placement cancelled");
+                    return glib::Propagation::Stop;
+                }
+            }
+            glib::Propagation::Proceed
+        });
+    }
+
     // The XFrame canvas: a GtkDrawingArea (double-buffered FALSE) whose
     // GDK-managed X window the canvas core draws on with x11rb. GTK
     // signals drive the core (see canvas.rs).
