@@ -178,6 +178,10 @@ pub struct IndicatorWidget {
     /// Registry line index for multi-line defs (e.g. Donchian Upper=0).
     pub line: Option<usize>,
     pub bars: Vec<Bar>,
+    /// Whether the current bars came from a CSV load
+    /// (`populate_from_csv` / `load_csv_data`) rather than the built-in
+    /// demo series. Cleared by `set_bars` and `reset_to_demo`.
+    pub loaded_from_csv: bool,
     pub view: PlotView,
     /// Chart background / grid / candle colours (were hardcoded in `draw`).
     pub background_color: Srgb,
@@ -212,6 +216,7 @@ impl IndicatorWidget {
             indicator,
             line: None,
             bars: demo_bars(demo_bar_count(name)),
+            loaded_from_csv: false,
             background_color: Srgb::new(255, 255, 255),
             grid_color: Srgb::new(225, 225, 225),
             candle_up_color,
@@ -244,7 +249,58 @@ impl IndicatorWidget {
 
     pub fn set_bars(&mut self, bars: Vec<Bar>) {
         self.bars = bars;
+        self.loaded_from_csv = false;
         self.view.reset(self.bars.len());
+    }
+
+    /// The bars this widget currently computes from (the demo series
+    /// until a CSV is loaded).
+    pub fn bars(&self) -> &[Bar] {
+        &self.bars
+    }
+
+    /// Whether the current bars came from a CSV load
+    /// (`populate_from_csv` / `load_csv_data`) rather than the built-in
+    /// demo series.
+    pub fn loaded_from_csv(&self) -> bool {
+        self.loaded_from_csv
+    }
+
+    /// Load OHLCV CSV text (`csv::parse_ohlcv_csv` format:
+    /// `date,open,high,low,close[,volume]`) and recompute this
+    /// indicator's lines from the loaded bars. Every `Ind*` kind loads
+    /// the same way: the lines are recomputed from `self.bars` at draw
+    /// time (`lines()`), so no per-kind wiring is needed — the def's
+    /// `compute` runs over whatever bars are current. Returns the
+    /// number of rows loaded. A failed load leaves the previous bars
+    /// (demo or earlier CSV) untouched. The view resets to show the
+    /// loaded series from the first bar.
+    pub fn populate_from_csv(&mut self, text: &str) -> Result<usize, String> {
+        let rows = crate::csv::parse_ohlcv_csv(text)?;
+        let n = rows.len();
+        let bars = crate::csv::bars_from_rows(&rows);
+        self.set_bars(bars);
+        self.loaded_from_csv = true;
+        Ok(n)
+    }
+
+    /// Alias for `populate_from_csv`, matching the
+    /// `Widget::load_csv_data` name the demo binary and embedders call.
+    pub fn load_csv_data(&mut self, text: &str) -> Result<usize, String> {
+        self.populate_from_csv(text)
+    }
+
+    /// Drop loaded bars and go back to the built-in demo series
+    /// (`demo_bars`, 120 or 250 bars per widget, as the C++ mains used).
+    pub fn reset_to_demo(&mut self) {
+        let n = demo_bar_count(&self.state.name);
+        self.set_bars(demo_bars(n));
+    }
+
+    /// The indicator lines for the current bars, recomputed on every
+    /// call — the same values `draw` plots.
+    pub fn computed_lines(&self) -> Lines {
+        self.lines()
     }
 
     /// Background colour (default white, as before).
@@ -699,6 +755,9 @@ impl IndicatorWidget {
 mod indicator_tests {
     use super::*;
 
+    /// The repo's 30-row sample (weekday bars, 2026-01-05..2026-02-13).
+    const SAMPLE_CSV: &str = include_str!("../../xframe-demo/examples/data/sample-ohlcv.csv");
+
     #[test]
     fn demo_series_matches_cpp_stockdata() {
         // First bars of C++ make_seeded_series(250, 42), recomputed
@@ -754,5 +813,232 @@ mod indicator_tests {
         let w3 = IndicatorWidget::new("IndAutocorrelation", "autocorrelation", 0, 0, 200, 90);
         assert_eq!(w3.bars.len(), 250);
         assert_eq!(w3.view.count, 200.0);
+    }
+
+    #[test]
+    fn csv_load_recomputes_lines_from_loaded_bars() {
+        let mut w = IndicatorWidget::new("IndSMA", "SMA", 0, 0, 200, 90);
+        assert_eq!(w.bars.len(), 120);
+        assert!(!w.loaded_from_csv());
+        let demo_lines = w.computed_lines();
+        let n = w.populate_from_csv(SAMPLE_CSV).expect("sample CSV loads");
+        assert_eq!(n, 30);
+        assert_eq!(w.bars.len(), 30);
+        assert!(w.loaded_from_csv());
+        assert!((w.bars[0].close - 100.01).abs() < 1e-9);
+        assert_eq!(w.bars[0].time, 1_767_571_200_000_000_000);
+        let loaded_lines = w.computed_lines();
+        assert_eq!(loaded_lines.len(), demo_lines.len());
+        assert!(!loaded_lines.is_empty());
+        for s in &loaded_lines {
+            assert_eq!(s.len(), 30);
+        }
+        // The recomputed values differ from the demo ones (same window
+        // length, different data): compare the last N finite demo values
+        // against the loaded finite values.
+        let demo_finite: Vec<f64> = demo_lines
+            .iter()
+            .flatten()
+            .filter(|v| v.is_finite())
+            .copied()
+            .collect();
+        let loaded_finite: Vec<f64> = loaded_lines
+            .iter()
+            .flatten()
+            .filter(|v| v.is_finite())
+            .copied()
+            .collect();
+        assert!(!loaded_finite.is_empty());
+        let n = loaded_finite.len();
+        assert_ne!(loaded_finite, demo_finite[demo_finite.len() - n..].to_vec());
+        // View reset to the loaded series.
+        assert_eq!(w.view_first(), 0.0);
+    }
+
+    #[test]
+    fn csv_load_failure_keeps_demo_bars() {
+        let mut w = IndicatorWidget::new("IndRSI", "RSI", 0, 0, 200, 90);
+        let before = w.bars.clone();
+        let err = w
+            .populate_from_csv("date,open,high,low,close,volume\nnot-a-date,1,2,3,4,5\n")
+            .unwrap_err();
+        assert!(err.contains("line 2"), "{err}");
+        assert_eq!(w.bars, before);
+        assert!(!w.loaded_from_csv());
+        assert!(w.populate_from_csv("").is_err());
+        assert_eq!(w.bars, before);
+    }
+
+    #[test]
+    fn csv_load_all_250_kinds() {
+        // 30-row sample file: every kind must load and recompute without
+        // crashing; def kinds must return lines.
+        let mut checked = 0;
+        let mut with_finite_30 = 0;
+        let mut with_def = 0;
+        let mut no_finite_30: Vec<&str> = Vec::new();
+        for e in crate::registry::REGISTRY
+            .iter()
+            .filter(|e| e.family == "Ind")
+        {
+            let mut w = IndicatorWidget::new(e.name, e.kind, 0, 0, 200, 90);
+            let n = w
+                .populate_from_csv(SAMPLE_CSV)
+                .unwrap_or_else(|err| panic!("{}: CSV load failed: {err}", e.name));
+            assert_eq!(n, 30, "{}", e.name);
+            assert_eq!(w.bars.len(), 30, "{}", e.name);
+            assert!(w.loaded_from_csv(), "{}", e.name);
+            let lines = w.computed_lines();
+            if w.indicator.is_some() {
+                with_def += 1;
+                assert!(!lines.is_empty(), "{}: def kind with no lines", e.name);
+                for s in &lines {
+                    assert!(s.len() <= 30, "{}: line longer than bars", e.name);
+                }
+            }
+            // The 50 no-def kinds return no lines at all (see the
+            // module docs), so they can never have a finite value.
+            if lines.iter().flatten().any(|v| v.is_finite()) {
+                with_finite_30 += 1;
+            } else {
+                no_finite_30.push(e.name);
+            }
+            checked += 1;
+        }
+        assert_eq!(checked, 250);
+        assert_eq!(with_def, 200, "expected 200 def kinds, got {with_def}");
+        // 30 bars is shorter than many indicators' warmups (e.g. 50-bar
+        // spans), so some def kinds legitimately return all-NaN here
+        // (measured: 189 of 200 def kinds finite); the 250-bar load
+        // below is the real check. The floor only guards against a mass
+        // regression.
+        assert!(
+            with_finite_30 >= 180,
+            "only {with_finite_30}/200 def kinds produced a finite value from 30 bars: {no_finite_30:?}"
+        );
+
+        // 250-row CSV (the demo series, epoch dates): warmups are met,
+        // so every def kind should produce at least one finite value.
+        let mut long_csv = String::from(
+            "date,open,high,low,close,volume
+",
+        );
+        for (i, b) in demo_bars(250).iter().enumerate() {
+            long_csv.push_str(&format!(
+                "{},{:.6},{:.6},{:.6},{:.6},{:.1}
+",
+                1767225600 + i as i64 * 86400,
+                b.open,
+                b.high,
+                b.low,
+                b.close,
+                b.volume
+            ));
+        }
+        let mut with_finite_250 = 0;
+        let mut no_finite_250: Vec<&str> = Vec::new();
+        for e in crate::registry::REGISTRY
+            .iter()
+            .filter(|e| e.family == "Ind")
+        {
+            let mut w = IndicatorWidget::new(e.name, e.kind, 0, 0, 200, 90);
+            let n = w.populate_from_csv(&long_csv).unwrap();
+            assert_eq!(n, 250, "{}", e.name);
+            let lines = w.computed_lines();
+            if lines.iter().flatten().any(|v| v.is_finite()) {
+                with_finite_250 += 1;
+            } else {
+                // The only kinds allowed to stay all-NaN on 250 bars are
+                // the no-def ones (no lines at all); a def kind with no
+                // finite value is a real bug.
+                assert!(
+                    w.indicator.is_none(),
+                    "{}: def kind produced no finite value from 250 bars",
+                    e.name
+                );
+                no_finite_250.push(e.name);
+            }
+        }
+        assert_eq!(
+            with_finite_250, with_def,
+            "only {with_finite_250}/{with_def} def kinds produced a finite value from 250 bars"
+        );
+        assert_eq!(
+            no_finite_250.len(),
+            250 - with_def,
+            "unexpected all-NaN kinds: {no_finite_250:?}"
+        );
+    }
+
+    #[test]
+    fn csv_loaded_indicators_draw_headlessly() {
+        use xframe_core::{Canvas, StyleManager};
+        let mut canvas = Canvas::new(200, 90);
+        let mut styles = StyleManager::new();
+        let mut drawn = 0;
+        for e in crate::registry::REGISTRY
+            .iter()
+            .filter(|e| e.family == "Ind")
+        {
+            let mut w = IndicatorWidget::new(e.name, e.kind, 0, 0, 200, 90);
+            w.populate_from_csv(SAMPLE_CSV).unwrap();
+            canvas.clear(0x202020);
+            w.draw(&mut canvas, &mut styles);
+            // Every indicator draws at least a background + grid, so the
+            // canvas must differ from the clear colour.
+            assert!(
+                canvas.data().iter().any(|&p| p != 0x202020),
+                "{}: draw left a blank canvas",
+                e.name
+            );
+            drawn += 1;
+        }
+        assert_eq!(drawn, 250);
+    }
+
+    #[test]
+    fn csv_load_gives_pivot_indicators_real_lines() {
+        // `f_pivots` groups bars by `Bar::time` in days (nanoseconds).
+        // The demo series stores seconds in `time`, so every demo bar
+        // lands on day 0 and the pivot lines are all NaN; CSV-loaded
+        // bars carry real nanosecond dates, so the pivots compute.
+        let mut w = IndicatorWidget::new(
+            "IndStandardPivotPoints",
+            "Pivot Points Standard",
+            0,
+            0,
+            200,
+            90,
+        );
+        let demo_lines = w.computed_lines();
+        assert!(!demo_lines.is_empty(), "pivot kind should have a def");
+        assert!(
+            demo_lines.iter().flatten().all(|v| !v.is_finite()),
+            "demo pivots should be all-NaN (day-0 time quirk)"
+        );
+        w.populate_from_csv(SAMPLE_CSV).unwrap();
+        let lines = w.computed_lines();
+        assert!(
+            lines.iter().flatten().any(|v| v.is_finite()),
+            "loaded pivots should have finite values"
+        );
+    }
+
+    #[test]
+    fn reset_to_demo_restores_demo_bars() {
+        let mut w = IndicatorWidget::new("IndSMA", "SMA", 0, 0, 200, 90);
+        w.populate_from_csv(SAMPLE_CSV).unwrap();
+        assert!(w.loaded_from_csv());
+        w.reset_to_demo();
+        assert!(!w.loaded_from_csv());
+        assert_eq!(w.bars.len(), 120);
+        assert_eq!(w.bars, demo_bars(120));
+    }
+
+    #[test]
+    fn widget_trait_load_csv_data_reaches_indicators() {
+        let mut w = crate::create("IndSMA").expect("IndSMA exists");
+        let n = w.load_csv_data(SAMPLE_CSV).expect("load via Widget trait");
+        assert_eq!(n, 30);
     }
 }

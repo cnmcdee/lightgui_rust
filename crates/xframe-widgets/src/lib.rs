@@ -38,7 +38,7 @@ pub use archetypes::{
     IndicatorWidget, InstrumentWidget, LabelWidget, ListSelWidget, RangeWidget, ToggleWidget,
 };
 pub use graph::{GraphSeries, PlotView, SeriesKind, XGraph, XGraphBar};
-pub use csv::{parse_ohlcv_csv, OhlcvRow};
+pub use csv::{bars_from_rows, date_to_epoch_nanos, parse_ohlcv_csv, OhlcvRow};
 pub use registry::{by_family, by_section, count_by_archetype, create, find, names, RegistryEntry, REGISTRY};
 pub use spreadsheet::{Cell, XSpreadsheet};
 pub use state::{button, Key, Rect, WidgetState};

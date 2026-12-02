@@ -301,3 +301,7 @@ let obv = obv_line(&rows);
   sample file.
 * Doc blog: <https://rustdoc.lightgui.com/> — each widget page has a
   "Plotting your own data (CSV)" section.
+* `docs/indicators-csv.md` — the same CSV format, loaded into the 250
+  `Ind*` indicator widgets (`IndicatorWidget::populate_from_csv` /
+  `Widget::load_csv_data`): the indicator lines recompute from the
+  loaded bars, with the built-in demo series as fallback.

@@ -1,4 +1,5 @@
-//! OHLCV CSV loading for the stock chart widgets (`XGraph` / `ChartWidget`).
+//! OHLCV CSV loading for the stock chart widgets (`XGraph` / `ChartWidget`)
+//! and the `Ind*` indicator widgets (`IndicatorWidget`).
 //!
 //! # CSV format
 //!
@@ -32,6 +33,7 @@
 //! Renko, ...) are computed from the loaded rows, never fetched.
 
 use crate::graph::{PlotView, XGraphBar};
+use xframe_indicators::Bar;
 
 /// One OHLCV row: the `date` label plus the four prices and volume.
 #[derive(Debug, Clone, PartialEq)]
@@ -134,6 +136,117 @@ pub fn parse_ohlcv_csv(text: &str) -> Result<Vec<OhlcvRow>, String> {
         return Err("no data rows (empty file, or header only)".to_string());
     }
     Ok(rows)
+}
+
+/// Days since 1970-01-01 for a proleptic Gregorian date (Howard
+/// Hinnant's `days_from_civil`). No chrono dependency.
+fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = if y >= 0 { y } else { y - 399 } / 400;
+    let yoe = y - era * 400; // [0, 399]
+    let mp = (m + 9) % 12; // Mar=0 .. Feb=11
+    let doy = (153 * mp + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146097 + doe - 719468
+}
+
+fn days_in_month(y: i64, m: i64) -> i64 {
+    match m {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 => {
+            if (y % 4 == 0 && y % 100 != 0) || y % 400 == 0 {
+                29
+            } else {
+                28
+            }
+        }
+        _ => 0,
+    }
+}
+
+/// Convert a CSV `date` field (the shapes `parse_ohlcv_csv` accepts) to
+/// nanoseconds since the Unix epoch — the unit of
+/// `xframe_indicators::Bar::time`. A bare date means midnight UTC; a
+/// trailing time (`HH:MM:SS`, space- or `T`-separated) is added.
+/// Returns `None` when the field is not a recognisable date.
+pub fn date_to_epoch_nanos(date: &str) -> Option<i64> {
+    const DAY_NANOS: i64 = 86_400_000_000_000;
+    let s = date.trim();
+    if s.is_empty() {
+        return None;
+    }
+    // All digits: YYYYMMDD (8) or epoch seconds (9+).
+    if s.chars().all(|c| c.is_ascii_digit()) {
+        if s.len() == 8 {
+            let y: i64 = s[0..4].parse().ok()?;
+            let m: i64 = s[4..6].parse().ok()?;
+            let d: i64 = s[6..8].parse().ok()?;
+            if d > days_in_month(y, m) {
+                return None;
+            }
+            return Some(days_from_civil(y, m, d) * DAY_NANOS);
+        }
+        if s.len() >= 9 {
+            let secs: i64 = s.parse().ok()?;
+            return secs.checked_mul(1_000_000_000);
+        }
+        return None;
+    }
+    let b = s.as_bytes();
+    if b.len() < 10 {
+        return None;
+    }
+    let date_ok = b[0..4].iter().all(|c| c.is_ascii_digit())
+        && (b[4] == b'-' || b[4] == b'/')
+        && b[5..7].iter().all(|c| c.is_ascii_digit())
+        && (b[7] == b'-' || b[7] == b'/')
+        && b[8..10].iter().all(|c| c.is_ascii_digit());
+    if !date_ok {
+        return None;
+    }
+    let y: i64 = s[0..4].parse().ok()?;
+    let m: i64 = s[5..7].parse().ok()?;
+    let d: i64 = s[8..10].parse().ok()?;
+    if d > days_in_month(y, m) {
+        return None;
+    }
+    let mut nanos = days_from_civil(y, m, d) * DAY_NANOS;
+    // Optional trailing time: " HH:MM:SS" or "THH:MM:SS".
+    if b.len() > 10 {
+        if b[10] != b' ' && b[10] != b'T' {
+            return None;
+        }
+        let parts: Vec<&str> = s[11..].split(':').collect();
+        if parts.len() != 3 {
+            return None;
+        }
+        let hh: i64 = parts[0].parse().ok()?;
+        let mm: i64 = parts[1].parse().ok()?;
+        let ss: i64 = parts[2].parse().ok()?;
+        if hh > 23 || mm > 59 || ss > 60 {
+            return None;
+        }
+        nanos += (hh * 3600 + mm * 60 + ss) * 1_000_000_000;
+    }
+    Some(nanos)
+}
+
+/// Convert parsed OHLCV rows to `xframe_indicators::Bar`s — the series
+/// an `Ind*` indicator computes from. `time` is the row date as
+/// nanoseconds since the epoch (`Bar::time`'s unit). Rows whose date
+/// cannot be converted (impossible after `parse_ohlcv_csv`, which
+/// validates dates) fall back to consecutive days from 2026-01-01, so
+/// day-grouped indicators (pivot points) still see one bar per day.
+pub fn bars_from_rows(rows: &[OhlcvRow]) -> Vec<Bar> {
+    rows.iter()
+        .enumerate()
+        .map(|(i, r)| {
+            let time = date_to_epoch_nanos(&r.date)
+                .unwrap_or(1_767_225_600_000_000_000 + i as i64 * 86_400_000_000_000);
+            Bar::new(r.open, r.high, r.low, r.close, r.volume, time)
+        })
+        .collect()
 }
 
 /// Close prices, in row order.
@@ -309,4 +422,65 @@ pub fn volume_profile(rows: &[OhlcvRow], bins: usize) -> (Vec<f64>, Vec<String>)
         })
         .collect();
     (vols, labels)
+}
+
+#[cfg(test)]
+mod csv_tests {
+    use super::*;
+
+    #[test]
+    fn date_to_epoch_nanos_known_dates() {
+        // 2026-01-01 00:00:00 UTC = 1767225600 s (demo_bars' day0).
+        assert_eq!(
+            date_to_epoch_nanos("2026-01-01"),
+            Some(1_767_225_600_000_000_000)
+        );
+        assert_eq!(
+            date_to_epoch_nanos("2026-01-05"),
+            Some(1_767_571_200_000_000_000)
+        );
+        assert_eq!(
+            date_to_epoch_nanos("2026/01/05"),
+            Some(1_767_571_200_000_000_000)
+        );
+        assert_eq!(
+            date_to_epoch_nanos("20260105"),
+            Some(1_767_571_200_000_000_000)
+        );
+        assert_eq!(
+            date_to_epoch_nanos("1767571200"),
+            Some(1_767_571_200_000_000_000)
+        );
+        assert_eq!(
+            date_to_epoch_nanos("2026-01-05 06:30:00"),
+            Some(1_767_571_200_000_000_000 + 23_400_000_000_000)
+        );
+        assert_eq!(
+            date_to_epoch_nanos("2026-01-05T06:30:00"),
+            Some(1_767_571_200_000_000_000 + 23_400_000_000_000)
+        );
+        assert_eq!(date_to_epoch_nanos("2026-02-29"), None); // not a leap year
+        assert_eq!(
+            date_to_epoch_nanos("2024-02-29"),
+            Some(1_709_164_800_000_000_000)
+        );
+        assert_eq!(date_to_epoch_nanos("not-a-date"), None);
+        assert_eq!(date_to_epoch_nanos(""), None);
+    }
+
+    #[test]
+    fn bars_from_rows_maps_dates_and_prices() {
+        let rows = parse_ohlcv_csv(
+            "date,open,high,low,close,volume\n\
+             2026-01-05,100.00,101.20,99.10,100.80,850000\n\
+             2026-01-06,100.80,102.00,100.10,101.50,900000\n",
+        )
+        .unwrap();
+        let bars = bars_from_rows(&rows);
+        assert_eq!(bars.len(), 2);
+        assert_eq!(bars[0].time, 1_767_571_200_000_000_000);
+        assert_eq!(bars[1].time, 1_767_657_600_000_000_000);
+        assert!((bars[0].close - 100.80).abs() < 1e-9);
+        assert!((bars[1].volume - 900000.0).abs() < 1e-9);
+    }
 }

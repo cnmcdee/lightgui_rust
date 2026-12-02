@@ -2593,6 +2593,18 @@ impl IndicatorWidget {
     pub fn new_widget(name: &str, kind: &str, x: i32, y: i32, w: i32, h: i32) -> IndicatorWidget {
         IndicatorWidget::new(name, kind, x, y, w, h)
     }
+
+    /// Load OHLCV CSV text into this indicator — see
+    /// `crate::indicators::IndicatorWidget::populate_from_csv`.
+    /// Returns the number of rows loaded.
+    pub fn populate_from_csv(&mut self, text: &str) -> Result<usize, String> {
+        self.inner.populate_from_csv(text)
+    }
+
+    /// Drop loaded bars and go back to the built-in demo series.
+    pub fn reset_to_demo(&mut self) {
+        self.inner.reset_to_demo();
+    }
 }
 
 archetype_impl!(IndicatorWidget, Archetype::Indicator,
@@ -2606,6 +2618,9 @@ archetype_impl!(IndicatorWidget, Archetype::Indicator,
             return;
         }
         self.inner.draw(target, styles);
+    }
+    fn load_csv_data(&mut self, csv: &str) -> Result<usize, String> {
+        self.populate_from_csv(csv)
     }
     fn on_button_press(&mut self, x: i32, y: i32, button: u32) -> bool {
         if self.inner.on_button_press(x, y, button) {
