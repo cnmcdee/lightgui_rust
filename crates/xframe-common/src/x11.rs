@@ -8,6 +8,7 @@ use x11rb::connection::Connection;
 use x11rb::protocol::xproto::*;
 use x11rb::rust_connection::RustConnection;
 use x11rb::COPY_FROM_PARENT;
+use xframe_core::font::FontMetrics;
 
 pub type Conn = RustConnection;
 
@@ -555,6 +556,13 @@ pub struct DrawCtx<'a> {
     pub gc: Gcontext,
     pub font: Font,
     colors: RefCell<HashMap<(u8, u8, u8), u32>>,
+    /// Scaled fonts opened by `bind_scaled_font`, keyed by
+    /// (pixel size, bold). Process-lifetime, like the C++ cache.
+    scaled_fonts: RefCell<HashMap<(i32, bool), (Font, FontMetrics)>>,
+    /// The font currently bound into the GC (starts as `font`).
+    /// `text_width` measures with this font, so it stays correct
+    /// after a scaled draw.
+    current_font: RefCell<Font>,
 }
 
 impl<'a> DrawCtx<'a> {
@@ -565,6 +573,8 @@ impl<'a> DrawCtx<'a> {
             gc,
             font,
             colors: RefCell::new(HashMap::new()),
+            scaled_fonts: RefCell::new(HashMap::new()),
+            current_font: RefCell::new(font),
         }
     }
 
@@ -731,7 +741,7 @@ impl<'a> DrawCtx<'a> {
     }
 
     pub fn text_width(&self, text: &str) -> i32 {
-        self.x.text_width(self.font, text)
+        self.x.text_width(*self.current_font.borrow(), text)
     }
 
     /// Draw text with the GC font; the GC font must be set by the caller
@@ -771,6 +781,74 @@ impl<'a> DrawCtx<'a> {
             .x
             .conn
             .change_gc(self.gc, &ChangeGCAux::new().font(self.font));
+        *self.current_font.borrow_mut() = self.font;
+    }
+
+    /// Bind a scaled font (`px` pixels, bold when `bold`) into the GC
+    /// and return its metrics. The misc-fixed XLFD is scalable, so the
+    /// requested size loads exactly; bitmap fallbacks (the only sizes
+    /// the server has: bold 13/14/15/18/20, medium 13/18/20) and
+    /// `fixed` cover a server without the scalable face. Results are
+    /// cached per (px, bold). `None` when nothing loads, in which case
+    /// the previously bound font stays active.
+    pub fn bind_scaled_font(&self, px: i32, bold: bool) -> Option<FontMetrics> {
+        if let Some(&(font, metrics)) =
+            self.scaled_fonts.borrow().get(&(px, bold))
+        {
+            let _ = self
+                .x
+                .conn
+                .change_gc(self.gc, &ChangeGCAux::new().font(font));
+            *self.current_font.borrow_mut() = font;
+            return Some(metrics);
+        }
+        let weight = if bold { "bold" } else { "medium" };
+        let mut candidates: Vec<String> = vec![format!(
+            "-misc-fixed-{weight}-r-normal--{px}-*-75-75-c-*-iso8859-1"
+        )];
+        let bitmaps: &[i32] = if bold {
+            &[18, 20, 15, 14, 13]
+        } else {
+            &[20, 18, 13]
+        };
+        for size in bitmaps {
+            candidates.push(format!(
+                "-misc-fixed-{weight}-r-normal--{size}-120-100-100-c-60-iso8859-1"
+            ));
+        }
+        candidates.push("fixed".to_string());
+        for name in &candidates {
+            let Ok(fid) = self.x.conn.generate_id() else {
+                continue;
+            };
+            let Ok(cookie) = self.x.conn.open_font(fid, name.as_bytes()) else {
+                continue;
+            };
+            if cookie.check().is_err() {
+                continue;
+            }
+            let Ok(reply) = self.x.conn.query_font(fid) else {
+                continue;
+            };
+            let Ok(reply) = reply.reply() else {
+                continue;
+            };
+            let metrics = FontMetrics {
+                ascent: reply.font_ascent as i32,
+                descent: reply.font_descent as i32,
+                char_width: reply.max_bounds.character_width as i32,
+            };
+            let _ = self
+                .x
+                .conn
+                .change_gc(self.gc, &ChangeGCAux::new().font(fid));
+            self.scaled_fonts
+                .borrow_mut()
+                .insert((px, bold), (fid, metrics));
+            *self.current_font.borrow_mut() = fid;
+            return Some(metrics);
+        }
+        None
     }
 
     pub fn put_rgba(&self, dst_x: i16, dst_y: i16, rgba: &[u8], w: u16, h: u16) {

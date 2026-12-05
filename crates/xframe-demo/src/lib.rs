@@ -108,9 +108,14 @@ pub fn run_widget_with_csv(
     };
     widget.set_bounds(gx as i32, gy as i32, gw as i32, gh as i32);
     // Label text: the registry `kind` approximates the C++ constructor's
-    // default text (see the module docs of the binary).
-    let kind = widget.kind().to_string();
-    widget.set_text(&kind);
+    // default text (see the module docs of the binary) -- but only when
+    // the widget did not seed its own text (e.g. the monitor demos seed
+    // a value name such as "CPU" / "Disk"; overwriting it with the kind
+    // would show the class name instead of the value name).
+    if widget.state().text.is_empty() {
+        let kind = widget.kind().to_string();
+        widget.set_text(&kind);
+    }
     if let Some(text) = &csv {
         if let Err(e) = widget.load_csv_data(text) {
             eprintln!("xframe-demo: --csv: {}", e);

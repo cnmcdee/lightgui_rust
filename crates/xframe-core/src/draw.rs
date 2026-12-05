@@ -21,6 +21,16 @@ pub trait DrawTarget {
     fn set_line_width(&mut self, width: u32);
     /// Install a font for subsequent `draw_string` calls.
     fn set_font(&mut self, metrics: FontMetrics);
+    /// Install a scaled font (pixel size `px`, bold when `bold`) for
+    /// subsequent `draw_string` calls. Returns true when a font at
+    /// (approximately) that size was bound. Default: no-op returning
+    /// false — the caller then draws with the current font (the
+    /// Canvas / test targets have no X server to open fonts on).
+    /// Live targets (CtxTarget) bind a scalable misc-fixed XLFD,
+    /// falling back to the nearest bitmap size.
+    fn set_scaled_font(&mut self, _px: i32, _bold: bool) -> bool {
+        false
+    }
     /// Fill a rectangle (top-left `x, y`, size `w` x `h`).
     fn fill_rect(&mut self, x: i32, y: i32, w: i32, h: i32);
     /// Draw a rectangle outline.
@@ -61,6 +71,43 @@ pub trait DrawTarget {
 /// C++ `xf::set_line_width`.
 pub fn set_line_width(target: &mut (impl DrawTarget + ?Sized), line_width: i32) {
     target.set_line_width(line_width.max(1) as u32);
+}
+
+/// Clamp a font size derived from a widget dimension to `[lo, hi]`
+/// (sane minimum 11 px so text never shrinks to unreadable).
+/// Mirrors `xframe::clamp_font_px` in C++ and `_fpx` in Python.
+pub fn clamp_font_px(value: i32, lo: i32, hi: i32) -> i32 {
+    value.max(lo).min(hi)
+}
+
+/// Draw `text` at baseline `(x, y)` in a scaled font (`px`, `bold`),
+/// falling back to the current font on targets without scaled fonts.
+/// The caller sets the foreground colour first.
+pub fn draw_text_scaled(
+    target: &mut (impl DrawTarget + ?Sized),
+    px: i32,
+    bold: bool,
+    x: i32,
+    y: i32,
+    text: &str,
+) {
+    if text.is_empty() {
+        return;
+    }
+    let _ = target.set_scaled_font(px, bold);
+    target.draw_string(x, y, text);
+}
+
+/// Width of `text` in a scaled font (`px`, `bold`), or in the current
+/// font on targets without scaled fonts.
+pub fn text_width_scaled(
+    target: &mut (impl DrawTarget + ?Sized),
+    px: i32,
+    bold: bool,
+    text: &str,
+) -> i32 {
+    let _ = target.set_scaled_font(px, bold);
+    target.text_width(text)
 }
 
 /// C++ `xf::fill_rounded_rect`: the Part 4 rounded body — Rectangle A +

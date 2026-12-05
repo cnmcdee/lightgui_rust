@@ -64,6 +64,19 @@ impl DrawTarget for CtxTarget<'_> {
 
     fn set_font(&mut self, metrics: FontMetrics) {
         self.font_metrics = Some(metrics);
+        // Rebind the regular font: a scaled draw may have left a
+        // different font in the GC.
+        self.ctx.bind_font();
+    }
+
+    fn set_scaled_font(&mut self, px: i32, bold: bool) -> bool {
+        match self.ctx.bind_scaled_font(px, bold) {
+            Some(metrics) => {
+                self.font_metrics = Some(metrics);
+                true
+            }
+            None => false,
+        }
     }
 
     fn fill_rect(&mut self, x: i32, y: i32, w: i32, h: i32) {
