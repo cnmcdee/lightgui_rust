@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Extract the combined 583-entry palette into data/palette.json.
+"""Extract the combined 600-entry palette into data/palette.json.
 
 Sources (read-only, /opt/lightgui):
-  - src/xframe_palette.h — the 547 XFrame widgets in section order,
+  - src/xframe_palette.h — the 562 XFrame widgets in section order,
     each with its registry index (the index the palette -> layout
     selection file carries)
-  - src/model.h (kTypes) — the 36 LightGUI designer types (the palette
+  - src/model.h (kTypes) — the 38 LightGUI designer types (the palette
     buttons in ui/designer.ui, ids pal_button ... pal_plot)
   - data/registry.json  — the registry this palette must agree with
     (run tools/extract_registry.py first)
 
-The combined palette is what LIGHTGUI_PALETTE_SELFTEST drives: 36
-LightGUI buttons each add one widget, 547 XFrame buttons each write
-name+index to the selection file. Total 583.
+The combined palette is what LIGHTGUI_PALETTE_SELFTEST drives: 38
+LightGUI buttons each add one widget, 562 XFrame buttons each write
+name+index to the selection file. Total 600.
 
 Usage: python3 tools/extract_palette.py
 """
@@ -76,8 +76,8 @@ def build():
         fail("xframe palette is not in section order")
 
     lightgui = parse_ktypes()
-    if len(lightgui) != 36:
-        fail("expected 36 LightGUI types in kTypes, got %d" % len(lightgui))
+    if len(lightgui) != 38:
+        fail("expected 38 LightGUI types in kTypes, got %d" % len(lightgui))
 
     sec_counts = Counter(e["section"] for e in xframe)
     sections = [{"name": s["name"], "count": sec_counts.get(s["name"], 0)}

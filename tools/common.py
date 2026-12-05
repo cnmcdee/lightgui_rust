@@ -253,7 +253,7 @@ def data_without_provenance(doc):
 # ---------------------------------------------------------------- model.h
 
 def parse_ktypes():
-    """The 36 LightGUI designer types from src/model.h (kTypes).
+    """The 38 LightGUI designer types from src/model.h (kTypes).
 
     Each entry: key, palette button id (GtkBuilder id in ui/designer.ui),
     default width/height, phase1 flag.

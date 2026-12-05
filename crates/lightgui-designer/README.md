@@ -49,7 +49,7 @@ inside this designer.
   code window shows it.
 - `data/palette.json` (562 XFrame entries) and `data/registry.json`
   (562 widgets) are embedded at compile time (`src/palette.rs`). The
-  palette extract still carries the old 36 LightGUI entries, but the
+  palette extract still carries the old 38 LightGUI entries, but the
   designer reads the XFrame part only.
 
 ## Build & run

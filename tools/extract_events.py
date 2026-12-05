@@ -5,11 +5,13 @@ Sources (read-only, /opt/lightgui):
   - src/events.h — EventKind enum (+ wiring notes in the header comment),
     one EventDef table per widget type, events_for() dispatch,
     no_events_note() for the types with no widget-specific signal
-  - src/model.h  — kTypes: the 36 types the tables must cover
+  - src/model.h  — kTypes: the 38 types the tables must cover
 
 EventDef fields: signal (GTK signal name), handler (member handler
 name), label (Events-pane label), kind, builtin (already wired by the
-generator for other reasons — document only, do not reconnect).
+generator for other reasons — document only, do not reconnect),
+lazarus (Lazarus Object Inspector name, e.g. "OnClick"; null when the
+C++ default nullptr applies).
 
 NOTE on the count: the survey/PORTING_PLAN.md says EventKind has 11
 variants. The header itself defines 10 (Simple, SwitchPage,
@@ -70,10 +72,17 @@ def parse_event_entry(group, kinds):
         else:
             fail("unexpected 5th field in EventDef for %r: %s"
                  % (signal, fields[4]))
+    lazarus = None
     if len(fields) > 5:
+        f6 = fields[5].strip()
+        if f6 == "nullptr":
+            lazarus = None
+        else:
+            lazarus = cpp_string(f6)
+    if len(fields) > 6:
         fail("unexpected trailing fields in EventDef for %r" % signal)
     return {"signal": signal, "handler": handler, "label": label,
-            "kind": kind, "builtin": builtin}
+            "kind": kind, "builtin": builtin, "lazarus": lazarus}
 
 
 def parse_table(text, var_name, kinds):
@@ -115,19 +124,30 @@ def build():
         if k not in kind_notes:
             fail("EventKind %r has no wiring note in the header comment" % k)
 
+    # Scope to events_for(): the header also defines raw_events_for()
+    # with its own `raw` table (the same five raw events for every type),
+    # which is deliberately not part of the per-type tables, and the
+    # dispatch now tests the normalised key `t`, not `type`.
+    fn_body = table_body(
+        text,
+        r"inline const std::vector<EventDef>& events_for\(const std::string& type\) \{")
+    if fn_body is None:
+        fail("events_for not found in %s" % EVENTS_H)
+
     tables = {}
     for m in re.finditer(
-            r"static const std::vector<EventDef> (\w+) = \{", text):
+            r"static const std::vector<EventDef> (\w+) = \{", fn_body):
         var = m.group(1)
         if var in tables:
             fail("duplicate EventDef table %r" % var)
         tables[var] = parse_table(text, var, kinds)
 
     dispatch = {}
-    for m in re.finditer(r'if \(type == "([^"]+)"\) return (\w+);', text):
-        if m.group(1) in dispatch:
-            fail("type %r dispatched twice in events_for" % m.group(1))
-        dispatch[m.group(1)] = m.group(2)
+    for m in re.finditer(r'if \((\w+) == "([^"]+)"\) return (\w+);',
+                         fn_body):
+        if m.group(2) in dispatch:
+            fail("type %r dispatched twice in events_for" % m.group(2))
+        dispatch[m.group(2)] = m.group(3)
     for t, var in dispatch.items():
         if var not in tables:
             fail("events_for dispatches %r to missing table %r" % (t, var))

@@ -1,7 +1,7 @@
 {
   "_provenance": {
     "source_repo": "https://github.com/cnmcdee/lightgui",
-    "source_head": "eb0b5fc91a3eaafd9a8d1cc0ddd1a94165822a9b",
+    "source_head": "e474894bae32d9e73cd78b4971fcd516f53a0db2",
     "source_files": [
       "src/model.h",
       "src/props.h"
@@ -93,9 +93,162 @@
         0,
         1,
         2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "comment": "TShapeType: RECTANGLE, SQUARE, ROUNDRECT, ROUNDSQUARE, ELLIPSE, CIRCLE, TRIANGLE, DIAMOND, PENTAGON, HEXAGON"
+    },
+    "kViewStyleValues": {
+      "values": [
+        0,
+        1,
+        2,
         3
       ],
-      "comment": "RECTANGLE, ELLIPSE, LINE, TRIANGLE"
+      "comment": "REPORT, ICON, SMALL_ICON, LIST"
+    },
+    "kSortTypeValues": {
+      "values": [
+        0,
+        1,
+        2
+      ],
+      "comment": "NONE, ASCENDING, DESCENDING"
+    },
+    "kTabPositionValues": {
+      "values": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "comment": "TOP, BOTTOM, LEFT, RIGHT"
+    },
+    "kBorderStyleValues": {
+      "values": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "comment": "DEFAULT, NONE, SINGLE, DIALOG"
+    },
+    "kWindowPositionValues": {
+      "values": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "comment": "DEFAULT, CENTER, SCREEN_CENTER, MAIN_FORM_CENTER, DESIGNED"
+    },
+    "kWindowStateValues": {
+      "values": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "comment": "NORMAL, MINIMIZED, MAXIMIZED, FULLSCREEN"
+    },
+    "kColorStyleValues": {
+      "values": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "comment": "STANDARD, EXTENDED, SYSTEM, CUSTOM"
+    },
+    "kResizeStyleValues": {
+      "values": [
+        0,
+        1
+      ],
+      "comment": "UPDATE, LINE"
+    },
+    "kAlignValues": {
+      "values": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "comment": "NONE, TOP, BOTTOM, LEFT, RIGHT, CLIENT"
+    },
+    "kButtonKindValues": {
+      "values": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "comment": "NONE, OK, CANCEL, YES, NO, CLOSE, HELP, RETRY, IGNORE, ABORT"
+    },
+    "kButtonLayoutValues": {
+      "values": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "comment": "LEFT, RIGHT, TOP, BOTTOM"
+    },
+    "kTextAlignValues": {
+      "values": [
+        0,
+        1,
+        2
+      ],
+      "comment": "LEFT, CENTER, RIGHT"
+    },
+    "kCharCaseValues": {
+      "values": [
+        0,
+        1,
+        2
+      ],
+      "comment": "NORMAL, UPPER, LOWER"
+    },
+    "kComboStyleValues": {
+      "values": [
+        0,
+        1,
+        2
+      ],
+      "comment": "DROPDOWN, SIMPLE, DROPDOWNLIST"
+    },
+    "kTickMarksValues": {
+      "values": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "comment": "NONE, TOPLEFT, BOTTOMRIGHT, BOTH"
+    },
+    "kScrollBarsValues": {
+      "values": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "comment": "NONE, HORIZONTAL, VERTICAL, BOTH"
     }
   },
   "common_props": [
@@ -110,9 +263,214 @@
       "default": ""
     },
     {
+      "name": "border-width",
+      "kind": "Int",
+      "default": "0",
+      "lo": 0,
+      "hi": 100
+    },
+    {
+      "name": "border-color",
+      "kind": "Color",
+      "default": ""
+    },
+    {
+      "name": "border-radius",
+      "kind": "Int",
+      "default": "0",
+      "lo": 0,
+      "hi": 1000
+    },
+    {
       "name": "tooltip-text",
       "kind": "Str",
       "default": ""
+    },
+    {
+      "name": "enabled",
+      "kind": "Bool",
+      "default": "true"
+    },
+    {
+      "name": "visible",
+      "kind": "Bool",
+      "default": "true"
+    },
+    {
+      "name": "font-name",
+      "kind": "Str",
+      "default": ""
+    },
+    {
+      "name": "font-size",
+      "kind": "Int",
+      "default": "13",
+      "lo": 6,
+      "hi": 72
+    },
+    {
+      "name": "font-bold",
+      "kind": "Bool",
+      "default": "false"
+    },
+    {
+      "name": "font-italic",
+      "kind": "Bool",
+      "default": "false"
+    },
+    {
+      "name": "font-underline",
+      "kind": "Bool",
+      "default": "false"
+    },
+    {
+      "name": "font-strikeout",
+      "kind": "Bool",
+      "default": "false"
+    },
+    {
+      "name": "hint",
+      "kind": "Str",
+      "default": ""
+    },
+    {
+      "name": "show-hint",
+      "kind": "Bool",
+      "default": "false"
+    },
+    {
+      "name": "cursor",
+      "kind": "Str",
+      "default": ""
+    },
+    {
+      "name": "tab-order",
+      "kind": "Int",
+      "default": "0",
+      "lo": 0,
+      "hi": 100000
+    },
+    {
+      "name": "tab-stop",
+      "kind": "Bool",
+      "default": "true"
+    },
+    {
+      "name": "min-width",
+      "kind": "Int",
+      "default": "0",
+      "lo": 0,
+      "hi": 100000
+    },
+    {
+      "name": "min-height",
+      "kind": "Int",
+      "default": "0",
+      "lo": 0,
+      "hi": 100000
+    },
+    {
+      "name": "max-width",
+      "kind": "Int",
+      "default": "0",
+      "lo": 0,
+      "hi": 100000
+    },
+    {
+      "name": "max-height",
+      "kind": "Int",
+      "default": "0",
+      "lo": 0,
+      "hi": 100000
+    },
+    {
+      "name": "margin-left",
+      "kind": "Int",
+      "default": "0",
+      "lo": 0,
+      "hi": 100000
+    },
+    {
+      "name": "margin-top",
+      "kind": "Int",
+      "default": "0",
+      "lo": 0,
+      "hi": 100000
+    },
+    {
+      "name": "margin-right",
+      "kind": "Int",
+      "default": "0",
+      "lo": 0,
+      "hi": 100000
+    },
+    {
+      "name": "margin-bottom",
+      "kind": "Int",
+      "default": "0",
+      "lo": 0,
+      "hi": 100000
+    },
+    {
+      "name": "margin-around",
+      "kind": "Int",
+      "default": "0",
+      "lo": 0,
+      "hi": 100000
+    },
+    {
+      "name": "autosize",
+      "kind": "Bool",
+      "default": "false"
+    },
+    {
+      "name": "tag",
+      "kind": "Int",
+      "default": "0",
+      "lo": -1000000,
+      "hi": 1000000
+    },
+    {
+      "name": "anchor-top",
+      "kind": "Bool",
+      "default": "true"
+    },
+    {
+      "name": "anchor-left",
+      "kind": "Bool",
+      "default": "true"
+    },
+    {
+      "name": "anchor-right",
+      "kind": "Bool",
+      "default": "false"
+    },
+    {
+      "name": "anchor-bottom",
+      "kind": "Bool",
+      "default": "false"
+    },
+    {
+      "name": "align",
+      "kind": "Enum",
+      "default": "0",
+      "enum_labels": [
+        "None",
+        "Top",
+        "Bottom",
+        "Left",
+        "Right",
+        "Client"
+      ],
+      "enum_values_table": "kAlignValues",
+      "enum_values": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
     }
   ],
   "types": {
@@ -142,6 +500,76 @@
         "name": "focus-on-click",
         "kind": "Bool",
         "default": "true"
+      },
+      {
+        "name": "default",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "cancel",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "kind",
+        "kind": "Enum",
+        "default": "0",
+        "enum_labels": [
+          "None",
+          "OK",
+          "Cancel",
+          "Yes",
+          "No",
+          "Close",
+          "Help",
+          "Retry",
+          "Ignore",
+          "Abort"
+        ],
+        "enum_values_table": "kButtonKindValues",
+        "enum_values": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      {
+        "name": "modal-result",
+        "kind": "Int",
+        "default": "0",
+        "lo": 0,
+        "hi": 100
+      },
+      {
+        "name": "layout",
+        "kind": "Enum",
+        "default": "0",
+        "enum_labels": [
+          "Left",
+          "Right",
+          "Top",
+          "Bottom"
+        ],
+        "enum_values_table": "kButtonLayoutValues",
+        "enum_values": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "name": "glyph",
+        "kind": "Str",
+        "default": ""
       }
     ],
     "Label": [
@@ -158,6 +586,13 @@
         "hi": 1.0
       },
       {
+        "name": "yalign",
+        "kind": "Double",
+        "default": "0.5",
+        "lo": 0.0,
+        "hi": 1.0
+      },
+      {
         "name": "selectable",
         "kind": "Bool",
         "default": "false"
@@ -166,6 +601,21 @@
         "name": "wrap",
         "kind": "Bool",
         "default": "false"
+      },
+      {
+        "name": "transparent",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "show-accel-char",
+        "kind": "Bool",
+        "default": "true"
+      },
+      {
+        "name": "focus-control",
+        "kind": "Str",
+        "default": ""
       }
     ],
     "Entry": [
@@ -199,9 +649,61 @@
         "default": "true"
       },
       {
-        "name": "visibility",
+        "name": "password",
         "kind": "Bool",
-        "default": "true"
+        "default": "false"
+      },
+      {
+        "name": "show-password",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "alignment",
+        "kind": "Enum",
+        "default": "0",
+        "enum_labels": [
+          "Left",
+          "Center",
+          "Right"
+        ],
+        "enum_values_table": "kTextAlignValues",
+        "enum_values": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "name": "char-case",
+        "kind": "Enum",
+        "default": "0",
+        "enum_labels": [
+          "Normal",
+          "Upper",
+          "Lower"
+        ],
+        "enum_values_table": "kCharCaseValues",
+        "enum_values": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "name": "numbers-only",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "hide-selection",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "auto-select",
+        "kind": "Bool",
+        "default": "false"
       }
     ],
     "Checkbutton": [
@@ -219,6 +721,69 @@
         "name": "inconsistent",
         "kind": "Bool",
         "default": "false"
+      },
+      {
+        "name": "allow-grayed",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "alignment",
+        "kind": "Enum",
+        "default": "0",
+        "enum_labels": [
+          "Left",
+          "Right"
+        ],
+        "enum_values_table": "kOrientationValues",
+        "enum_values": [
+          0,
+          1
+        ]
+      },
+      {
+        "name": "value-checked",
+        "kind": "Str",
+        "default": ""
+      },
+      {
+        "name": "value-unchecked",
+        "kind": "Str",
+        "default": ""
+      }
+    ],
+    "ToggleButton": [
+      {
+        "name": "text",
+        "kind": "Str",
+        "default": ""
+      },
+      {
+        "name": "active",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "group-index",
+        "kind": "Int",
+        "default": "0",
+        "lo": 0,
+        "hi": 100000
+      },
+      {
+        "name": "allow-all-up",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "flat",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "glyph",
+        "kind": "Str",
+        "default": ""
       }
     ],
     "Radiobutton": [
@@ -231,6 +796,13 @@
         "name": "active",
         "kind": "Bool",
         "default": "false"
+      },
+      {
+        "name": "group",
+        "kind": "Int",
+        "default": "0",
+        "lo": 0,
+        "hi": 100000
       }
     ],
     "Frame": [
@@ -238,6 +810,27 @@
         "name": "label",
         "kind": "Str",
         "default": ""
+      },
+      {
+        "name": "label-xalign",
+        "kind": "Double",
+        "default": "0",
+        "lo": 0,
+        "hi": 1
+      },
+      {
+        "name": "inset",
+        "kind": "Int",
+        "default": "8",
+        "lo": 0,
+        "hi": 1000
+      },
+      {
+        "name": "top-inset",
+        "kind": "Int",
+        "default": "14",
+        "lo": 0,
+        "hi": 1000
       },
       {
         "name": "shadow-type",
@@ -262,14 +855,97 @@
     ],
     "Combobox": [
       {
+        "name": "items",
+        "kind": "Str",
+        "default": "Item 1|Item 2|Item 3"
+      },
+      {
         "name": "active",
         "kind": "Int",
         "default": "0",
         "lo": -1,
         "hi": 1000
+      },
+      {
+        "name": "text",
+        "kind": "Str",
+        "default": ""
+      },
+      {
+        "name": "style",
+        "kind": "Enum",
+        "default": "0",
+        "enum_labels": [
+          "DropDown",
+          "Simple",
+          "DropDownList"
+        ],
+        "enum_values_table": "kComboStyleValues",
+        "enum_values": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "name": "drop-down-count",
+        "kind": "Int",
+        "default": "8",
+        "lo": 1,
+        "hi": 100
+      },
+      {
+        "name": "drop-down-width",
+        "kind": "Int",
+        "default": "0",
+        "lo": 0,
+        "hi": 10000
+      },
+      {
+        "name": "sorted",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "read-only",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "max-length",
+        "kind": "Int",
+        "default": "0",
+        "lo": 0,
+        "hi": 100000
+      },
+      {
+        "name": "auto-complete",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "char-case",
+        "kind": "Enum",
+        "default": "0",
+        "enum_labels": [
+          "Normal",
+          "Upper",
+          "Lower"
+        ],
+        "enum_values_table": "kCharCaseValues",
+        "enum_values": [
+          0,
+          1,
+          2
+        ]
       }
     ],
     "Listbox": [
+      {
+        "name": "items",
+        "kind": "Str",
+        "default": "Item 1|Item 2|Item 3"
+      },
       {
         "name": "selection-mode",
         "kind": "Enum",
@@ -287,6 +963,68 @@
           2,
           3
         ]
+      },
+      {
+        "name": "item-index",
+        "kind": "Int",
+        "default": "-1",
+        "lo": -1,
+        "hi": 100000
+      },
+      {
+        "name": "sorted",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "columns",
+        "kind": "Int",
+        "default": "1",
+        "lo": 1,
+        "hi": 100
+      },
+      {
+        "name": "item-height",
+        "kind": "Int",
+        "default": "0",
+        "lo": 0,
+        "hi": 1000
+      },
+      {
+        "name": "integral-height",
+        "kind": "Bool",
+        "default": "false"
+      }
+    ],
+    "CheckListBox": [
+      {
+        "name": "items",
+        "kind": "Str",
+        "default": "Item 1|Item 2|Item 3"
+      },
+      {
+        "name": "checked-items",
+        "kind": "Str",
+        "default": ""
+      },
+      {
+        "name": "item-index",
+        "kind": "Int",
+        "default": "-1",
+        "lo": -1,
+        "hi": 100000
+      },
+      {
+        "name": "item-height",
+        "kind": "Int",
+        "default": "0",
+        "lo": 0,
+        "hi": 1000
+      },
+      {
+        "name": "sorted",
+        "kind": "Bool",
+        "default": "false"
       }
     ],
     "Menubutton": [
@@ -325,6 +1063,20 @@
         "hi": 100
       },
       {
+        "name": "minimum",
+        "kind": "Double",
+        "default": "0",
+        "lo": -1000000,
+        "hi": 1000000
+      },
+      {
+        "name": "maximum",
+        "kind": "Double",
+        "default": "100",
+        "lo": -1000000,
+        "hi": 1000000
+      },
+      {
         "name": "digits",
         "kind": "Int",
         "default": "1",
@@ -340,6 +1092,57 @@
         "name": "inverted",
         "kind": "Bool",
         "default": "false"
+      },
+      {
+        "name": "page-step",
+        "kind": "Double",
+        "default": "10",
+        "lo": 0,
+        "hi": 1000000
+      },
+      {
+        "name": "tick-marks",
+        "kind": "Enum",
+        "default": "0",
+        "enum_labels": [
+          "None",
+          "TopLeft",
+          "BottomRight",
+          "Both"
+        ],
+        "enum_values_table": "kTickMarksValues",
+        "enum_values": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "name": "frequency",
+        "kind": "Int",
+        "default": "10",
+        "lo": 1,
+        "hi": 1000000
+      },
+      {
+        "name": "show-sel-range",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "sel-start",
+        "kind": "Double",
+        "default": "0",
+        "lo": -1000000,
+        "hi": 1000000
+      },
+      {
+        "name": "sel-end",
+        "kind": "Double",
+        "default": "0",
+        "lo": -1000000,
+        "hi": 1000000
       }
     ],
     "Scrollbar": [
@@ -351,12 +1154,73 @@
         "hi": 100
       },
       {
+        "name": "lower",
+        "kind": "Double",
+        "default": "0",
+        "lo": -1000000,
+        "hi": 1000000
+      },
+      {
+        "name": "upper",
+        "kind": "Double",
+        "default": "100",
+        "lo": -1000000,
+        "hi": 1000000
+      },
+      {
+        "name": "step-increment",
+        "kind": "Double",
+        "default": "1",
+        "lo": 0,
+        "hi": 1000000
+      },
+      {
+        "name": "page-increment",
+        "kind": "Double",
+        "default": "10",
+        "lo": 0,
+        "hi": 1000000
+      },
+      {
+        "name": "page-size",
+        "kind": "Double",
+        "default": "10",
+        "lo": 0,
+        "hi": 1000000
+      },
+      {
         "name": "inverted",
         "kind": "Bool",
         "default": "false"
+      },
+      {
+        "name": "orientation",
+        "kind": "Enum",
+        "default": "0",
+        "enum_labels": [
+          "Horizontal",
+          "Vertical"
+        ],
+        "enum_values_table": "kOrientationValues",
+        "enum_values": [
+          0,
+          1
+        ]
+      },
+      {
+        "name": "large-change",
+        "kind": "Double",
+        "default": "10",
+        "lo": 0,
+        "hi": 1000000
       }
     ],
     "Text": [
+      {
+        "name": "text",
+        "kind": "Str",
+        "default": ""
+      },
       {
         "name": "editable",
         "kind": "Bool",
@@ -384,6 +1248,62 @@
           2,
           3
         ]
+      },
+      {
+        "name": "max-length",
+        "kind": "Int",
+        "default": "0",
+        "lo": 0,
+        "hi": 100000
+      },
+      {
+        "name": "scroll-bars",
+        "kind": "Enum",
+        "default": "0",
+        "enum_labels": [
+          "None",
+          "Horizontal",
+          "Vertical",
+          "Both"
+        ],
+        "enum_values_table": "kScrollBarsValues",
+        "enum_values": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "name": "want-tabs",
+        "kind": "Bool",
+        "default": "true"
+      },
+      {
+        "name": "want-returns",
+        "kind": "Bool",
+        "default": "true"
+      },
+      {
+        "name": "hide-selection",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "alignment",
+        "kind": "Enum",
+        "default": "0",
+        "enum_labels": [
+          "Left",
+          "Center",
+          "Right"
+        ],
+        "enum_values_table": "kTextAlignValues",
+        "enum_values": [
+          0,
+          1,
+          2
+        ]
       }
     ],
     "Toplevel": [
@@ -396,6 +1316,67 @@
         "name": "resizable",
         "kind": "Bool",
         "default": "true"
+      },
+      {
+        "name": "border-style",
+        "kind": "Enum",
+        "default": "0",
+        "enum_labels": [
+          "Default",
+          "None",
+          "Single",
+          "Dialog"
+        ],
+        "enum_values_table": "kBorderStyleValues",
+        "enum_values": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "name": "icon",
+        "kind": "Str",
+        "default": ""
+      },
+      {
+        "name": "position",
+        "kind": "Enum",
+        "default": "0",
+        "enum_labels": [
+          "Default",
+          "Center",
+          "ScreenCenter",
+          "MainFormCenter",
+          "Designed"
+        ],
+        "enum_values_table": "kWindowPositionValues",
+        "enum_values": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "name": "window-state",
+        "kind": "Enum",
+        "default": "0",
+        "enum_labels": [
+          "Normal",
+          "Minimized",
+          "Maximized",
+          "Fullscreen"
+        ],
+        "enum_values_table": "kWindowStateValues",
+        "enum_values": [
+          0,
+          1,
+          2,
+          3
+        ]
       }
     ],
     "Spreadsheet": [
@@ -412,6 +1393,41 @@
         "default": "4",
         "lo": 1,
         "hi": 26
+      },
+      {
+        "name": "fixed-cols",
+        "kind": "Int",
+        "default": "0",
+        "lo": 0,
+        "hi": 26
+      },
+      {
+        "name": "fixed-rows",
+        "kind": "Int",
+        "default": "0",
+        "lo": 0,
+        "hi": 50
+      },
+      {
+        "name": "default-col-width",
+        "kind": "Int",
+        "default": "84",
+        "lo": 1,
+        "hi": 1000
+      },
+      {
+        "name": "default-row-height",
+        "kind": "Int",
+        "default": "20",
+        "lo": 1,
+        "hi": 1000
+      },
+      {
+        "name": "grid-line-width",
+        "kind": "Int",
+        "default": "1",
+        "lo": 0,
+        "hi": 100
       }
     ],
     "StockChart": [
@@ -423,12 +1439,12 @@
       {
         "name": "up-color",
         "kind": "Color",
-        "default": "rgb(0,200,0)"
+        "default": "rgb(0,150,0)"
       },
       {
         "name": "down-color",
         "kind": "Color",
-        "default": "rgb(220,0,0)"
+        "default": "rgb(200,30,30)"
       },
       {
         "name": "max-candles",
@@ -465,6 +1481,63 @@
         "name": "drawings",
         "kind": "Str",
         "default": ""
+      },
+      {
+        "name": "text",
+        "kind": "Str",
+        "default": ""
+      },
+      {
+        "name": "grid-color",
+        "kind": "Color",
+        "default": "rgb(225,225,225)"
+      },
+      {
+        "name": "axis-width",
+        "kind": "Int",
+        "default": "56",
+        "lo": 0,
+        "hi": 1000
+      },
+      {
+        "name": "axis-height",
+        "kind": "Int",
+        "default": "20",
+        "lo": 0,
+        "hi": 1000
+      },
+      {
+        "name": "view-first",
+        "kind": "Double",
+        "default": "0",
+        "lo": 0,
+        "hi": 100000
+      },
+      {
+        "name": "view-count",
+        "kind": "Double",
+        "default": "0",
+        "lo": 0,
+        "hi": 100000
+      },
+      {
+        "name": "auto-y",
+        "kind": "Bool",
+        "default": "true"
+      },
+      {
+        "name": "y-min",
+        "kind": "Double",
+        "default": "0",
+        "lo": -1000000,
+        "hi": 1000000
+      },
+      {
+        "name": "y-max",
+        "kind": "Double",
+        "default": "1",
+        "lo": -1000000,
+        "hi": 1000000
       }
     ],
     "Memo": [
@@ -475,6 +1548,11 @@
       },
       {
         "name": "editable",
+        "kind": "Bool",
+        "default": "true"
+      },
+      {
+        "name": "cursor-visible",
         "kind": "Bool",
         "default": "true"
       },
@@ -495,6 +1573,62 @@
           2,
           3
         ]
+      },
+      {
+        "name": "max-length",
+        "kind": "Int",
+        "default": "0",
+        "lo": 0,
+        "hi": 100000
+      },
+      {
+        "name": "scroll-bars",
+        "kind": "Enum",
+        "default": "3",
+        "enum_labels": [
+          "None",
+          "Horizontal",
+          "Vertical",
+          "Both"
+        ],
+        "enum_values_table": "kScrollBarsValues",
+        "enum_values": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "name": "want-tabs",
+        "kind": "Bool",
+        "default": "true"
+      },
+      {
+        "name": "want-returns",
+        "kind": "Bool",
+        "default": "true"
+      },
+      {
+        "name": "hide-selection",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "alignment",
+        "kind": "Enum",
+        "default": "0",
+        "enum_labels": [
+          "Left",
+          "Center",
+          "Right"
+        ],
+        "enum_values_table": "kTextAlignValues",
+        "enum_values": [
+          0,
+          1,
+          2
+        ]
       }
     ],
     "GroupBox": [
@@ -502,6 +1636,27 @@
         "name": "label",
         "kind": "Str",
         "default": ""
+      },
+      {
+        "name": "label-xalign",
+        "kind": "Double",
+        "default": "0",
+        "lo": 0,
+        "hi": 1
+      },
+      {
+        "name": "inset",
+        "kind": "Int",
+        "default": "8",
+        "lo": 0,
+        "hi": 1000
+      },
+      {
+        "name": "top-inset",
+        "kind": "Int",
+        "default": "14",
+        "lo": 0,
+        "hi": 1000
       },
       {
         "name": "shadow-type",
@@ -529,6 +1684,27 @@
         "name": "label",
         "kind": "Str",
         "default": ""
+      },
+      {
+        "name": "label-xalign",
+        "kind": "Double",
+        "default": "0",
+        "lo": 0,
+        "hi": 1
+      },
+      {
+        "name": "inset",
+        "kind": "Int",
+        "default": "8",
+        "lo": 0,
+        "hi": 1000
+      },
+      {
+        "name": "top-inset",
+        "kind": "Int",
+        "default": "14",
+        "lo": 0,
+        "hi": 1000
       },
       {
         "name": "shadow-type",
@@ -563,6 +1739,26 @@
         "default": "-1",
         "lo": -1,
         "hi": 512
+      },
+      {
+        "name": "stretch",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "proportional",
+        "kind": "Bool",
+        "default": "true"
+      },
+      {
+        "name": "center",
+        "kind": "Bool",
+        "default": "true"
+      },
+      {
+        "name": "transparent",
+        "kind": "Bool",
+        "default": "false"
       }
     ],
     "Shape": [
@@ -572,22 +1768,46 @@
         "default": "0",
         "enum_labels": [
           "Rectangle",
+          "Square",
+          "RoundRect",
+          "RoundSquare",
           "Ellipse",
-          "Line",
-          "Triangle"
+          "Circle",
+          "Triangle",
+          "Diamond",
+          "Pentagon",
+          "Hexagon"
         ],
         "enum_values_table": "kShapeValues",
         "enum_values": [
           0,
           1,
           2,
-          3
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
         ]
       },
       {
         "name": "fill-color",
         "kind": "Color",
-        "default": "rgb(53,132,228)"
+        "default": "rgb(70,130,200)"
+      },
+      {
+        "name": "pen-color",
+        "kind": "Color",
+        "default": "rgb(20,40,80)"
+      },
+      {
+        "name": "pen-width",
+        "kind": "Int",
+        "default": "2",
+        "lo": 1,
+        "hi": 100
       }
     ],
     "Notebook": [
@@ -602,6 +1822,38 @@
         "default": "0",
         "lo": 0,
         "hi": 100
+      },
+      {
+        "name": "tab-height",
+        "kind": "Int",
+        "default": "26",
+        "lo": 0,
+        "hi": 1000
+      },
+      {
+        "name": "tab-position",
+        "kind": "Enum",
+        "default": "0",
+        "enum_labels": [
+          "Top",
+          "Bottom",
+          "Left",
+          "Right"
+        ],
+        "enum_values_table": "kTabPositionValues",
+        "enum_values": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "name": "tab-width",
+        "kind": "Int",
+        "default": "0",
+        "lo": 0,
+        "hi": 1000
       }
     ],
     "ScrollBox": [
@@ -632,6 +1884,32 @@
           0,
           1
         ]
+      },
+      {
+        "name": "min-size",
+        "kind": "Int",
+        "default": "0",
+        "lo": 0,
+        "hi": 10000
+      },
+      {
+        "name": "resize-style",
+        "kind": "Enum",
+        "default": "0",
+        "enum_labels": [
+          "Update",
+          "Line"
+        ],
+        "enum_values_table": "kResizeStyleValues",
+        "enum_values": [
+          0,
+          1
+        ]
+      },
+      {
+        "name": "auto-snap",
+        "kind": "Bool",
+        "default": "false"
       }
     ],
     "StatusBar": [
@@ -639,6 +1917,16 @@
         "name": "text",
         "kind": "Str",
         "default": ""
+      },
+      {
+        "name": "panels",
+        "kind": "Str",
+        "default": ""
+      },
+      {
+        "name": "size-grip",
+        "kind": "Bool",
+        "default": "true"
       }
     ],
     "ToolBar": [
@@ -664,6 +1952,30 @@
           2,
           3
         ]
+      },
+      {
+        "name": "show-captions",
+        "kind": "Bool",
+        "default": "true"
+      },
+      {
+        "name": "flat",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "button-width",
+        "kind": "Int",
+        "default": "0",
+        "lo": 0,
+        "hi": 1000
+      },
+      {
+        "name": "button-height",
+        "kind": "Int",
+        "default": "0",
+        "lo": 0,
+        "hi": 1000
       }
     ],
     "MenuBar": [
@@ -718,6 +2030,11 @@
         "name": "wrap",
         "kind": "Bool",
         "default": "false"
+      },
+      {
+        "name": "editor-enabled",
+        "kind": "Bool",
+        "default": "true"
       }
     ],
     "TrackBar": [
@@ -779,6 +2096,57 @@
           0,
           1
         ]
+      },
+      {
+        "name": "page-step",
+        "kind": "Double",
+        "default": "10",
+        "lo": 0,
+        "hi": 1000000
+      },
+      {
+        "name": "tick-marks",
+        "kind": "Enum",
+        "default": "0",
+        "enum_labels": [
+          "None",
+          "TopLeft",
+          "BottomRight",
+          "Both"
+        ],
+        "enum_values_table": "kTickMarksValues",
+        "enum_values": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "name": "frequency",
+        "kind": "Int",
+        "default": "10",
+        "lo": 1,
+        "hi": 1000000
+      },
+      {
+        "name": "show-sel-range",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "sel-start",
+        "kind": "Double",
+        "default": "0",
+        "lo": -1000000,
+        "hi": 1000000
+      },
+      {
+        "name": "sel-end",
+        "kind": "Double",
+        "default": "0",
+        "lo": -1000000,
+        "hi": 1000000
       }
     ],
     "ProgressBar": [
@@ -790,6 +2158,34 @@
         "hi": 1
       },
       {
+        "name": "position",
+        "kind": "Double",
+        "default": "45",
+        "lo": -1000000,
+        "hi": 1000000
+      },
+      {
+        "name": "minimum",
+        "kind": "Double",
+        "default": "0",
+        "lo": -1000000,
+        "hi": 1000000
+      },
+      {
+        "name": "maximum",
+        "kind": "Double",
+        "default": "100",
+        "lo": -1000000,
+        "hi": 1000000
+      },
+      {
+        "name": "step",
+        "kind": "Double",
+        "default": "1",
+        "lo": 0,
+        "hi": 1000000
+      },
+      {
         "name": "show-text",
         "kind": "Bool",
         "default": "false"
@@ -798,6 +2194,26 @@
         "name": "text",
         "kind": "Str",
         "default": ""
+      },
+      {
+        "name": "pulsing",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "inverted",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "bar-color",
+        "kind": "Color",
+        "default": "rgb(52,101,164)"
+      },
+      {
+        "name": "trough-color",
+        "kind": "Color",
+        "default": "rgb(225,225,225)"
       }
     ],
     "DateTimePicker": [
@@ -815,6 +2231,46 @@
         "name": "show-day-names",
         "kind": "Bool",
         "default": "true"
+      },
+      {
+        "name": "show-week-numbers",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "grid-color",
+        "kind": "Color",
+        "default": "rgb(205,205,205)"
+      },
+      {
+        "name": "selected-fill-color",
+        "kind": "Color",
+        "default": "rgb(52,101,164)"
+      },
+      {
+        "name": "selected-text-color",
+        "kind": "Color",
+        "default": "rgb(255,255,255)"
+      },
+      {
+        "name": "today-color",
+        "kind": "Color",
+        "default": "rgb(200,50,50)"
+      },
+      {
+        "name": "dim-text-color",
+        "kind": "Color",
+        "default": "rgb(110,110,110)"
+      },
+      {
+        "name": "weekends-color",
+        "kind": "Color",
+        "default": "rgb(170,60,60)"
+      },
+      {
+        "name": "disabled-color",
+        "kind": "Color",
+        "default": "rgb(150,150,150)"
       }
     ],
     "ColorBox": [
@@ -822,6 +2278,34 @@
         "name": "color",
         "kind": "Color",
         "default": "rgb(53,132,228)"
+      },
+      {
+        "name": "style",
+        "kind": "Enum",
+        "default": "0",
+        "enum_labels": [
+          "Standard",
+          "Extended",
+          "System",
+          "Custom"
+        ],
+        "enum_values_table": "kColorStyleValues",
+        "enum_values": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "name": "default-color",
+        "kind": "Color",
+        "default": "rgb(255,255,255)"
+      },
+      {
+        "name": "none-color",
+        "kind": "Color",
+        "default": "rgb(0,0,0)"
       },
       {
         "name": "use-alpha",
@@ -849,6 +2333,69 @@
         "name": "headers-visible",
         "kind": "Bool",
         "default": "true"
+      },
+      {
+        "name": "item-index",
+        "kind": "Int",
+        "default": "-1",
+        "lo": -1,
+        "hi": 100000
+      },
+      {
+        "name": "item-height",
+        "kind": "Int",
+        "default": "0",
+        "lo": 0,
+        "hi": 1000
+      },
+      {
+        "name": "view-style",
+        "kind": "Enum",
+        "default": "0",
+        "enum_labels": [
+          "Report",
+          "Icon",
+          "SmallIcon",
+          "List"
+        ],
+        "enum_values_table": "kViewStyleValues",
+        "enum_values": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "name": "grid-lines",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "row-select",
+        "kind": "Bool",
+        "default": "true"
+      },
+      {
+        "name": "multi-select",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "sort-type",
+        "kind": "Enum",
+        "default": "0",
+        "enum_labels": [
+          "None",
+          "Ascending",
+          "Descending"
+        ],
+        "enum_values_table": "kSortTypeValues",
+        "enum_values": [
+          0,
+          1,
+          2
+        ]
       }
     ],
     "TreeView": [
@@ -859,6 +2406,80 @@
       },
       {
         "name": "headers-visible",
+        "kind": "Bool",
+        "default": "true"
+      },
+      {
+        "name": "item-index",
+        "kind": "Int",
+        "default": "-1",
+        "lo": -1,
+        "hi": 100000
+      },
+      {
+        "name": "item-height",
+        "kind": "Int",
+        "default": "0",
+        "lo": 0,
+        "hi": 1000
+      },
+      {
+        "name": "header-height",
+        "kind": "Int",
+        "default": "22",
+        "lo": 0,
+        "hi": 1000
+      },
+      {
+        "name": "grid-lines",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "row-select",
+        "kind": "Bool",
+        "default": "true"
+      },
+      {
+        "name": "multi-select",
+        "kind": "Bool",
+        "default": "false"
+      },
+      {
+        "name": "sort-type",
+        "kind": "Enum",
+        "default": "0",
+        "enum_labels": [
+          "None",
+          "Ascending",
+          "Descending"
+        ],
+        "enum_values_table": "kSortTypeValues",
+        "enum_values": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "name": "indent",
+        "kind": "Int",
+        "default": "16",
+        "lo": 0,
+        "hi": 1000
+      },
+      {
+        "name": "show-buttons",
+        "kind": "Bool",
+        "default": "true"
+      },
+      {
+        "name": "show-lines",
+        "kind": "Bool",
+        "default": "true"
+      },
+      {
+        "name": "show-root",
         "kind": "Bool",
         "default": "true"
       }
@@ -882,6 +2503,41 @@
         "name": "headers-visible",
         "kind": "Bool",
         "default": "true"
+      },
+      {
+        "name": "fixed-cols",
+        "kind": "Int",
+        "default": "0",
+        "lo": 0,
+        "hi": 26
+      },
+      {
+        "name": "fixed-rows",
+        "kind": "Int",
+        "default": "0",
+        "lo": 0,
+        "hi": 50
+      },
+      {
+        "name": "default-col-width",
+        "kind": "Int",
+        "default": "84",
+        "lo": 1,
+        "hi": 1000
+      },
+      {
+        "name": "default-row-height",
+        "kind": "Int",
+        "default": "20",
+        "lo": 1,
+        "hi": 1000
+      },
+      {
+        "name": "grid-line-width",
+        "kind": "Int",
+        "default": "1",
+        "lo": 0,
+        "hi": 100
       }
     ],
     "Plot": [
@@ -897,9 +2553,9 @@
       }
     ]
   },
-  "types_with_table": 35,
+  "types_with_table": 37,
   "types_without_table": [
     "Canvas"
   ],
-  "type_count": 36
+  "type_count": 38
 }

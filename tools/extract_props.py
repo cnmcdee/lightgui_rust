@@ -4,7 +4,7 @@
 Sources (read-only, /opt/lightgui):
   - src/props.h  — PropKind enum, enum value tables, one PropDef table
     per widget type, common_props(), props_for() dispatch
-  - src/model.h  — kTypes: the 36 types the tables must cover
+  - src/model.h  — kTypes: the 38 types the tables must cover
 
 PropDef fields: name, kind, default (canonical string), lo/hi (spin
 range, meaningful only for Int/Double), enum_labels / enum_values

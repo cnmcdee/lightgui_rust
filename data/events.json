@@ -1,7 +1,7 @@
 {
   "_provenance": {
     "source_repo": "https://github.com/cnmcdee/lightgui",
-    "source_head": "eb0b5fc91a3eaafd9a8d1cc0ddd1a94165822a9b",
+    "source_head": "e474894bae32d9e73cd78b4971fcd516f53a0db2",
     "source_files": [
       "src/events.h",
       "src/model.h"
@@ -24,7 +24,7 @@
   ],
   "event_kind_count": 10,
   "kind_notes": {
-    "Simple": "void on_x(); trampoline (GtkWidget*, gpointer)",
+    "Simple": "void on_x(); widget std::function callback",
     "SwitchPage": "void on_x(guint page); notebook \"switch-page\"",
     "RowActivated": "void on_x(GtkTreePath* path); tree \"row-activated\"",
     "RowSelected": "void on_x(); trampoline (GtkListBox*, GtkListBoxRow*, gpointer)",
@@ -42,7 +42,8 @@
         "handler": "on_clicked",
         "label": "Clicked",
         "kind": "Simple",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnClick"
       }
     ],
     "Entry": [
@@ -51,14 +52,16 @@
         "handler": "on_changed",
         "label": "Text changed",
         "kind": "Simple",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnChange"
       },
       {
         "signal": "activate",
         "handler": "on_activate",
         "label": "Enter pressed (activate)",
         "kind": "Simple",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnKeyPress"
       }
     ],
     "Checkbutton": [
@@ -67,7 +70,18 @@
         "handler": "on_toggled",
         "label": "Toggled",
         "kind": "Simple",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnClick"
+      }
+    ],
+    "ToggleButton": [
+      {
+        "signal": "toggled",
+        "handler": "on_toggled",
+        "label": "Toggled",
+        "kind": "Simple",
+        "builtin": false,
+        "lazarus": "OnClick"
       }
     ],
     "Radiobutton": [
@@ -76,7 +90,8 @@
         "handler": "on_toggled",
         "label": "Toggled",
         "kind": "Simple",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnClick"
       }
     ],
     "Combobox": [
@@ -85,7 +100,8 @@
         "handler": "on_changed",
         "label": "Selection changed",
         "kind": "Simple",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnChange"
       }
     ],
     "Listbox": [
@@ -94,7 +110,18 @@
         "handler": "on_row_selected",
         "label": "Row selected",
         "kind": "RowSelected",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnClick"
+      }
+    ],
+    "CheckListBox": [
+      {
+        "signal": "row-selected",
+        "handler": "on_row_selected",
+        "label": "Row selected",
+        "kind": "RowSelected",
+        "builtin": false,
+        "lazarus": "OnClick"
       }
     ],
     "Menubutton": [
@@ -103,7 +130,8 @@
         "handler": "on_clicked",
         "label": "Clicked",
         "kind": "Simple",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnClick"
       }
     ],
     "Canvas": [
@@ -112,7 +140,8 @@
         "handler": "on_draw",
         "label": "Draw (redraw)",
         "kind": "Draw",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnPaint"
       }
     ],
     "Scale": [
@@ -121,7 +150,8 @@
         "handler": "on_value_changed",
         "label": "Value changed",
         "kind": "Simple",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnChange"
       }
     ],
     "Scrollbar": [
@@ -130,7 +160,8 @@
         "handler": "on_value_changed",
         "label": "Value changed",
         "kind": "Simple",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnChange"
       }
     ],
     "Text": [
@@ -139,7 +170,8 @@
         "handler": "on_changed",
         "label": "Text changed",
         "kind": "BufferChanged",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnChange"
       }
     ],
     "Toplevel": [
@@ -148,7 +180,8 @@
         "handler": "on_delete_event",
         "label": "Window close (delete-event)",
         "kind": "DeleteEvent",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnClose"
       }
     ],
     "Spreadsheet": [
@@ -157,7 +190,8 @@
         "handler": "on_cell_changed",
         "label": "Cell text changed",
         "kind": "CellChanged",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnChange"
       }
     ],
     "StockChart": [
@@ -166,7 +200,8 @@
         "handler": "on_draw",
         "label": "Draw (redraw)",
         "kind": "Draw",
-        "builtin": true
+        "builtin": true,
+        "lazarus": "OnPaint"
       }
     ],
     "Memo": [
@@ -175,7 +210,8 @@
         "handler": "on_changed",
         "label": "Text changed",
         "kind": "BufferChanged",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnChange"
       }
     ],
     "Shape": [
@@ -184,7 +220,8 @@
         "handler": "on_draw",
         "label": "Draw (redraw)",
         "kind": "Draw",
-        "builtin": true
+        "builtin": true,
+        "lazarus": "OnPaint"
       }
     ],
     "Notebook": [
@@ -193,7 +230,8 @@
         "handler": "on_switch_page",
         "label": "Page switched",
         "kind": "SwitchPage",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnChange"
       }
     ],
     "ToolBar": [
@@ -202,7 +240,8 @@
         "handler": "on_clicked",
         "label": "Tool button clicked",
         "kind": "ItemClicked",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnClick"
       }
     ],
     "MenuBar": [
@@ -211,7 +250,8 @@
         "handler": "on_activate",
         "label": "Menu item activated",
         "kind": "ItemActivate",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnClick"
       }
     ],
     "SpinEdit": [
@@ -220,7 +260,8 @@
         "handler": "on_value_changed",
         "label": "Value changed",
         "kind": "Simple",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnChange"
       }
     ],
     "TrackBar": [
@@ -229,7 +270,8 @@
         "handler": "on_value_changed",
         "label": "Value changed",
         "kind": "Simple",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnChange"
       }
     ],
     "DateTimePicker": [
@@ -238,14 +280,16 @@
         "handler": "on_day_selected",
         "label": "Day selected",
         "kind": "Simple",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnChange"
       },
       {
         "signal": "month-changed",
         "handler": "on_month_changed",
         "label": "Month changed",
         "kind": "Simple",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnChange"
       }
     ],
     "ColorBox": [
@@ -254,7 +298,8 @@
         "handler": "on_color_set",
         "label": "Colour chosen",
         "kind": "Simple",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnChange"
       }
     ],
     "ListView": [
@@ -263,14 +308,16 @@
         "handler": "on_row_activated",
         "label": "Row activated (double-click)",
         "kind": "RowActivated",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnDblClick"
       },
       {
         "signal": "cursor-changed",
         "handler": "on_cursor_changed",
         "label": "Cursor moved",
         "kind": "Simple",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnSelectionChange"
       }
     ],
     "TreeView": [
@@ -279,14 +326,16 @@
         "handler": "on_row_activated",
         "label": "Row activated (double-click)",
         "kind": "RowActivated",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnDblClick"
       },
       {
         "signal": "cursor-changed",
         "handler": "on_cursor_changed",
         "label": "Cursor moved",
         "kind": "Simple",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnSelectionChange"
       }
     ],
     "StringGrid": [
@@ -295,14 +344,16 @@
         "handler": "on_row_activated",
         "label": "Row activated (double-click)",
         "kind": "RowActivated",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnDblClick"
       },
       {
         "signal": "cursor-changed",
         "handler": "on_cursor_changed",
         "label": "Cursor moved",
         "kind": "Simple",
-        "builtin": false
+        "builtin": false,
+        "lazarus": "OnSelectionChange"
       }
     ],
     "Plot": [
@@ -311,11 +362,12 @@
         "handler": "on_draw",
         "label": "Draw (redraw)",
         "kind": "Draw",
-        "builtin": true
+        "builtin": true,
+        "lazarus": "OnPaint"
       }
     ]
   },
-  "types_with_events": 27,
+  "types_with_events": 29,
   "types_without_events": {
     "Label": "Display-only: no widget-specific signal (mouse handlers still apply).",
     "Frame": "Container: no widget-specific signal \u2014 connect the signals of the widgets placed inside it.",
@@ -327,5 +379,5 @@
     "StatusBar": "Display-only: no widget-specific signal.",
     "ProgressBar": "Display-only: no widget-specific signal \u2014 set its fraction from another widget's handler."
   },
-  "type_count": 36
+  "type_count": 38
 }

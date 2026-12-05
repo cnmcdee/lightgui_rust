@@ -57,8 +57,8 @@ mod tests {
     fn counts_match_plan() {
         assert_eq!(WIDGET_COUNT, 562);
         assert_eq!(SECTION_COUNT, 11);
-        assert_eq!(PALETTE_TOTAL, 598);
-        assert_eq!(LIGHTGUI_PALETTE_COUNT, 36);
+        assert_eq!(PALETTE_TOTAL, 600);
+        assert_eq!(LIGHTGUI_PALETTE_COUNT, 38);
         assert_eq!(XFRAME_PALETTE_COUNT, 562);
         assert_eq!(SECTION_COUNTS.iter().sum::<usize>(), 562);
         assert_eq!(

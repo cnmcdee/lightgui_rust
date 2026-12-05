@@ -2,7 +2,7 @@
 //! extracts (generated from lightgui eb0b5fc; do not edit by hand).
 //!
 //! * `data/palette.json`: the frozen extract still carries the old
-//!   36 LightGUI types alongside the 562 XFrame widgets in 11
+//!   38 LightGUI types alongside the 562 XFrame widgets in 11
 //!   sections; the designer reads the XFrame part only — the GTK
 //!   palette is gone (see `palette_counts`).
 //! * `data/registry.json`: the 562 XFrame widgets with family, section,
@@ -40,7 +40,7 @@ fn parse_registry() -> serde_json::Value {
 /// (lightgui_count, xframe_count, total) as the designer sees the
 /// palette: XFrame-only, so the LightGUI count is always 0 and the
 /// total is the XFrame count (562). The extract still carries the old
-/// 36 LightGUI entries, but nothing in the designer reads them.
+/// 38 LightGUI entries, but nothing in the designer reads them.
 pub fn palette_counts() -> (usize, usize, usize) {
     let xf = xframe_entries().len();
     (0, xf, xf)

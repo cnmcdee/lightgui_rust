@@ -25,15 +25,15 @@ make check-registry | check-palette | check-props | check-events | check-indicat
 
 | Script | Source(s) | Output | Contents |
 |---|---|---|---|
-| `extract_registry.py` | `widgets/common/registry.h`, `widgets/components/`, `widgets/tools/sections.py`, `widgets/tools/gen_registry.py` | `data/registry.json` | 547 widgets: name, family, section, default size, header path |
-| `extract_palette.py` | `src/xframe_palette.h`, `src/model.h`, `data/registry.json` | `data/palette.json` | 583 palette entries: 36 LightGUI + 547 XFrame |
-| `extract_props.py` | `src/props.h`, `src/model.h` | `data/props.json` | 6 PropKinds, 9 enum tables, 35 per-type tables (99 props), common props |
-| `extract_events.py` | `src/events.h`, `src/model.h` | `data/events.json` | 10 EventKinds, 27 per-type tables (32 events), 9 no-events notes |
+| `extract_registry.py` | `widgets/common/registry.h`, `widgets/components/`, `widgets/tools/sections.py`, `widgets/tools/gen_registry.py` | `data/registry.json` | 562 widgets: name, family, section, default size, header path |
+| `extract_palette.py` | `src/xframe_palette.h`, `src/model.h`, `data/registry.json` | `data/palette.json` | 600 palette entries: 38 LightGUI + 562 XFrame |
+| `extract_props.py` | `src/props.h`, `src/model.h` | `data/props.json` | 6 PropKinds, 25 enum tables, 37 per-type tables (270 props), 35 common props |
+| `extract_events.py` | `src/events.h`, `src/model.h` | `data/events.json` | 10 EventKinds, 29 per-type tables (34 events), 9 no-events notes |
 | `extract_indicators.py` | `src/indicators.h` | `data/indicators.json` | 250 indicator catalog entries (name, group, plot kind, style, colour, defaults, function) |
 
 `common.py` holds the shared C++ parsing helpers (braced-initializer
 splitting, string literals, provenance stamping) and `parse_ktypes()`
-for the 36 LightGUI types in `src/model.h`. `extract_all.py` runs the
+for the 38 LightGUI types in `src/model.h`. `extract_all.py` runs the
 five extractors in dependency order. `check.py` re-derives each table
 fresh and deep-compares it against the committed JSON.
 
@@ -47,22 +47,23 @@ fresh and deep-compares it against the committed JSON.
   `sections.py`, and the `default_size()` rule, and fails if they
   disagree. The palette extractor verifies every entry against the
   registry (name set, index, section). Props/events verify full
-  coverage of the 36 `kTypes` keys. Indicators verify every referenced
+  coverage of the 38 `kTypes` keys. Indicators verify every referenced
   compute function is defined in the header.
 - **Counts are derived, never hard-coded.** The scripts fail loudly
   on any mismatch instead of warning.
 
-## Re-derived counts (lightgui eb0b5fc)
+## Re-derived counts (lightgui e474894)
 
-- Widgets: **547** — families Gtk 102, Ind 250, Inst 66, Stock 37,
-  T 90, X 2. (The survey's Stock 38 / Inst 67 counted the shared
-  non-widget headers `StockData.h` / `InstData.h`; the X family —
-  XGraph, XSpreadsheet — was omitted from its family table.)
+- Widgets: **562** — families Gtk 102, Ind 250, Inst 66, Stock 37,
+  T 90, X 17. (The survey's Stock 38 / Inst 67 counted the shared
+  non-widget headers `StockData.h` / `InstData.h`; the X family was
+  2 at survey time — XGraph, XSpreadsheet — and is 17 now with the
+  15 monitor widgets.)
 - Sections: 11 — Windows & Dialogs 28, Containers & Layout 34,
   Buttons 24, Display 33, Text & Entry 28, Choosers 10, Views &
-  Lists 17, Menus & Toolbars 16, Misc / X 4, Stock Market 287,
+  Lists 17, Menus & Toolbars 16, Misc / X 19, Stock Market 287,
   Instrumentation 66.
-- Palette: **583** = 36 LightGUI + 547 XFrame.
+- Palette: **600** = 38 LightGUI + 562 XFrame.
 - PropKinds: 6. EventKinds: **10**, not 11 as the survey stated
   (Simple, SwitchPage, RowActivated, RowSelected, BufferChanged,
   DeleteEvent, Draw, ItemClicked, ItemActivate, CellChanged).

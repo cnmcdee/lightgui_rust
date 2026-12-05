@@ -1,7 +1,7 @@
 {
   "_provenance": {
     "source_repo": "https://github.com/cnmcdee/lightgui",
-    "source_head": "eb0b5fc91a3eaafd9a8d1cc0ddd1a94165822a9b",
+    "source_head": "e474894bae32d9e73cd78b4971fcd516f53a0db2",
     "source_files": [
       "widgets/common/registry.h",
       "widgets/tools/gen_registry.py",
@@ -10,7 +10,7 @@
     ],
     "generated_by": "python3 tools/extract_registry.py",
     "regenerate": "make regen   (or: python3 tools/extract_registry.py)",
-    "note": "Generated from the C++ sources \u2014 do not edit by hand. 15 X* monitor widgets (indices 547-561) hand-added Dec 2026 pending the C port; `make check` reports them as drift until the C sources contain them."
+    "note": "Generated from the C++ sources \u2014 do not edit by hand."
   },
   "widget_count": 562,
   "section_count": 11,
@@ -141,8 +141,8 @@
       "family": "Gtk",
       "section": "Windows & Dialogs",
       "section_index": 0,
-      "default_w": 300,
-      "default_h": 220,
+      "default_w": 520,
+      "default_h": 260,
       "header": "widgets/components/GtkAboutDialog/GtkAboutDialog.h"
     },
     {
@@ -191,8 +191,8 @@
       "family": "Gtk",
       "section": "Choosers",
       "section_index": 5,
-      "default_w": 200,
-      "default_h": 90,
+      "default_w": 320,
+      "default_h": 240,
       "header": "widgets/components/GtkAppChooserWidget/GtkAppChooserWidget.h"
     },
     {
@@ -221,8 +221,8 @@
       "family": "Gtk",
       "section": "Windows & Dialogs",
       "section_index": 0,
-      "default_w": 300,
-      "default_h": 220,
+      "default_w": 320,
+      "default_h": 280,
       "header": "widgets/components/GtkAssistant/GtkAssistant.h"
     },
     {
@@ -261,8 +261,8 @@
       "family": "Gtk",
       "section": "Display",
       "section_index": 3,
-      "default_w": 200,
-      "default_h": 90,
+      "default_w": 260,
+      "default_h": 200,
       "header": "widgets/components/GtkCalendar/GtkCalendar.h"
     },
     {
@@ -321,8 +321,8 @@
       "family": "Gtk",
       "section": "Windows & Dialogs",
       "section_index": 0,
-      "default_w": 300,
-      "default_h": 220,
+      "default_w": 340,
+      "default_h": 240,
       "header": "widgets/components/GtkColorChooserDialog/GtkColorChooserDialog.h"
     },
     {
@@ -331,8 +331,8 @@
       "family": "Gtk",
       "section": "Choosers",
       "section_index": 5,
-      "default_w": 200,
-      "default_h": 90,
+      "default_w": 340,
+      "default_h": 260,
       "header": "widgets/components/GtkColorChooserWidget/GtkColorChooserWidget.h"
     },
     {
@@ -471,8 +471,8 @@
       "family": "Gtk",
       "section": "Windows & Dialogs",
       "section_index": 0,
-      "default_w": 300,
-      "default_h": 220,
+      "default_w": 360,
+      "default_h": 240,
       "header": "widgets/components/GtkFileChooserDialog/GtkFileChooserDialog.h"
     },
     {
@@ -481,8 +481,8 @@
       "family": "Gtk",
       "section": "Choosers",
       "section_index": 5,
-      "default_w": 200,
-      "default_h": 90,
+      "default_w": 340,
+      "default_h": 260,
       "header": "widgets/components/GtkFileChooserWidget/GtkFileChooserWidget.h"
     },
     {
@@ -521,8 +521,8 @@
       "family": "Gtk",
       "section": "Windows & Dialogs",
       "section_index": 0,
-      "default_w": 300,
-      "default_h": 220,
+      "default_w": 340,
+      "default_h": 240,
       "header": "widgets/components/GtkFontChooserDialog/GtkFontChooserDialog.h"
     },
     {
@@ -531,8 +531,8 @@
       "family": "Gtk",
       "section": "Choosers",
       "section_index": 5,
-      "default_w": 200,
-      "default_h": 90,
+      "default_w": 340,
+      "default_h": 260,
       "header": "widgets/components/GtkFontChooserWidget/GtkFontChooserWidget.h"
     },
     {
@@ -851,8 +851,8 @@
       "family": "Gtk",
       "section": "Windows & Dialogs",
       "section_index": 0,
-      "default_w": 300,
-      "default_h": 220,
+      "default_w": 360,
+      "default_h": 300,
       "header": "widgets/components/GtkPrintUnixDialog/GtkPrintUnixDialog.h"
     },
     {
@@ -981,8 +981,8 @@
       "family": "Gtk",
       "section": "Windows & Dialogs",
       "section_index": 0,
-      "default_w": 300,
-      "default_h": 220,
+      "default_w": 320,
+      "default_h": 300,
       "header": "widgets/components/GtkShortcutsWindow/GtkShortcutsWindow.h"
     },
     {
@@ -1111,8 +1111,8 @@
       "family": "Gtk",
       "section": "Views & Lists",
       "section_index": 6,
-      "default_w": 260,
-      "default_h": 180,
+      "default_w": 320,
+      "default_h": 200,
       "header": "widgets/components/GtkTreeView/GtkTreeView.h"
     },
     {
@@ -4781,8 +4781,8 @@
       "family": "T",
       "section": "Display",
       "section_index": 3,
-      "default_w": 200,
-      "default_h": 90,
+      "default_w": 260,
+      "default_h": 200,
       "header": "widgets/components/TCalendar/TCalendar.h"
     },
     {
@@ -4791,8 +4791,8 @@
       "family": "T",
       "section": "Windows & Dialogs",
       "section_index": 0,
-      "default_w": 300,
-      "default_h": 220,
+      "default_w": 320,
+      "default_h": 280,
       "header": "widgets/components/TCalendarDialog/TCalendarDialog.h"
     },
     {
@@ -4861,8 +4861,8 @@
       "family": "T",
       "section": "Windows & Dialogs",
       "section_index": 0,
-      "default_w": 300,
-      "default_h": 220,
+      "default_w": 520,
+      "default_h": 300,
       "header": "widgets/components/TColorDialog/TColorDialog.h"
     },
     {
@@ -5011,8 +5011,8 @@
       "family": "T",
       "section": "Windows & Dialogs",
       "section_index": 0,
-      "default_w": 300,
-      "default_h": 220,
+      "default_w": 380,
+      "default_h": 260,
       "header": "widgets/components/TFindDialog/TFindDialog.h"
     },
     {
@@ -5041,8 +5041,8 @@
       "family": "T",
       "section": "Windows & Dialogs",
       "section_index": 0,
-      "default_w": 300,
-      "default_h": 220,
+      "default_w": 320,
+      "default_h": 420,
       "header": "widgets/components/TFontDialog/TFontDialog.h"
     },
     {
@@ -5141,8 +5141,8 @@
       "family": "T",
       "section": "Views & Lists",
       "section_index": 6,
-      "default_w": 260,
-      "default_h": 180,
+      "default_w": 320,
+      "default_h": 200,
       "header": "widgets/components/TListView/TListView.h"
     },
     {
@@ -5201,8 +5201,8 @@
       "family": "T",
       "section": "Windows & Dialogs",
       "section_index": 0,
-      "default_w": 300,
-      "default_h": 220,
+      "default_w": 480,
+      "default_h": 240,
       "header": "widgets/components/TOpenPictureDialog/TOpenPictureDialog.h"
     },
     {
@@ -5221,8 +5221,8 @@
       "family": "T",
       "section": "Windows & Dialogs",
       "section_index": 0,
-      "default_w": 300,
-      "default_h": 220,
+      "default_w": 320,
+      "default_h": 400,
       "header": "widgets/components/TPageSetupDialog/TPageSetupDialog.h"
     },
     {
@@ -5281,8 +5281,8 @@
       "family": "T",
       "section": "Windows & Dialogs",
       "section_index": 0,
-      "default_w": 300,
-      "default_h": 220,
+      "default_w": 320,
+      "default_h": 300,
       "header": "widgets/components/TPrintDialog/TPrintDialog.h"
     },
     {
@@ -5331,8 +5331,8 @@
       "family": "T",
       "section": "Windows & Dialogs",
       "section_index": 0,
-      "default_w": 300,
-      "default_h": 220,
+      "default_w": 360,
+      "default_h": 260,
       "header": "widgets/components/TReplaceDialog/TReplaceDialog.h"
     },
     {
@@ -5351,8 +5351,8 @@
       "family": "T",
       "section": "Windows & Dialogs",
       "section_index": 0,
-      "default_w": 300,
-      "default_h": 220,
+      "default_w": 480,
+      "default_h": 240,
       "header": "widgets/components/TSavePictureDialog/TSavePictureDialog.h"
     },
     {
@@ -5381,8 +5381,8 @@
       "family": "T",
       "section": "Windows & Dialogs",
       "section_index": 0,
-      "default_w": 300,
-      "default_h": 220,
+      "default_w": 360,
+      "default_h": 260,
       "header": "widgets/components/TSelectDirectoryDialog/TSelectDirectoryDialog.h"
     },
     {
@@ -5471,8 +5471,8 @@
       "family": "T",
       "section": "Views & Lists",
       "section_index": 6,
-      "default_w": 260,
-      "default_h": 180,
+      "default_w": 360,
+      "default_h": 200,
       "header": "widgets/components/TStringGrid/TStringGrid.h"
     },
     {
@@ -5491,8 +5491,8 @@
       "family": "T",
       "section": "Windows & Dialogs",
       "section_index": 0,
-      "default_w": 300,
-      "default_h": 220,
+      "default_w": 340,
+      "default_h": 280,
       "header": "widgets/components/TTaskDialog/TTaskDialog.h"
     },
     {
@@ -5591,8 +5591,8 @@
       "family": "X",
       "section": "Misc / X",
       "section_index": 8,
-      "default_w": 260,
-      "default_h": 200,
+      "default_w": 200,
+      "default_h": 90,
       "header": "widgets/components/XArcGauge/XArcGauge.h"
     },
     {
@@ -5601,8 +5601,8 @@
       "family": "X",
       "section": "Misc / X",
       "section_index": 8,
-      "default_w": 360,
-      "default_h": 220,
+      "default_w": 260,
+      "default_h": 180,
       "header": "widgets/components/XCoreGrid/XCoreGrid.h"
     },
     {
@@ -5611,8 +5611,8 @@
       "family": "X",
       "section": "Misc / X",
       "section_index": 8,
-      "default_w": 220,
-      "default_h": 220,
+      "default_w": 200,
+      "default_h": 90,
       "header": "widgets/components/XDonutGauge/XDonutGauge.h"
     },
     {
@@ -5641,8 +5641,8 @@
       "family": "X",
       "section": "Misc / X",
       "section_index": 8,
-      "default_w": 260,
-      "default_h": 80,
+      "default_w": 200,
+      "default_h": 90,
       "header": "widgets/components/XLoadBadge/XLoadBadge.h"
     },
     {
@@ -5651,8 +5651,8 @@
       "family": "X",
       "section": "Misc / X",
       "section_index": 8,
-      "default_w": 200,
-      "default_h": 64,
+      "default_w": 150,
+      "default_h": 36,
       "header": "widgets/components/XMonitorButton/XMonitorButton.h"
     },
     {
@@ -5661,8 +5661,8 @@
       "family": "X",
       "section": "Misc / X",
       "section_index": 8,
-      "default_w": 420,
-      "default_h": 200,
+      "default_w": 260,
+      "default_h": 180,
       "header": "widgets/components/XMonitorGrid/XMonitorGrid.h"
     },
     {
@@ -5681,8 +5681,8 @@
       "family": "X",
       "section": "Misc / X",
       "section_index": 8,
-      "default_w": 480,
-      "default_h": 260,
+      "default_w": 200,
+      "default_h": 90,
       "header": "widgets/components/XProcessList/XProcessList.h"
     },
     {
@@ -5701,8 +5701,8 @@
       "family": "X",
       "section": "Misc / X",
       "section_index": 8,
-      "default_w": 360,
-      "default_h": 80,
+      "default_w": 260,
+      "default_h": 180,
       "header": "widgets/components/XStackBar/XStackBar.h"
     },
     {
@@ -5711,8 +5711,8 @@
       "family": "X",
       "section": "Misc / X",
       "section_index": 8,
-      "default_w": 320,
-      "default_h": 200,
+      "default_w": 200,
+      "default_h": 90,
       "header": "widgets/components/XSysBox/XSysBox.h"
     },
     {
@@ -5721,8 +5721,8 @@
       "family": "X",
       "section": "Misc / X",
       "section_index": 8,
-      "default_w": 280,
-      "default_h": 220,
+      "default_w": 200,
+      "default_h": 90,
       "header": "widgets/components/XTachometer/XTachometer.h"
     },
     {
@@ -5731,8 +5731,8 @@
       "family": "X",
       "section": "Misc / X",
       "section_index": 8,
-      "default_w": 320,
-      "default_h": 200,
+      "default_w": 200,
+      "default_h": 90,
       "header": "widgets/components/XTempHistory/XTempHistory.h"
     },
     {
@@ -5741,8 +5741,8 @@
       "family": "X",
       "section": "Misc / X",
       "section_index": 8,
-      "default_w": 320,
-      "default_h": 60,
+      "default_w": 200,
+      "default_h": 90,
       "header": "widgets/components/XUsageBar/XUsageBar.h"
     },
     {
@@ -5751,8 +5751,8 @@
       "family": "X",
       "section": "Misc / X",
       "section_index": 8,
-      "default_w": 120,
-      "default_h": 220,
+      "default_w": 200,
+      "default_h": 90,
       "header": "widgets/components/XVerticalBar/XVerticalBar.h"
     }
   ]

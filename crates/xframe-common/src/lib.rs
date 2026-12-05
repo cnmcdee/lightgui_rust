@@ -1,6 +1,6 @@
 //! Shared support for the XFrame half of the LightGUI Rust port.
 //!
-//! * `registry` — the 562-widget registry + 598-entry palette counts,
+//! * `registry` — the 562-widget registry + 600-entry palette counts,
 //!   code-generated at build time from `data/registry.json` and
 //!   `data/palette.json` (mirrors C++ `widgets/common/registry.h`).
 //! * `ico` — minimal BMP-format ICO decoder (mirrors `widgets/common/ico.h`).
