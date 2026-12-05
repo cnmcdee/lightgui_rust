@@ -900,6 +900,7 @@ dependencies = [
 name = "xframe-demo"
 version = "0.1.0"
 dependencies = [
+ "libc",
  "x11rb",
  "xframe-common",
  "xframe-core",

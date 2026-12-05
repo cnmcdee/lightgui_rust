@@ -417,6 +417,9 @@ pub struct MonitorWidget {
     pub sort_desc: bool,
     /// Selected process row, if any.
     pub selected: Option<usize>,
+    /// Substring filter on process name (case-insensitive) or pid
+    /// (empty = show all). Re-applied on every refresh.
+    pub filter: String,
     /// Load averages 1/5/15 min (`XLoadBadge`).
     pub loads: [f64; 3],
     /// Uptime, seconds (`XLoadBadge`).
@@ -456,6 +459,7 @@ impl MonitorWidget {
             sort_col: 2,
             sort_desc: true,
             selected: None,
+            filter: String::new(),
             loads: [0.0; 3],
             uptime_secs: 0,
             buttons: Vec::new(),
@@ -675,10 +679,43 @@ impl MonitorWidget {
     pub fn refresh_processes(&mut self) -> usize {
         let rows = read_processes(12);
         if !rows.is_empty() {
+            // Keep the selection by pid across the re-sort + filter.
+            let sel_pid = self.selected_pid();
             self.rows = rows;
             self.sort_rows();
+            self.apply_filter();
+            self.selected = sel_pid.and_then(|pid| self.rows.iter().position(|r| r.pid == pid));
         }
         self.rows.len()
+    }
+
+    /// Substring filter on process name (case-insensitive) or pid.
+    /// Applies to the rows currently loaded; the next refresh reloads
+    /// from /proc and re-applies it, so a host app that wants the
+    /// filter to take effect immediately should call
+    /// `refresh_processes` right after `set_filter`.
+    pub fn set_filter(&mut self, text: &str) {
+        self.filter = text.to_string();
+        self.apply_filter();
+    }
+
+    pub fn get_filter(&self) -> &str {
+        &self.filter
+    }
+
+    /// Pid of the selected row, if the selection is still valid.
+    pub fn selected_pid(&self) -> Option<u32> {
+        self.selected.and_then(|i| self.rows.get(i)).map(|r| r.pid)
+    }
+
+    fn apply_filter(&mut self) {
+        if self.filter.is_empty() {
+            return;
+        }
+        let f = self.filter.to_lowercase();
+        let needle = self.filter.clone();
+        self.rows
+            .retain(|r| r.name.to_lowercase().contains(&f) || r.pid.to_string().contains(&needle));
     }
 
     /// Sort rows by the current sort column/direction.
@@ -1807,6 +1844,29 @@ mod tests {
         m.sort_by(3); // MEM descending
         assert_eq!(m.rows[0].name, "c");
         assert!(!m.rows.is_empty());
+    }
+
+    #[test]
+    fn process_list_filter_and_selection() {
+        let mut m = MonitorWidget::new("ProcessList", "ProcessList", 0, 0, 480, 260);
+        m.rows = vec![
+            ProcRow { pid: 9, name: "btop".into(), cpu: 1.0, mem_mb: 5.0 },
+            ProcRow { pid: 3, name: "alpha".into(), cpu: 9.0, mem_mb: 1.0 },
+            ProcRow { pid: 5, name: "beta".into(), cpu: 5.0, mem_mb: 9.0 },
+        ];
+        m.set_filter("alp");
+        assert_eq!(m.rows.len(), 1);
+        assert_eq!(m.rows[0].pid, 3);
+        // Re-seed: an empty filter does not restore rows dropped by an
+        // earlier filter (the next refresh reloads them from /proc).
+        m.rows = vec![
+            ProcRow { pid: 9, name: "btop".into(), cpu: 1.0, mem_mb: 5.0 },
+            ProcRow { pid: 3, name: "alpha".into(), cpu: 9.0, mem_mb: 1.0 },
+        ];
+        m.selected = Some(1);
+        assert_eq!(m.selected_pid(), Some(3));
+        m.selected = Some(99);
+        assert_eq!(m.selected_pid(), None);
     }
 
     #[test]
