@@ -8,7 +8,7 @@
 //! normal GDK-managed window.
 //!
 //! The placed widgets are the real XFrame widgets
-//! (`xframe_widgets::create`, all 547 registry names), drawn through
+//! (`xframe_widgets::create`, all 562 registry names), drawn through
 //! `CtxTarget` exactly like the standalone layout drew them. GTK signals
 //! on the DrawingArea (draw, button-press/release, motion, key-press)
 //! drive the core; the core never polls X itself (GDK owns the event

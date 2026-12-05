@@ -15,7 +15,7 @@ The LightGUI visual designer on gtk-rs 0.18 (GTK 3.24) — a port of
   Palette clicks arm a widget for placement in-process — no selection
   file, no separate layout window.
 - **Widget palette** (`LightGUI — Widgets`, 250x780): the XFrame-only
-  **547-entry palette** — all 547 XFrame widgets in their 11 section
+  **562-entry palette** — all 562 XFrame widgets in their 11 section
   groups, built in code from `data/palette.json` with 16x16 `.ico`
   icons.
 - **Object Inspector** (`LightGUI — Object Inspector`, 340x700): its
@@ -47,8 +47,8 @@ inside this designer.
   migrated.
 - `lightgui-gen`: `File → Generate` writes a C++/XFrame project; the
   code window shows it.
-- `data/palette.json` (547 XFrame entries) and `data/registry.json`
-  (547 widgets) are embedded at compile time (`src/palette.rs`). The
+- `data/palette.json` (562 XFrame entries) and `data/registry.json`
+  (562 widgets) are embedded at compile time (`src/palette.rs`). The
   palette extract still carries the old 36 LightGUI entries, but the
   designer reads the XFrame part only.
 
@@ -68,7 +68,7 @@ cargo test -p lightgui-designer        # palette + seam tests, no display
 - `tests/palette.rs` — XFrame-only counts, 11 sections, families,
   registry cross-checks.
 - `tests/seam.rs` — Rust port of
-  `widgets/tests/test_layout_to_lightgui.py`: all 547 registry names
+  `widgets/tests/test_layout_to_lightgui.py`: all 562 registry names
   through the layout → `.fdj` converter (identity mapping now), real
   `lightgui-core` load, real `lightgui-gen` generate. With
   `LIGHTGUI_SEAM_CMAKE_BUILD=1` it also CMake-builds the generated
@@ -81,10 +81,10 @@ LIGHTGUI_SELFTEST=1 xvfb-run -a ./target/debug/lightgui-designer
 # -> SELFTEST PASS items=1, exit 0
 
 LIGHTGUI_PALETTE_SELFTEST=/tmp/pal.log xvfb-run -a ./target/debug/lightgui-designer
-# -> SUMMARY pass=547 fail=0, exit 0
+# -> SUMMARY pass=562 fail=0, exit 0
 
 LIGHTGUI_PALETTE_DUMP=/tmp/pal.txt xvfb-run -a ./target/debug/lightgui-designer
-# -> 547 XFRAME position lines
+# -> 562 XFRAME position lines
 ```
 
 `LIGHTGUI_ICONS` overrides the XFrame `.ico` directory.

@@ -3,7 +3,7 @@
 //! The GTK application itself lives in `main.rs` (binary). This library
 //! holds what can be tested without an X display:
 //! * `palette` — the embedded XFrame-only palette (`data/palette.json`:
-//!   547 XFrame entries, 11 sections) and the widget registry
+//!   562 XFrame entries, 11 sections) and the widget registry
 //!   (`data/registry.json`).
 //! * `seam` — the layout → LightGUI seam converter: an XFrame layout
 //!   text file becomes a `.fdj` project the designer opens. Identity

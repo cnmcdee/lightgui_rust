@@ -2,10 +2,10 @@
 //! extracts (generated from lightgui eb0b5fc; do not edit by hand).
 //!
 //! * `data/palette.json`: the frozen extract still carries the old
-//!   36 LightGUI types alongside the 547 XFrame widgets in 11
+//!   36 LightGUI types alongside the 562 XFrame widgets in 11
 //!   sections; the designer reads the XFrame part only — the GTK
 //!   palette is gone (see `palette_counts`).
-//! * `data/registry.json`: the 547 XFrame widgets with family, section,
+//! * `data/registry.json`: the 562 XFrame widgets with family, section,
 //!   default size and header path.
 
 /// The embedded palette extract (verbatim from `data/palette.json`).
@@ -39,7 +39,7 @@ fn parse_registry() -> serde_json::Value {
 
 /// (lightgui_count, xframe_count, total) as the designer sees the
 /// palette: XFrame-only, so the LightGUI count is always 0 and the
-/// total is the XFrame count (547). The extract still carries the old
+/// total is the XFrame count (562). The extract still carries the old
 /// 36 LightGUI entries, but nothing in the designer reads them.
 pub fn palette_counts() -> (usize, usize, usize) {
     let xf = xframe_entries().len();
@@ -62,7 +62,7 @@ pub fn palette_sections() -> Vec<PaletteSection> {
         .unwrap_or_default()
 }
 
-/// All 547 XFrame palette entries, in palette order.
+/// All 562 XFrame palette entries, in palette order.
 pub fn xframe_entries() -> Vec<XFrameEntry> {
     let v = parse_palette();
     v["xframe"]
@@ -79,7 +79,7 @@ pub fn xframe_entries() -> Vec<XFrameEntry> {
         .unwrap_or_default()
 }
 
-/// All 547 registry widget names, in registry order.
+/// All 562 registry widget names, in registry order.
 pub fn registry_names() -> Vec<String> {
     let v = parse_registry();
     v["widgets"]

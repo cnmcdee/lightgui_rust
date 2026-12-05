@@ -41,7 +41,7 @@ fn start_xvfb(display: &str) -> Option<Child> {
 }
 
 #[test]
-fn list_has_547_names() {
+fn list_has_562_names() {
     let out = Command::new(demo_bin())
         .arg("--list")
         .output()
@@ -49,11 +49,13 @@ fn list_has_547_names() {
     assert!(out.status.success());
     let text = String::from_utf8(out.stdout).unwrap();
     let names: Vec<&str> = text.lines().collect();
-    assert_eq!(names.len(), 547);
+    assert_eq!(names.len(), 562);
     assert!(names.contains(&"GtkButton"));
     assert!(names.contains(&"IndRSI"));
     assert!(names.contains(&"InstPressureGauge"));
     assert!(names.contains(&"XSpreadsheet"));
+    assert!(names.contains(&"XHistoryGraph"));
+    assert!(names.contains(&"XMonitorButton"));
     assert!(names.contains(&"GtkInvisible"));
 }
 

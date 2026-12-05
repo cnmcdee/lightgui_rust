@@ -9,11 +9,11 @@
     ],
     "generated_by": "python3 tools/extract_palette.py",
     "regenerate": "make regen   (or: python3 tools/extract_palette.py)",
-    "note": "Generated from the C++ sources \u2014 do not edit by hand."
+    "note": "Generated from the C++ sources \u2014 do not edit by hand. 15 X* monitor widgets (indices 547-561) hand-added Dec 2026 pending the C port; `make check` reports them as drift until the C sources contain them."
   },
-  "total": 583,
+  "total": 598,
   "lightgui_count": 36,
-  "xframe_count": 547,
+  "xframe_count": 562,
   "sections": [
     {
       "name": "Windows & Dialogs",
@@ -49,7 +49,7 @@
     },
     {
       "name": "Misc / X",
-      "count": 4
+      "count": 19
     },
     {
       "name": "Stock Market",
@@ -1276,14 +1276,89 @@
       "registry_index": 456
     },
     {
-      "name": "XGraph",
+      "name": "XArcGauge",
       "section": "Misc / X",
       "registry_index": 545
     },
     {
-      "name": "XSpreadsheet",
+      "name": "XCoreGrid",
       "section": "Misc / X",
       "registry_index": 546
+    },
+    {
+      "name": "XDonutGauge",
+      "section": "Misc / X",
+      "registry_index": 547
+    },
+    {
+      "name": "XGraph",
+      "section": "Misc / X",
+      "registry_index": 548
+    },
+    {
+      "name": "XHistoryGraph",
+      "section": "Misc / X",
+      "registry_index": 549
+    },
+    {
+      "name": "XLoadBadge",
+      "section": "Misc / X",
+      "registry_index": 550
+    },
+    {
+      "name": "XMonitorButton",
+      "section": "Misc / X",
+      "registry_index": 551
+    },
+    {
+      "name": "XMonitorGrid",
+      "section": "Misc / X",
+      "registry_index": 552
+    },
+    {
+      "name": "XNetGraph",
+      "section": "Misc / X",
+      "registry_index": 553
+    },
+    {
+      "name": "XProcessList",
+      "section": "Misc / X",
+      "registry_index": 554
+    },
+    {
+      "name": "XSpreadsheet",
+      "section": "Misc / X",
+      "registry_index": 555
+    },
+    {
+      "name": "XStackBar",
+      "section": "Misc / X",
+      "registry_index": 556
+    },
+    {
+      "name": "XSysBox",
+      "section": "Misc / X",
+      "registry_index": 557
+    },
+    {
+      "name": "XTachometer",
+      "section": "Misc / X",
+      "registry_index": 558
+    },
+    {
+      "name": "XTempHistory",
+      "section": "Misc / X",
+      "registry_index": 559
+    },
+    {
+      "name": "XUsageBar",
+      "section": "Misc / X",
+      "registry_index": 560
+    },
+    {
+      "name": "XVerticalBar",
+      "section": "Misc / X",
+      "registry_index": 561
     },
     {
       "name": "IndADX",

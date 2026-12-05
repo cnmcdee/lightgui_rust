@@ -6,9 +6,10 @@
 use crate::archetypes::*;
 use crate::graph::XGraph;
 use crate::spreadsheet::XSpreadsheet;
+use crate::monitor::MonitorWidget;
 use crate::widget::{Archetype, Widget};
 
-/// One of the 547 widgets: its registry row plus the archetype
+/// One of the 562 widgets: its registry row plus the archetype
 /// and kind the factory constructs.
 #[derive(Debug, Clone, Copy)]
 pub struct RegistryEntry {
@@ -25,7 +26,7 @@ pub struct RegistryEntry {
     pub line: Option<usize>,
 }
 
-/// All 547 widgets, in registry order.
+/// All 562 widgets, in registry order.
 pub static REGISTRY: &[RegistryEntry] = &[
     RegistryEntry { index: 0, name: "GtkAboutDialog", family: "Gtk", section: "Windows & Dialogs", section_index: 0, default_w: 520, default_h: 260, archetype: Archetype::Dialog, kind: "AboutDialog", line: None },
     RegistryEntry { index: 1, name: "GtkAccelLabel", family: "Gtk", section: "Display", section_index: 3, default_w: 180, default_h: 30, archetype: Archetype::Label, kind: "AccelLabel", line: None },
@@ -572,8 +573,23 @@ pub static REGISTRY: &[RegistryEntry] = &[
     RegistryEntry { index: 542, name: "TTreeView", family: "T", section: "Views & Lists", section_index: 6, default_w: 260, default_h: 180, archetype: Archetype::ListSel, kind: "TreeView", line: None },
     RegistryEntry { index: 543, name: "TUpDown", family: "T", section: "Buttons", section_index: 2, default_w: 150, default_h: 36, archetype: Archetype::Range, kind: "UpDown", line: None },
     RegistryEntry { index: 544, name: "TValueListEditor", family: "T", section: "Text & Entry", section_index: 4, default_w: 180, default_h: 30, archetype: Archetype::ListSel, kind: "ValueListEditor", line: None },
-    RegistryEntry { index: 545, name: "XGraph", family: "X", section: "Misc / X", section_index: 8, default_w: 320, default_h: 200, archetype: Archetype::Graph, kind: "XGraph", line: None },
-    RegistryEntry { index: 546, name: "XSpreadsheet", family: "X", section: "Misc / X", section_index: 8, default_w: 320, default_h: 200, archetype: Archetype::Spreadsheet, kind: "XSpreadsheet", line: None },
+    RegistryEntry { index: 545, name: "XArcGauge", family: "X", section: "Misc / X", section_index: 8, default_w: 260, default_h: 200, archetype: Archetype::Monitor, kind: "ArcGauge", line: None },
+    RegistryEntry { index: 546, name: "XCoreGrid", family: "X", section: "Misc / X", section_index: 8, default_w: 360, default_h: 220, archetype: Archetype::Monitor, kind: "CoreGrid", line: None },
+    RegistryEntry { index: 547, name: "XDonutGauge", family: "X", section: "Misc / X", section_index: 8, default_w: 220, default_h: 220, archetype: Archetype::Monitor, kind: "DonutGauge", line: None },
+    RegistryEntry { index: 548, name: "XGraph", family: "X", section: "Misc / X", section_index: 8, default_w: 320, default_h: 200, archetype: Archetype::Graph, kind: "XGraph", line: None },
+    RegistryEntry { index: 549, name: "XHistoryGraph", family: "X", section: "Misc / X", section_index: 8, default_w: 320, default_h: 200, archetype: Archetype::Monitor, kind: "HistoryGraph", line: None },
+    RegistryEntry { index: 550, name: "XLoadBadge", family: "X", section: "Misc / X", section_index: 8, default_w: 260, default_h: 80, archetype: Archetype::Monitor, kind: "LoadBadge", line: None },
+    RegistryEntry { index: 551, name: "XMonitorButton", family: "X", section: "Misc / X", section_index: 8, default_w: 200, default_h: 64, archetype: Archetype::Monitor, kind: "MonitorButton", line: None },
+    RegistryEntry { index: 552, name: "XMonitorGrid", family: "X", section: "Misc / X", section_index: 8, default_w: 420, default_h: 200, archetype: Archetype::Monitor, kind: "MonitorGrid", line: None },
+    RegistryEntry { index: 553, name: "XNetGraph", family: "X", section: "Misc / X", section_index: 8, default_w: 320, default_h: 200, archetype: Archetype::Monitor, kind: "NetGraph", line: None },
+    RegistryEntry { index: 554, name: "XProcessList", family: "X", section: "Misc / X", section_index: 8, default_w: 480, default_h: 260, archetype: Archetype::Monitor, kind: "ProcessList", line: None },
+    RegistryEntry { index: 555, name: "XSpreadsheet", family: "X", section: "Misc / X", section_index: 8, default_w: 320, default_h: 200, archetype: Archetype::Spreadsheet, kind: "XSpreadsheet", line: None },
+    RegistryEntry { index: 556, name: "XStackBar", family: "X", section: "Misc / X", section_index: 8, default_w: 360, default_h: 80, archetype: Archetype::Monitor, kind: "StackBar", line: None },
+    RegistryEntry { index: 557, name: "XSysBox", family: "X", section: "Misc / X", section_index: 8, default_w: 320, default_h: 200, archetype: Archetype::Monitor, kind: "SysBox", line: None },
+    RegistryEntry { index: 558, name: "XTachometer", family: "X", section: "Misc / X", section_index: 8, default_w: 280, default_h: 220, archetype: Archetype::Monitor, kind: "Tachometer", line: None },
+    RegistryEntry { index: 559, name: "XTempHistory", family: "X", section: "Misc / X", section_index: 8, default_w: 320, default_h: 200, archetype: Archetype::Monitor, kind: "TempHistory", line: None },
+    RegistryEntry { index: 560, name: "XUsageBar", family: "X", section: "Misc / X", section_index: 8, default_w: 320, default_h: 60, archetype: Archetype::Monitor, kind: "UsageBar", line: None },
+    RegistryEntry { index: 561, name: "XVerticalBar", family: "X", section: "Misc / X", section_index: 8, default_w: 120, default_h: 220, archetype: Archetype::Monitor, kind: "VerticalBar", line: None },
 ];
 
 /// Look a widget up by exact name (case-sensitive, as in C++).
@@ -597,6 +613,7 @@ pub fn create(name: &str) -> Option<Box<dyn Widget>> {
         Archetype::Instrument => Box::new(InstrumentWidget::new(e.name, e.kind, 0, 0, e.default_w, e.default_h)),
         Archetype::Label => Box::new(LabelWidget::new(e.name, e.kind, 0, 0, e.default_w, e.default_h)),
         Archetype::ListSel => Box::new(ListSelWidget::new(e.name, e.kind, 0, 0, e.default_w, e.default_h)),
+        Archetype::Monitor => Box::new(MonitorWidget::new(e.name, e.kind, 0, 0, e.default_w, e.default_h)),
         Archetype::Range => Box::new(RangeWidget::new(e.name, e.kind, 0, 0, e.default_w, e.default_h)),
         Archetype::Spreadsheet => Box::new(XSpreadsheet::new_widget(e.name, e.kind, 0, 0, e.default_w, e.default_h)),
         Archetype::Toggle => Box::new(ToggleWidget::new(e.name, e.kind, 0, 0, e.default_w, e.default_h)),

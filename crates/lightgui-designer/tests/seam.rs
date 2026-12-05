@@ -15,7 +15,7 @@ use lightgui_designer::seam::{convert, mapping_len, parse_layout};
 
 fn all_widgets_layout() -> String {
     let names = registry_names();
-    assert_eq!(names.len(), 547, "registry holds 547 widgets");
+    assert_eq!(names.len(), 562, "registry holds 562 widgets");
     let mut text = String::new();
     for (i, n) in names.iter().enumerate() {
         text.push_str(&format!(
@@ -34,12 +34,12 @@ fn all_widgets_layout() -> String {
 fn seam_convert_all_widgets() {
     let layout = all_widgets_layout();
     let (entries, errors) = parse_layout(&layout);
-    assert_eq!(entries.len(), 547, "all 547 registry names parse");
+    assert_eq!(entries.len(), 562, "all 562 registry names parse");
     assert_eq!(errors.len(), 1, "the malformed line warns once: {errors:?}");
 
     let res = convert(&entries, "XFrameLayout", "XFrame Layout");
-    assert_eq!(mapping_len(), 547, "identity mapping covers 547");
-    assert_eq!(res.mapped.len(), 547, "every registry name maps (identity)");
+    assert_eq!(mapping_len(), 562, "identity mapping covers 562");
+    assert_eq!(res.mapped.len(), 562, "every registry name maps (identity)");
     assert!(res.unmapped.is_empty(), "nothing unmapped");
     assert!(
         res.approx.is_empty(),
@@ -47,7 +47,7 @@ fn seam_convert_all_widgets() {
     );
     assert_eq!(
         res.project.widgets.len(),
-        547,
+        562,
         "one designer widget per mapped entry"
     );
 

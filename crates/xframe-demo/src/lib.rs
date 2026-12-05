@@ -47,7 +47,7 @@ pub fn register_styles(styles: &mut StyleManager) {
 }
 
 /// Open an 800x600 window, create the named registry widget (the REAL
-/// widget, one of the 14 archetypes, via `xframe_widgets::create`),
+/// widget, one of the 15 archetypes, via `xframe_widgets::create`),
 /// draw it, and run the event loop until Esc / `q` / window-close, or
 /// until `hold` seconds elapse when given. Returns the process exit
 /// code (0 normally, 2 for an unknown widget name).
@@ -77,7 +77,7 @@ pub fn run_widget_with_csv(
         Some(m) => m,
         None => {
             eprintln!("xframe-demo: unknown widget '{}'", name);
-            eprintln!("run `xframe-demo --list` for the 547 registry names");
+            eprintln!("run `xframe-demo --list` for the 562 registry names");
             return Ok(2);
         }
     };

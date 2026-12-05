@@ -1,5 +1,5 @@
 //! The [`Widget`] trait and the shared state machine — the common
-//! interface all 547 C++ widget classes share (`set_bounds`, `contains`,
+//! interface all 562 C++ widget classes share (`set_bounds`, `contains`,
 //! `get/set_text`, `get/set_visible`, `get/set_enabled`,
 //! `get/set_style_name`, `width`/`height`, `draw`, `on_button_press` /
 //! `on_button_release` / `on_key` / `on_motion`), plus the per-family
@@ -19,8 +19,8 @@ use xframe_core::{DrawTarget, Srgb, Style, StyleManager};
 
 use crate::state::{Key, Rect, WidgetState};
 
-/// One implementation per archetype (not 547 hand files). The registry
-/// maps each of the 547 widgets to one of these + a `kind` string.
+/// One implementation per archetype (not 562 hand files). The registry
+/// maps each of the 562 widgets to one of these + a `kind` string.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Archetype {
     Button,
@@ -39,11 +39,13 @@ pub enum Archetype {
     Graph,
     /// XSpreadsheet (own module).
     Spreadsheet,
+    /// Monitor widgets (own module: `monitor`).
+    Monitor,
 }
 
 impl Archetype {
-    /// All 14 archetypes, in registry order.
-    pub const ALL: [Archetype; 14] = [
+    /// All 15 archetypes, in registry order.
+    pub const ALL: [Archetype; 15] = [
         Archetype::Button,
         Archetype::Toggle,
         Archetype::Label,
@@ -58,6 +60,7 @@ impl Archetype {
         Archetype::Display,
         Archetype::Graph,
         Archetype::Spreadsheet,
+        Archetype::Monitor,
     ];
 
     pub fn name(&self) -> &'static str {
@@ -76,6 +79,7 @@ impl Archetype {
             Archetype::Display => "Display",
             Archetype::Graph => "Graph",
             Archetype::Spreadsheet => "Spreadsheet",
+            Archetype::Monitor => "Monitor",
         }
     }
 }

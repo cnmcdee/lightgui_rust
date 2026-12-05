@@ -1,5 +1,5 @@
 //! The widget registry — the public API over the generated table in
-//! [`registry_gen`] (547 widgets, driven by `data/registry.json`).
+//! [`registry_gen`] (562 widgets, driven by `data/registry.json`).
 //!
 //! [`create`] builds any widget by name at its registry default size;
 //! [`find`] looks a registry row up by exact name.
@@ -7,7 +7,7 @@
 pub use crate::registry_gen::{create, find, RegistryEntry, REGISTRY};
 pub use crate::widget::Archetype;
 
-/// All 547 registry names, in registry order.
+/// All 562 registry names, in registry order.
 pub fn names() -> Vec<&'static str> {
     REGISTRY.iter().map(|e| e.name).collect()
 }

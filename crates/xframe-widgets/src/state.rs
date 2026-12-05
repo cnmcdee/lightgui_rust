@@ -1,4 +1,4 @@
-//! Shared widget state — port of the fields every one of the 547 C++
+//! Shared widget state — port of the fields every one of the 562 C++
 //! widget classes carries (`x1_/y1_/x2_/y2_`, `visible_`, `enabled_`,
 //! `focused_`, `text_`, `style_name_`, `name_`, plus the `value_` /
 //! `min_` / `max_` triple the 150 valued widgets share).

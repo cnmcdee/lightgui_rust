@@ -39,7 +39,7 @@ fn start_xvfb(display: &str) -> Option<Child> {
 }
 
 #[test]
-fn palette_selftest_selects_all_547() {
+fn palette_selftest_selects_all_562() {
     let mut xvfb = match start_xvfb(":93") {
         Some(c) => c,
         None => {
@@ -64,12 +64,12 @@ fn palette_selftest_selects_all_547() {
         stdout.lines().rev().take(5).collect::<Vec<_>>().join("\n")
     );
     assert!(
-        stdout.contains("SELFTEST 547/547 selections OK"),
+        stdout.contains("SELFTEST 562/562 selections OK"),
         "last lines: {}",
         stdout.lines().rev().take(3).collect::<Vec<_>>().join("\n")
     );
-    // The selection file must hold the last widget (index 546).
+    // The selection file must hold the last widget (index 561).
     let sel_text = std::fs::read_to_string(&sel).expect("selection file");
-    assert!(sel_text.contains("546"), "selection file: {}", sel_text);
+    assert!(sel_text.contains("561"), "selection file: {}", sel_text);
     let _ = std::fs::remove_file(&sel);
 }

@@ -7,9 +7,9 @@ extracts of lightgui eb0b5fc) and emits:
   src/props_gen.rs    — enum tables + common props + per-type prop tables
   src/events_gen.rs   — per-type signal tables
 
-Classification: each of the 547 widgets maps to one ARCHETYPE
+Classification: each of the 562 widgets maps to one ARCHETYPE
 (Button/Toggle/Label/Entry/Range/ListSel/Container/Chart/Indicator/
-Instrument/Dialog/Display/Graph/Spreadsheet) plus a `kind` string the
+Instrument/Dialog/Display/Graph/Spreadsheet/Monitor) plus a `kind` string the
 archetype uses to specialise its draw/behaviour. Rules are name-based
 (GTK/Lazarus names ARE the semantic kind); family Ind is always
 Indicator, family X is the two outliers. Run:
@@ -59,6 +59,15 @@ def classify(w):
         return ("Graph", "XGraph", None)
     if name == "XSpreadsheet":
         return ("Spreadsheet", "XSpreadsheet", None)
+    if name in (
+        "XHistoryGraph", "XCoreGrid", "XNetGraph", "XTempHistory",
+        "XUsageBar", "XStackBar", "XVerticalBar", "XTachometer",
+        "XArcGauge", "XDonutGauge", "XProcessList", "XLoadBadge",
+        "XMonitorButton", "XMonitorGrid", "XSysBox",
+    ):
+        # The 15 btop-family monitor widgets (own module `monitor.rs`,
+        # one `MonitorWidget` struct, kind-dispatched like Instrument).
+        return ("Monitor", name[1:], None)
     if fam == "Stock":
         if name == "StockPriceLabel":
             return ("Label", "Price", None)
@@ -219,7 +228,7 @@ for w in reg["widgets"]:
 
 print("archetype counts:", dict(sorted(counts.items())))
 print("total:", len(entries))
-assert len(entries) == 547, len(entries)
+assert len(entries) == 562, len(entries)
 
 # factory arm per archetype: the constructor each archetype uses.
 FACTORY = {
@@ -237,6 +246,7 @@ FACTORY = {
     "Display": "DisplayWidget::new",
     "Graph": "XGraph::new_widget",
     "Spreadsheet": "XSpreadsheet::new_widget",
+    "Monitor": "MonitorWidget::new",
 }
 
 with open(os.path.join(OUT, "registry_gen.rs"), "w") as f:
@@ -247,8 +257,9 @@ with open(os.path.join(OUT, "registry_gen.rs"), "w") as f:
     f.write("use crate::archetypes::*;\n")
     f.write("use crate::graph::XGraph;\n")
     f.write("use crate::spreadsheet::XSpreadsheet;\n")
+    f.write("use crate::monitor::MonitorWidget;\n")
     f.write("use crate::widget::{Archetype, Widget};\n\n")
-    f.write("/// One of the 547 widgets: its registry row plus the archetype\n")
+    f.write("/// One of the 562 widgets: its registry row plus the archetype\n")
     f.write("/// and kind the factory constructs.\n")
     f.write("#[derive(Debug, Clone, Copy)]\n")
     f.write("pub struct RegistryEntry {\n")
@@ -264,7 +275,7 @@ with open(os.path.join(OUT, "registry_gen.rs"), "w") as f:
     f.write("    /// Def line this widget displays (multi-line defs only).\n")
     f.write("    pub line: Option<usize>,\n")
     f.write("}\n\n")
-    f.write("/// All 547 widgets, in registry order.\n")
+    f.write("/// All 562 widgets, in registry order.\n")
     f.write("pub static REGISTRY: &[RegistryEntry] = &[\n")
     for w, arch, kind, line in entries:
         line_s = "None" if line is None else f"Some({line})"

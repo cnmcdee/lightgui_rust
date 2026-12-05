@@ -1,8 +1,9 @@
 //! The 12 archetype widget implementations.
 //!
-//! Every one of the 547 widgets in `data/registry.json` is built from
-//! one of these archetypes (plus `XGraph` in `graph.rs` and
-//! `XSpreadsheet` in `spreadsheet.rs` for the two outliers). An
+//! Every one of the 562 widgets in `data/registry.json` is built from
+//! one of these archetypes (plus `XGraph` in `graph.rs`,
+//! `XSpreadsheet` in `spreadsheet.rs`, and the monitor widgets in
+//! `monitor.rs` for the outliers). An
 //! archetype is a state machine: bounds, visible/enabled/focused/
 //! pressed/hover, value/min/max, on_click, and the draw / button-press /
 //! release / motion / key handlers, following the C++ semantics surveyed

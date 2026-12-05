@@ -1,4 +1,4 @@
-//! Widget registry: 547 widgets in 11 sections, 6 families.
+//! Widget registry: 562 widgets in 11 sections, 6 families.
 //! Generated at build time from data/registry.json + data/palette.json.
 
 /// One registry entry. `default_w`/`default_h` are the palette default
@@ -55,12 +55,12 @@ mod tests {
 
     #[test]
     fn counts_match_plan() {
-        assert_eq!(WIDGET_COUNT, 547);
+        assert_eq!(WIDGET_COUNT, 562);
         assert_eq!(SECTION_COUNT, 11);
-        assert_eq!(PALETTE_TOTAL, 583);
+        assert_eq!(PALETTE_TOTAL, 598);
         assert_eq!(LIGHTGUI_PALETTE_COUNT, 36);
-        assert_eq!(XFRAME_PALETTE_COUNT, 547);
-        assert_eq!(SECTION_COUNTS.iter().sum::<usize>(), 547);
+        assert_eq!(XFRAME_PALETTE_COUNT, 562);
+        assert_eq!(SECTION_COUNTS.iter().sum::<usize>(), 562);
         assert_eq!(
             FAMILY_COUNTS,
             [
@@ -69,10 +69,10 @@ mod tests {
                 ("Ind", 250),
                 ("Stock", 37),
                 ("Inst", 66),
-                ("X", 2)
+                ("X", 17)
             ]
         );
-        assert_eq!(FAMILY_COUNTS.iter().map(|(_, n)| n).sum::<usize>(), 547);
+        assert_eq!(FAMILY_COUNTS.iter().map(|(_, n)| n).sum::<usize>(), 562);
     }
 
     #[test]
@@ -80,7 +80,7 @@ mod tests {
         let mut names: Vec<&str> = WIDGETS.iter().map(|w| w.name).collect();
         names.sort_unstable();
         names.dedup();
-        assert_eq!(names.len(), 547);
+        assert_eq!(names.len(), 562);
         assert_eq!(WIDGETS[0].name, "GtkAboutDialog");
         assert!(WIDGETS
             .iter()

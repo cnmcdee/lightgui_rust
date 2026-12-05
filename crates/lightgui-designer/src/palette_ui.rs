@@ -1,4 +1,4 @@
-//! XFrame-only palette: all 547 XFrame widgets in their 11 section
+//! XFrame-only palette: all 562 XFrame widgets in their 11 section
 //! groups, built in code (the `.ui` carries no palette buttons any
 //! more).
 //!

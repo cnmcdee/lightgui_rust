@@ -10,9 +10,9 @@
     ],
     "generated_by": "python3 tools/extract_registry.py",
     "regenerate": "make regen   (or: python3 tools/extract_registry.py)",
-    "note": "Generated from the C++ sources \u2014 do not edit by hand."
+    "note": "Generated from the C++ sources \u2014 do not edit by hand. 15 X* monitor widgets (indices 547-561) hand-added Dec 2026 pending the C port; `make check` reports them as drift until the C sources contain them."
   },
-  "widget_count": 547,
+  "widget_count": 562,
   "section_count": 11,
   "sections": [
     {
@@ -103,7 +103,7 @@
         38,
         38
       ],
-      "count": 4
+      "count": 19
     },
     {
       "index": 9,
@@ -132,7 +132,7 @@
     "Inst": 66,
     "Stock": 37,
     "T": 90,
-    "X": 2
+    "X": 17
   },
   "widgets": [
     {
@@ -5587,6 +5587,36 @@
     },
     {
       "index": 545,
+      "name": "XArcGauge",
+      "family": "X",
+      "section": "Misc / X",
+      "section_index": 8,
+      "default_w": 260,
+      "default_h": 200,
+      "header": "widgets/components/XArcGauge/XArcGauge.h"
+    },
+    {
+      "index": 546,
+      "name": "XCoreGrid",
+      "family": "X",
+      "section": "Misc / X",
+      "section_index": 8,
+      "default_w": 360,
+      "default_h": 220,
+      "header": "widgets/components/XCoreGrid/XCoreGrid.h"
+    },
+    {
+      "index": 547,
+      "name": "XDonutGauge",
+      "family": "X",
+      "section": "Misc / X",
+      "section_index": 8,
+      "default_w": 220,
+      "default_h": 220,
+      "header": "widgets/components/XDonutGauge/XDonutGauge.h"
+    },
+    {
+      "index": 548,
       "name": "XGraph",
       "family": "X",
       "section": "Misc / X",
@@ -5596,7 +5626,67 @@
       "header": "widgets/components/XGraph/XGraph.h"
     },
     {
-      "index": 546,
+      "index": 549,
+      "name": "XHistoryGraph",
+      "family": "X",
+      "section": "Misc / X",
+      "section_index": 8,
+      "default_w": 320,
+      "default_h": 200,
+      "header": "widgets/components/XHistoryGraph/XHistoryGraph.h"
+    },
+    {
+      "index": 550,
+      "name": "XLoadBadge",
+      "family": "X",
+      "section": "Misc / X",
+      "section_index": 8,
+      "default_w": 260,
+      "default_h": 80,
+      "header": "widgets/components/XLoadBadge/XLoadBadge.h"
+    },
+    {
+      "index": 551,
+      "name": "XMonitorButton",
+      "family": "X",
+      "section": "Misc / X",
+      "section_index": 8,
+      "default_w": 200,
+      "default_h": 64,
+      "header": "widgets/components/XMonitorButton/XMonitorButton.h"
+    },
+    {
+      "index": 552,
+      "name": "XMonitorGrid",
+      "family": "X",
+      "section": "Misc / X",
+      "section_index": 8,
+      "default_w": 420,
+      "default_h": 200,
+      "header": "widgets/components/XMonitorGrid/XMonitorGrid.h"
+    },
+    {
+      "index": 553,
+      "name": "XNetGraph",
+      "family": "X",
+      "section": "Misc / X",
+      "section_index": 8,
+      "default_w": 320,
+      "default_h": 200,
+      "header": "widgets/components/XNetGraph/XNetGraph.h"
+    },
+    {
+      "index": 554,
+      "name": "XProcessList",
+      "family": "X",
+      "section": "Misc / X",
+      "section_index": 8,
+      "default_w": 480,
+      "default_h": 260,
+      "header": "widgets/components/XProcessList/XProcessList.h"
+    },
+    {
+      "index": 555,
       "name": "XSpreadsheet",
       "family": "X",
       "section": "Misc / X",
@@ -5604,6 +5694,66 @@
       "default_w": 320,
       "default_h": 200,
       "header": "widgets/components/XSpreadsheet/XSpreadsheet.h"
+    },
+    {
+      "index": 556,
+      "name": "XStackBar",
+      "family": "X",
+      "section": "Misc / X",
+      "section_index": 8,
+      "default_w": 360,
+      "default_h": 80,
+      "header": "widgets/components/XStackBar/XStackBar.h"
+    },
+    {
+      "index": 557,
+      "name": "XSysBox",
+      "family": "X",
+      "section": "Misc / X",
+      "section_index": 8,
+      "default_w": 320,
+      "default_h": 200,
+      "header": "widgets/components/XSysBox/XSysBox.h"
+    },
+    {
+      "index": 558,
+      "name": "XTachometer",
+      "family": "X",
+      "section": "Misc / X",
+      "section_index": 8,
+      "default_w": 280,
+      "default_h": 220,
+      "header": "widgets/components/XTachometer/XTachometer.h"
+    },
+    {
+      "index": 559,
+      "name": "XTempHistory",
+      "family": "X",
+      "section": "Misc / X",
+      "section_index": 8,
+      "default_w": 320,
+      "default_h": 200,
+      "header": "widgets/components/XTempHistory/XTempHistory.h"
+    },
+    {
+      "index": 560,
+      "name": "XUsageBar",
+      "family": "X",
+      "section": "Misc / X",
+      "section_index": 8,
+      "default_w": 320,
+      "default_h": 60,
+      "header": "widgets/components/XUsageBar/XUsageBar.h"
+    },
+    {
+      "index": 561,
+      "name": "XVerticalBar",
+      "family": "X",
+      "section": "Misc / X",
+      "section_index": 8,
+      "default_w": 120,
+      "default_h": 220,
+      "header": "widgets/components/XVerticalBar/XVerticalBar.h"
     }
   ]
 }

@@ -1,4 +1,4 @@
-//! Palette data tests — no display needed. The live 547/547 drive
+//! Palette data tests — no display needed. The live 562/562 drive
 //! through the real buttons runs under Xvfb via the binary itself
 //! (`LIGHTGUI_PALETTE_SELFTEST=<log>`); see README.md.
 
@@ -10,20 +10,20 @@ use lightgui_designer::seam::mapping_len;
 #[test]
 fn palette_counts_are_xframe_only() {
     let (lg, xf, total) = palette_counts();
-    assert_eq!((lg, xf, total), (0, 547, 547));
+    assert_eq!((lg, xf, total), (0, 562, 562));
 }
 
 #[test]
-fn palette_sections_sum_to_547() {
+fn palette_sections_sum_to_562() {
     let sections = palette_sections();
     assert_eq!(sections.len(), 11);
     assert_eq!(
         sections.iter().map(|s| s.count).sum::<usize>(),
-        547,
-        "section counts sum to 547"
+        562,
+        "section counts sum to 562"
     );
     let entries = xframe_entries();
-    assert_eq!(entries.len(), 547);
+    assert_eq!(entries.len(), 562);
     for s in &sections {
         assert_eq!(
             entries.iter().filter(|e| e.section == s.name).count(),
@@ -49,7 +49,7 @@ fn palette_sections_sum_to_547() {
     from_registry.sort_unstable();
     assert_eq!(
         from_palette, from_registry,
-        "palette and registry hold the same 547 names"
+        "palette and registry hold the same 562 names"
     );
 }
 
@@ -61,13 +61,13 @@ fn registry_families_match_brief() {
     assert_eq!(fams["Ind"], 250);
     assert_eq!(fams["Stock"], 37);
     assert_eq!(fams["Inst"], 66);
-    assert_eq!(fams["X"], 2);
+    assert_eq!(fams["X"], 17);
 }
 
 #[test]
 fn seam_mapping_covers_the_whole_registry() {
     // Identity mapping: every registry name maps to itself.
-    assert_eq!(mapping_len(), 547);
+    assert_eq!(mapping_len(), 562);
     let names: std::collections::HashSet<String> = registry_names().into_iter().collect();
-    assert_eq!(names.len(), 547);
+    assert_eq!(names.len(), 562);
 }

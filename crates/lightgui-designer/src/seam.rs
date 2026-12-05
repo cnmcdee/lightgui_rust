@@ -5,7 +5,7 @@
 //! `<XFrameName> <x> <y> <width> <height>`. This converter builds a
 //! `.fdj` project the designer opens with File → Open. It is geometry
 //! and identity mapping only: the layout entry name IS the `.fdj` widget
-//! type (the XFrame class name), so every name in the 547-widget
+//! type (the XFrame class name), so every name in the 562-widget
 //! registry maps to itself. Names outside the registry have no
 //! designer equivalent and are reported in `unmapped`, never silently
 //! forced into a wrong type. `approx` is always empty — there are no
@@ -30,7 +30,7 @@ pub struct LayoutEntry {
 }
 
 /// Number of XFrame names the seam maps: every name in the registry,
-/// 547. Direct identity mapping — no table.
+/// 562. Direct identity mapping — no table.
 pub fn mapping_len() -> usize {
     registry_names().len()
 }

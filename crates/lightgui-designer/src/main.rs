@@ -4,7 +4,7 @@
 //! main window loads from the Glade file (embedded verbatim) via
 //! `GtkBuilder`; the palette, Object Inspector and code windows are
 //! separate top-level windows, parked in a cascade instead of over the
-//! canvas. The palette is the XFrame-only 547-entry palette (built in
+//! canvas. The palette is the XFrame-only 562-entry palette (built in
 //! code from `data/palette.json`). The canvas is a `GtkDrawingArea`
 //! (double-buffered FALSE) drawn on with x11rb by the XFrame-native
 //! core in `canvas.rs` — the placed widgets are the real XFrame widget
@@ -30,7 +30,7 @@
 //! Test hooks (same names as the C++ designer):
 //! * `LIGHTGUI_SELFTEST=1` — see `selftest::selftest_step`.
 //! * `LIGHTGUI_PALETTE_SELFTEST=<logpath>` — see
-//!   `selftest::palette_test_step` (547/547).
+//!   `selftest::palette_test_step` (562/562).
 //! * `LIGHTGUI_PALETTE_DUMP=<path>` — palette position dump.
 //! * `LIGHTGUI_ICONS=<dir>` — XFrame `.ico` directory.
 
@@ -216,7 +216,7 @@ fn main() {
         last_cmake_dir: String::new(),
     }));
 
-    // XFrame-only palette: the 547 XFrame entries in their sections,
+    // XFrame-only palette: the 562 XFrame entries in their sections,
     // built in code (the .ui carries no palette buttons any more).
     // Clicking one arms it for placement; the canvas click places it.
     palette_build_xframe_sections(&app, &palette_box);
@@ -491,7 +491,7 @@ fn main() {
                 .version(&crate::version::version_string())
                 .comments(
                     "Visual XFrame designer — Rust port of LightGUI.\n\
-                     547 widgets, four windows, GDB step debugger.",
+                     562 widgets, four windows, GDB step debugger.",
                 )
                 .website("https://github.com/cnmcdee/lightgui_rust")
                 .build();

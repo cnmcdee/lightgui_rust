@@ -1,7 +1,7 @@
 //! xframe-palette — the LightGUI selector palette on x11rb.
 //!
 //! A faithful port of `widgets/palette/main_palette.cpp`: a 380x880
-//! window listing all 547 registry widgets grouped into 11 sections
+//! window listing all 562 registry widgets grouped into 11 sections
 //! with headers (click to collapse/expand), each entry showing its
 //! 16x16 `.ico` icon + name. The window is 380 px wide and fixed that
 //! way (WM_NORMAL_HINTS min == max width); its height stays freely

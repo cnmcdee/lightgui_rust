@@ -2,7 +2,8 @@
 //!
 //! The icons are 16x16, 24/32bpp BMP-format ICOs (uncompressed), so no
 //! image library is needed. Pixels are RGBA, row-major, top-down.
-//! The 547 files live in `assets/icons/` (copied as-is from the C repo;
+//! The 562 files live in `assets/icons/` (547 copied as-is from the C
+//! repo plus 15 generated placeholders for the monitor widgets;
 //! see `assets/PROVENANCE.md`).
 
 use std::path::{Path, PathBuf};

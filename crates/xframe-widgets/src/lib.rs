@@ -1,8 +1,8 @@
 //! `xframe-widgets` — the Widget trait + state machine + one
-//! implementation per archetype for all 547 lightgui widgets.
+//! implementation per archetype for all 562 lightgui widgets.
 //!
-//! The 547 widgets in `data/registry.json` (lightgui `eb0b5fc`) are
-//! built from 14 archetypes ([`widget::Archetype`]), not 547 hand
+//! The 562 widgets in `data/registry.json` (lightgui `eb0b5fc`) are
+//! built from 15 archetypes ([`widget::Archetype`]), not 562 hand
 //! files: the registry ([`registry`]) maps each widget to an archetype
 //! + a `kind` string the archetype uses to specialise its draw and
 //! behaviour. The two outliers have their own modules: [`graph`]
@@ -25,6 +25,7 @@ pub mod events_gen;
 pub mod graph;
 pub mod icons;
 pub mod indicators;
+pub mod monitor;
 pub mod props;
 pub mod props_gen;
 pub mod registry;
@@ -38,6 +39,10 @@ pub use archetypes::{
     IndicatorWidget, InstrumentWidget, LabelWidget, ListSelWidget, RangeWidget, ToggleWidget,
 };
 pub use graph::{GraphSeries, PlotView, SeriesKind, XGraph, XGraphBar};
+pub use monitor::{
+    check_target, fmt_bytes, fmt_uptime, MonitorButtonState, MonitorStatus, MonitorTarget,
+    MonitorWidget, ProcRow, Segment, Series,
+};
 pub use csv::{bars_from_rows, date_to_epoch_nanos, parse_ohlcv_csv, OhlcvRow};
 pub use registry::{by_family, by_section, count_by_archetype, create, find, names, RegistryEntry, REGISTRY};
 pub use spreadsheet::{Cell, XSpreadsheet};

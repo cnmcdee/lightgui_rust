@@ -8,10 +8,10 @@
 //!   counts, window sizes), prints `SELFTEST PASS/FAIL`, and exits with
 //!   the result as the process exit code.
 //! * `LIGHTGUI_PALETTE_SELFTEST=<logpath>` — drives every palette
-//!   button through its real clicked handler: the 547 XFrame buttons
+//!   button through its real clicked handler: the 562 XFrame buttons
 //!   must each arm their name + index for canvas placement; one
 //!   `PASS`/`FAIL` line per entry plus a `SUMMARY` line, exit code 0
-//!   only when every entry passes (547/547).
+//!   only when every entry passes (562/562).
 //! * `LIGHTGUI_PALETTE_DUMP=<path>` — writes the palette position dump
 //!   and keeps running.
 
@@ -782,13 +782,13 @@ pub fn selftest_step(app: &Shared) {
         check(app.borrow().items.len() == 1, "canvas back to 1 widget");
     }
 
-    // Palette counts (the XFrame-only 547-entry palette).
+    // Palette counts (the XFrame-only 562-entry palette).
     {
         let a = app.borrow();
-        check(a.xframe_buttons.len() == 547, "547 XFrame palette buttons");
+        check(a.xframe_buttons.len() == 562, "562 XFrame palette buttons");
         check(
-            a.xframe_icons_attached == 547,
-            "547 XFrame palette icons attached",
+            a.xframe_icons_attached == 562,
+            "562 XFrame palette icons attached",
         );
     }
 

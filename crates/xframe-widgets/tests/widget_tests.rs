@@ -1,4 +1,4 @@
-//! xframe-widgets tests: state machine, the 547-widget factory,
+//! xframe-widgets tests: state machine, the 562-widget factory,
 //! ICO decoding, XGraph view math, XSpreadsheet formulas, and the
 //! indicator widget passthrough. Draw tests render into an
 //! `xframe_core::Canvas` (headless framebuffer).
@@ -130,9 +130,9 @@ fn list_select_and_keys() {
 // ---------------------------------------------------------------- factory / registry
 
 #[test]
-fn factory_creates_all_547() {
-    assert_eq!(REGISTRY.len(), 547);
-    assert_eq!(names().len(), 547);
+fn factory_creates_all_562() {
+    assert_eq!(REGISTRY.len(), 562);
+    assert_eq!(names().len(), 562);
     for e in REGISTRY {
         let w = create(e.name)
             .unwrap_or_else(|| panic!("factory failed for {}", e.name));
@@ -165,6 +165,7 @@ fn archetype_counts() {
     assert_eq!(count_by_archetype(Archetype::Display), 22);
     assert_eq!(count_by_archetype(Archetype::Graph), 1);
     assert_eq!(count_by_archetype(Archetype::Spreadsheet), 1);
+    assert_eq!(count_by_archetype(Archetype::Monitor), 15);
 }
 
 #[test]
@@ -174,7 +175,8 @@ fn family_and_section_counts() {
     assert_eq!(by_family("Inst").len(), 66);
     assert_eq!(by_family("Stock").len(), 37);
     assert_eq!(by_family("T").len(), 90);
-    assert_eq!(by_family("X").len(), 2);
+    assert_eq!(by_family("X").len(), 17);
+    assert_eq!(by_section("Misc / X").len(), 19);
     assert_eq!(by_section("Stock Market").len(), 287);
     assert_eq!(by_section("Instrumentation").len(), 66);
 }
@@ -241,7 +243,7 @@ fn set_bounds_moves_widgets_to_their_rect() {
 // ---------------------------------------------------------------- icons
 
 #[test]
-fn all_547_icons_decode() {
+fn all_562_icons_decode() {
     use xframe_widgets::icons::load_icon;
     let mut decoded = 0;
     let mut opaque_any = 0;
@@ -256,7 +258,7 @@ fn all_547_icons_decode() {
             opaque_any += 1;
         }
     }
-    assert_eq!(decoded, 547);
+    assert_eq!(decoded, 562);
     assert!(opaque_any > 500, "most icons should have opaque pixels");
 }
 

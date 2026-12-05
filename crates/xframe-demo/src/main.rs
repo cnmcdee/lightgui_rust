@@ -1,6 +1,6 @@
-//! xframe-demo — ONE generic demo binary for all 547 XFrame widgets.
+//! xframe-demo — ONE generic demo binary for all 562 XFrame widgets.
 //!
-//! Replaces the 547 identical ~40-line C++ demo mains
+//! Replaces the 562 identical ~40-line C++ demo mains
 //! (`widgets/components/*/main_*.cpp`): an 800x600 window, the
 //! `default` + `dark` styles registered (default active), and an event
 //! loop dispatching expose / button / motion / key / WM_DELETE_WINDOW
@@ -32,7 +32,7 @@ use std::process::ExitCode;
 use xframe_common::registry;
 
 fn usage() -> &'static str {
-    "usage: xframe-demo <WidgetName> [--dark] [--hold SECS] [--geometry X,Y,W,H] [--csv FILE] [--list]\n       xframe-demo --list   # print all 547 registry widget names"
+    "usage: xframe-demo <WidgetName> [--dark] [--hold SECS] [--geometry X,Y,W,H] [--csv FILE] [--list]\n       xframe-demo --list   # print all 562 registry widget names"
 }
 
 struct Args {
