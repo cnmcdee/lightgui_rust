@@ -1013,15 +1013,25 @@ impl MonitorWidget {
     }
 
     fn draw_net_graph(&self, target: &mut dyn DrawTarget, style: &Style) {
-        let below = self.draw_history_graph_extra(target, style, 16);
+        let below = self.draw_history_graph_extra(target, style, 28);
         let b = self.state.bounds;
         let down = self.series.first().map(|s| s.last()).unwrap_or(0.0);
         let up = self.series.get(1).map(|s| s.last()).unwrap_or(0.0);
-        let line = format!(
-            "Down {:.0} {}/s  total {}    Up {:.0} {}/s  total {}",
-            down, self.unit, fmt_bytes(self.totals.0), up, self.unit, fmt_bytes(self.totals.1)
+        // Two short lines: the one-line form overflows a 320px widget.
+        let down_line = format!(
+            "Down {:.0} {}/s  total {}",
+            down,
+            self.unit,
+            fmt_bytes(self.totals.0)
         );
-        draw_text_at(target, style, b.x + 6, below + 11, &line);
+        let up_line = format!(
+            "Up {:.0} {}/s  total {}",
+            up,
+            self.unit,
+            fmt_bytes(self.totals.1)
+        );
+        draw_text_at(target, style, b.x + 6, below + 11, &down_line);
+        draw_text_at(target, style, b.x + 6, below + 24, &up_line);
     }
 
     fn draw_temp_history(&self, target: &mut dyn DrawTarget, style: &Style) {
@@ -1037,14 +1047,10 @@ impl MonitorWidget {
             target.draw_line(x, ty, (x + 6).min(plot.x + plot.w), ty);
             x += 10;
         }
-        draw_text_colored(
-            target,
-            style,
-            plot.x + plot.w - 64,
-            ty - 2,
-            &format!("{:.0}°C limit", self.threshold),
-            RED,
-        );
+        // Left-aligned at the start of the line: right-aligning
+        // under-measures the ° glyph and the label clips at the border.
+        let tlabel = format!("{:.0}°C limit", self.threshold);
+        draw_text_colored(target, style, plot.x + 4, ty - 2, &tlabel, RED);
         // Current value, red when over the threshold.
         let cur = self.series.first().map(|s| s.last()).unwrap_or(0.0);
         let col = if cur > self.threshold { RED } else { INK };
@@ -1280,8 +1286,11 @@ impl MonitorWidget {
         let cx = b.x + b.w / 2;
         let cy = y + r + 4;
         // Face + coloured zone sectors (top semicircle: 180 -> 0).
+        // The face is the top half-disc only; a full-circle fill would
+        // paint a white half-disc over the widget background below the
+        // diameter line (and past the bottom border at small sizes).
         target.set_foreground(0xffffff);
-        target.fill_arc(cx - r, cy - r, 2 * r, 2 * r, 0, 360 * 64);
+        target.fill_arc(cx - r, cy - r, 2 * r, 2 * r, 0, 180 * 64);
         for (start, extent, col) in [
             (72.0, 108.0, GREEN_DIM),
             (27.0, 45.0, AMBER),
