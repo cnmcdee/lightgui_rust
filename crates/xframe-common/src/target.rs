@@ -15,7 +15,9 @@
 //! adapter unpacks the pixel and lets `DrawCtx` allocate it (cached
 //! per triple), so both sides agree on the colour.
 
-use x11rb::protocol::xproto::{ChangeGCAux, ConnectionExt};
+use std::collections::HashMap;
+
+use x11rb::protocol::xproto::{ChangeGCAux, ConnectionExt, Font};
 use xframe_core::draw::DrawTarget;
 use xframe_core::font::{FontMetrics, FontSource};
 
@@ -27,6 +29,13 @@ pub struct CtxTarget<'a> {
     fg: u32,
     line_width: u32,
     font_metrics: Option<FontMetrics>,
+    /// Sized bold fonts opened by `set_font_px`, keyed by
+    /// (pixel size, proportional).
+    sized_fonts: HashMap<(i32, bool), (Font, FontMetrics)>,
+    /// Font currently bound into the GC by `set_font_px`, if any.
+    sized_current: Option<Font>,
+    /// Base font metrics (the demo's 13 px font), resolved lazily.
+    base_metrics: Option<FontMetrics>,
 }
 
 impl<'a> CtxTarget<'a> {
@@ -36,6 +45,9 @@ impl<'a> CtxTarget<'a> {
             fg: 0,
             line_width: 1,
             font_metrics: None,
+            sized_fonts: HashMap::new(),
+            sized_current: None,
+            base_metrics: None,
         }
     }
 
@@ -45,6 +57,24 @@ impl<'a> CtxTarget<'a> {
             ((self.fg >> 8) & 0xff) as u8,
             (self.fg & 0xff) as u8,
         )
+    }
+
+    /// XLFD names for a sized bold font. Scalable core fonts load at
+    /// arbitrary pixel sizes when the point-size/resolution fields are
+    /// 0 (probed Dec 2026: `-misc-fixed-bold-r-normal--26-0-75-75-c-0-...`
+    /// renders a clean 26 px bold mono face; the old `--24-*` pattern
+    /// fails).
+    fn sized_font_names(px: i32, proportional: bool) -> Vec<String> {
+        if proportional {
+            vec![
+                format!("-adobe-helvetica-bold-r-normal--{px}-0-75-75-p-0-iso8859-1"),
+                format!("-urw-nimbus sans l-bold-r-normal--{px}-0-0-0-p-0-iso8859-1"),
+            ]
+        } else {
+            vec![format!(
+                "-misc-fixed-bold-r-normal--{px}-0-75-75-c-0-iso8859-1"
+            )]
+        }
     }
 
     /// The `DrawCtx` underneath, for the binary's own (non-widget) drawing.
@@ -64,6 +94,80 @@ impl DrawTarget for CtxTarget<'_> {
 
     fn set_font(&mut self, metrics: FontMetrics) {
         self.font_metrics = Some(metrics);
+    }
+
+    fn set_font_px(&mut self, px: i32, proportional: bool) -> Option<FontMetrics> {
+        let px = px.max(4);
+        if let Some((fid, m)) = self.sized_fonts.get(&(px, proportional)) {
+            let fid = *fid;
+            let m = *m;
+            let _ = self
+                .ctx
+                .x
+                .conn
+                .change_gc(self.ctx.gc, &ChangeGCAux::new().font(fid));
+            self.font_metrics = Some(m);
+            self.sized_current = Some(fid);
+            return Some(m);
+        }
+        for name in Self::sized_font_names(px, proportional) {
+            let Ok(fid) = self.ctx.x.open_font(&[name.as_str()]) else {
+                continue;
+            };
+            let Ok(cookie) = self.ctx.x.conn.query_font(fid) else {
+                continue;
+            };
+            let Ok(reply) = cookie.reply() else {
+                continue;
+            };
+            let metrics = FontMetrics {
+                ascent: reply.font_ascent as i32,
+                descent: reply.font_descent as i32,
+                char_width: reply.max_bounds.character_width as i32,
+            };
+            let _ = self
+                .ctx
+                .x
+                .conn
+                .change_gc(self.ctx.gc, &ChangeGCAux::new().font(fid));
+            self.sized_fonts.insert((px, proportional), (fid, metrics));
+            self.font_metrics = Some(metrics);
+            self.sized_current = Some(fid);
+            return Some(metrics);
+        }
+        None
+    }
+
+    fn restore_font(&mut self) {
+        if self.sized_current.take().is_none() {
+            return;
+        }
+        let _ = self.ctx.x.conn.change_gc(
+            self.ctx.gc,
+            &ChangeGCAux::new().font(self.ctx.font),
+        );
+        if self.base_metrics.is_none() {
+            self.base_metrics = self
+                .ctx
+                .x
+                .conn
+                .query_font(self.ctx.font)
+                .ok()
+                .and_then(|c| c.reply().ok())
+                .map(|r| FontMetrics {
+                    ascent: r.font_ascent as i32,
+                    descent: r.font_descent as i32,
+                    char_width: r.max_bounds.character_width as i32,
+                });
+        }
+        self.font_metrics = self.base_metrics;
+    }
+
+    fn text_width_current(&self, text: &str) -> i32 {
+        match self.sized_current {
+            Some(fid) => self.ctx.x.text_width(fid, text),
+            None => self.ctx.text_width(text),
+        }
     }
 
     fn fill_rect(&mut self, x: i32, y: i32, w: i32, h: i32) {

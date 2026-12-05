@@ -40,6 +40,24 @@ pub trait DrawTarget {
     fn text_width(&self, text: &str) -> i32;
     /// Metrics of the currently installed font, if any.
     fn font_metrics(&self) -> Option<FontMetrics>;
+    /// Install a bold font at `px` pixels (`proportional` selects a
+    /// proportional face, else monospace) for subsequent `draw_string`
+    /// calls, returning its metrics. Default: unsupported (returns
+    /// `None`); live X targets override it. This is the sized-font
+    /// plumbing for the Inst* proportions fix (audit Dec 2026): the
+    /// single 13 px demo font cannot render 16-32 px labels.
+    fn set_font_px(&mut self, px: i32, proportional: bool) -> Option<FontMetrics> {
+        let _ = (px, proportional);
+        None
+    }
+    /// Restore the font installed before the last `set_font_px` call
+    /// (the demo's base font). Default: no-op.
+    fn restore_font(&mut self) {}
+    /// Width of `text` in the font currently installed by `set_font_px`
+    /// (or the base font when none). Default: `text_width`.
+    fn text_width_current(&self, text: &str) -> i32 {
+        self.text_width(text)
+    }
     /// Blit `w` x `h` `0xRRGGBB` pixels at `(x, y)` (row-major).
     /// Default: one 1x1 fill per pixel; live targets override it.
     /// (C++ `ico.h` `rgba_to_ximage` + `XPutImage`.)
@@ -204,6 +222,111 @@ pub fn draw_text_at(
     target.set_font(metrics);
     target.set_foreground(style.text_color);
     target.draw_string(x, baseline_y, text);
+}
+
+/// Cap-height convention (audit Dec 2026): audit px numbers are cap
+/// heights; a core font's pixel size is cap / 0.72 (measured: an 18 px
+/// font renders ~13 px cap-height digits).
+pub fn cap_px(cap: i32) -> i32 {
+    (cap * 100 + 71) / 72
+}
+
+/// C++ `xf::draw_text_at` with a sized bold font: `cap` is the target
+/// cap height in px, `proportional` selects the proportional face.
+/// Falls back to the base-font `draw_text_at` when the target has no
+/// sized-font support. Restores the base font afterwards, so a
+/// following base-font draw still renders in the base font.
+pub fn draw_text_at_cap(
+    target: &mut (impl DrawTarget + ?Sized),
+    style: &Style,
+    x: i32,
+    baseline_y: i32,
+    text: &str,
+    cap: i32,
+    proportional: bool,
+) {
+    if text.is_empty() {
+        return;
+    }
+    if target.set_font_px(cap_px(cap), proportional).is_some() {
+        target.set_foreground(style.text_color);
+        target.draw_string(x, baseline_y, text);
+        target.restore_font();
+    } else {
+        draw_text_at(target, style, x, baseline_y, text);
+    }
+}
+
+/// `draw_text_centered` with a sized bold font. Width is measured in
+/// the sized font (exact extents), not the style's char-width estimate.
+pub fn draw_text_centered_cap(
+    target: &mut (impl DrawTarget + ?Sized),
+    style: &Style,
+    x1: i32,
+    y1: i32,
+    x2: i32,
+    y2: i32,
+    text: &str,
+    cap: i32,
+    proportional: bool,
+) {
+    if text.is_empty() {
+        return;
+    }
+    if let Some(m) = target.set_font_px(cap_px(cap), proportional) {
+        let tw = target.text_width_current(text);
+        let text_x = x1 + ((x2 - x1) - tw) / 2;
+        let text_y = y1 + ((y2 - y1) + m.ascent - m.descent) / 2;
+        target.set_foreground(style.text_color);
+        target.draw_string(text_x, text_y, text);
+        target.restore_font();
+    } else {
+        draw_text_centered(target, style, x1, y1, x2, y2, text);
+    }
+}
+
+/// Right-aligned sized text: `right_x` is the right edge, `baseline_y`
+/// the baseline.
+pub fn draw_text_right_cap(
+    target: &mut (impl DrawTarget + ?Sized),
+    style: &Style,
+    right_x: i32,
+    baseline_y: i32,
+    text: &str,
+    cap: i32,
+    proportional: bool,
+) {
+    if text.is_empty() {
+        return;
+    }
+    if target.set_font_px(cap_px(cap), proportional).is_some() {
+        let tw = target.text_width_current(text);
+        target.set_foreground(style.text_color);
+        target.draw_string(right_x - tw, baseline_y, text);
+        target.restore_font();
+    } else {
+        let tw = text_width(style, text);
+        draw_text_at(target, style, right_x - tw, baseline_y, text);
+    }
+}
+
+/// Width of `text` in a sized bold font (exact extents when the target
+/// supports sized fonts).
+pub fn text_width_cap(
+    target: &mut (impl DrawTarget + ?Sized),
+    text: &str,
+    cap: i32,
+    proportional: bool,
+) -> i32 {
+    if target.set_font_px(cap_px(cap), proportional).is_some() {
+        let w = target.text_width_current(text);
+        target.restore_font();
+        w
+    } else if proportional {
+        text.chars().count() as i32 * cap_px(cap) / 2
+    } else {
+        text.chars().count() as i32 * cap_px(cap)
+    }
 }
 
 /// C++ `xf::draw_checkmark`: two lines forming a tick, line width 2,
