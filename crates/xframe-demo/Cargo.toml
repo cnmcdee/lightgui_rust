@@ -14,3 +14,4 @@ xframe-common = { path = "../xframe-common" }
 xframe-core = { path = "../xframe-core" }
 xframe-widgets = { path = "../xframe-widgets" }
 x11rb = "0.13"
+libc = { workspace = true }  # monitor_disk_monitor: statvfs for live mount sizes
