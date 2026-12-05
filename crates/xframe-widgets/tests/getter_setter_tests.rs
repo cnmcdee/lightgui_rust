@@ -132,11 +132,11 @@ fn instrument_defaults_follow_cpp() {
     // Segment displays (C++ InstLedDigits1 / InstSeg14Display1).
     let d1 = InstrumentWidget::new("InstLedDigits1", "LedDigits1", 0, 0, 200, 90);
     assert_eq!(d1.get_seg7_lit_color(), Srgb::new(255, 60, 35));
-    assert_eq!(d1.get_seg7_dim_color(), Srgb::new(52, 14, 11));
+    assert_eq!(d1.get_seg7_dim_color(), Srgb::new(24, 15, 13));  // audit G5 Dec 2026: ghost segments dimmed
     assert_eq!(d1.get_seg_bg_color(), Srgb::new(12, 12, 14));
     let s14 = InstrumentWidget::new("InstSeg14Display1", "Seg14Display1", 0, 0, 200, 90);
     assert_eq!(s14.get_seg14_lit_color(), Srgb::new(255, 176, 0));
-    assert_eq!(s14.get_seg14_dim_color(), Srgb::new(60, 42, 8));
+    assert_eq!(s14.get_seg14_dim_color(), Srgb::new(26, 20, 10));  // audit G5 Dec 2026: ghost segments dimmed
     // LED / lamp per-kind colours + on state.
     let led = InstrumentWidget::new("InstLedRed", "LedRed", 0, 0, 200, 90);
     assert_eq!(led.get_led_color(), Srgb::new(220, 30, 30));

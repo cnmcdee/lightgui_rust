@@ -9,7 +9,7 @@
 //! release / motion / key handlers, following the C++ semantics surveyed
 //! in `widgets/common/` (see `widget.rs` for the shared helpers).
 
-use xframe_core::draw::{draw_checkmark, draw_polished, draw_text_at, draw_text_centered, draw_text_left, draw_triangle_down, draw_triangle_left, draw_triangle_right, draw_triangle_up, text_width};
+use xframe_core::draw::{draw_checkmark, draw_polished, draw_text_at, draw_text_at_cap, draw_text_centered, draw_text_centered_cap, draw_text_left, draw_text_right_cap, draw_triangle_down, draw_triangle_left, draw_triangle_right, draw_triangle_up, text_width, text_width_cap};
 use xframe_core::{DrawTarget, Srgb, Style, StyleManager};
 
 use crate::graph::{SeriesKind, XGraph};
@@ -2713,7 +2713,6 @@ fn inst_label(kind: &str, text: &str) -> String {
         "DigitalReadout" => "Readout".to_string(),
         "FlowMeter" => "Flow".to_string(),
         "LedBlue" => "BLUE".to_string(),
-        "LedDigits1" => "LedDigits".to_string(),
         "LedGreen" => "GREEN".to_string(),
         "LedRed" => "RED".to_string(),
         "Manometer" => "Manometer".to_string(),
@@ -2727,7 +2726,7 @@ fn inst_label(kind: &str, text: &str) -> String {
         "StackLight" => "STACK".to_string(),
         "TemperatureGauge" => "Temperature".to_string(),
         "VuMeter" => "VU".to_string(),
-        _ => format!("Inst{kind}"),
+        _ => String::new(),
     }
 }
 
@@ -2929,7 +2928,8 @@ fn draw_seg_char(
                     "k" => (x + t, y + h - t, midx, midy + t),
                     _ => (x + w - t, y + h - t, midx, midy + t),
                 };
-                target.set_line_width(t.max(1) as u32);
+                // Audit G5: diagonals thinner than the straight segments.
+                target.set_line_width((t * 2 / 3).max(2) as u32);
                 target.draw_line(x1, y1, x2, y2);
                 target.set_line_width(1);
             }
@@ -2957,7 +2957,7 @@ enum SegKind {
 #[allow(clippy::too_many_arguments)]
 fn draw_segment_display(
     target: &mut dyn DrawTarget,
-    style: &Style,
+    _style: &Style,
     b: Rect,
     label: &str,
     cells: &[char],
@@ -2974,14 +2974,14 @@ fn draw_segment_display(
     target.set_foreground(bezel);
     target.draw_rect(b.x, b.y, b.w - 1, b.h - 1);
     target.draw_rect(b.x + 2, b.y + 2, b.w - 5, b.h - 5);
-    let mut lst = style.clone();
-    lst.text_color = label_col;
-    draw_text_at(target, &lst, b.x + 6, b.y + 12, label);
+    // Audit G2/G4: no label band (the label was the class name); the
+    // digit cells fill 78% of the widget height, vertically centred.
+    let _ = (label, label_col);
     let n = cells.len().max(1) as i32;
     let ax = b.x + 6;
-    let ay = b.y + 16 + 4;
+    let ah = b.h * 78 / 100;
+    let ay = b.y + (b.h - ah) / 2;
     let aw = b.w - 12;
-    let ah = b.h - 16 - 10;
     if aw >= 10 && ah >= 10 {
         let gap = 4;
         let dp_w = if dp_after >= 0 { 8 } else { 0 };
@@ -3109,14 +3109,18 @@ fn draw_dial_gauge(
         );
         if i % 2 == 0 {
             let lab = inst_fmt(min + f * (max - min), 0);
-            let tw = text_width(style, &lab);
-            let lr = r as f64 - 26.0 * s;
-            draw_text_at(
+            let num_cap = (r / 7).max(14);
+            let num_asc = num_cap * 9 / 8;
+            let lr = r as f64 - num_cap as f64 - 14.0;
+            let tw = text_width_cap(target, &lab, num_cap, false);
+            draw_text_at_cap(
                 target,
                 style,
                 cx + (lr * ca) as i32 - tw / 2,
-                cy - (lr * sa) as i32 + 4,
+                cy - (lr * sa) as i32 + num_asc / 2,
                 &lab,
+                num_cap,
+                false,
             );
         }
     }
@@ -3136,21 +3140,26 @@ fn draw_dial_gauge(
     let hd = ((10.0 * s).round() as i32).max(2);
     target.fill_arc(cx - hd / 2, cy - hd / 2, hd, hd, 0, 360 * 64);
     let val = format!("{}{}", inst_fmt(value, 0), unit);
-    let vw = text_width(style, &val);
-    draw_text_at(
+    let vw = text_width_cap(target, &val, 18, false);
+    draw_text_at_cap(
         target,
         style,
         cx - vw / 2,
-        cy + r - (16.0 * s).round() as i32,
+        cy + r - 18,
         &val,
+        18,
+        false,
     );
-    let tw = text_width(style, label);
-    draw_text_at(
+    // Audit G3: title inside the dial, below the top numerals.
+    let tw = text_width_cap(target, label, 17, true);
+    draw_text_at_cap(
         target,
         style,
         cx - tw / 2,
-        b.y + (16.0 * s).round() as i32,
+        cy - (r as f64 * 0.43) as i32,
         label,
+        17,
+        true,
     );
     target.set_foreground(style.line_color);
     target.draw_rect(b.x, b.y, b.w, b.h);
@@ -3182,9 +3191,9 @@ fn draw_bar_meter(
     let sx = b.w as f64 / 720.0;
     let sy = b.h as f64 / 480.0;
     let bx = b.x + (24.0 * sx) as i32;
-    let by = b.y + (24.0 * sy) as i32;
+    let by = b.y + (40.0 * sy) as i32;
     let bw = (b.w as f64 - 48.0 * sx) as i32;
-    let bh = (b.h as f64 - 48.0 * sy) as i32;
+    let bh = (b.h as f64 - 64.0 * sy) as i32;
     target.set_foreground(face);
     target.fill_rect(bx, by, bw, bh);
     target.set_foreground(ink);
@@ -3213,17 +3222,19 @@ fn draw_bar_meter(
     target.set_line_width(1);
     for i in (0..=10).step_by(2) {
         let lab = inst_fmt(min + (i as f64 / 10.0) * (max - min), 0);
-        draw_text_at(
+        draw_text_at_cap(
             target,
             style,
             bx + bw + 6,
-            by + bh - ((i as f64 / 10.0) * bh as f64) as i32 + 4,
+            by + bh - ((i as f64 / 10.0) * bh as f64) as i32 + 9,
             &lab,
+            17,
+            false,
         );
     }
     let val = format!("{label}  {}", inst_fmt(value, 0));
-    let vw = text_width(style, &val);
-    draw_text_at(target, style, b.x + (b.w - vw) / 2, b.y + (16.0 * sy) as i32, &val);
+    let vw = text_width_cap(target, &val, 19, true);
+    draw_text_at_cap(target, style, b.x + (b.w - vw) / 2, b.y + (26.0 * sy) as i32, &val, 19, true);
     target.set_foreground(style.line_color);
     target.draw_rect(b.x, b.y, b.w, b.h);
 }
@@ -3283,12 +3294,14 @@ fn draw_flow_meter(
         target.draw_line(cx + hw, gy, cx + hw + (8.0 * sx) as i32, gy);
         if i % 2 == 0 {
             let lab = inst_fmt(f * 100.0, 0);
-            draw_text_at(
+            draw_text_at_cap(
                 target,
                 style,
                 cx + hw + (12.0 * sx) as i32,
-                gy + 4,
+                gy + 9,
                 &lab,
+                16,
+                false,
             );
         }
     }
@@ -3300,8 +3313,8 @@ fn draw_flow_meter(
     target.set_foreground(ink);
     target.draw_arc(cx - rx, fy - ry, 2 * rx, 2 * ry, 0, 360 * 64);
     let val = format!("{label}  {} L/min", inst_fmt(value, 0));
-    let vw = text_width(style, &val);
-    draw_text_at(target, style, b.x + (b.w - vw) / 2, b.y + (18.0 * sy) as i32, &val);
+    let vw = text_width_cap(target, &val, 18, true);
+    draw_text_at_cap(target, style, b.x + (b.w - vw) / 2, b.y + (26.0 * sy) as i32, &val, 18, true);
     target.set_foreground(style.line_color);
     target.draw_rect(b.x, b.y, b.w, b.h);
 }
@@ -3353,19 +3366,20 @@ fn draw_manometer(
         target.draw_line(lx - (8.0 * sx) as i32, gy, lx, gy);
         if i % 2 == 0 {
             let lab = inst_fmt(50.0 - (i as f64 / 10.0) * 100.0, 0);
-            let tw = text_width(style, &lab);
-            draw_text_at(
+            draw_text_right_cap(
                 target,
                 style,
-                lx - (12.0 * sx) as i32 - tw,
-                gy + 4,
+                lx - (12.0 * sx) as i32,
+                gy + 9,
                 &lab,
+                16,
+                false,
             );
         }
     }
     let val = format!("{label}  {} mm", inst_fmt(value, 0));
-    let vw = text_width(style, &val);
-    draw_text_at(target, style, b.x + (b.w - vw) / 2, b.y + (18.0 * sy) as i32, &val);
+    let vw = text_width_cap(target, &val, 18, true);
+    draw_text_at_cap(target, style, b.x + (b.w - vw) / 2, b.y + (26.0 * sy) as i32, &val, 18, true);
     target.set_foreground(style.line_color);
     target.draw_rect(b.x, b.y, b.w, b.h);
 }
@@ -3389,13 +3403,15 @@ fn draw_digital_readout(
     target.fill_rect(b.x, b.y, b.w, b.h);
     let sx = b.w as f64 / 720.0;
     let sy = b.h as f64 / 480.0;
-    let tw0 = text_width(style, label);
-    draw_text_at(
+    let tw0 = text_width_cap(target, label, 16, true);
+    draw_text_at_cap(
         target,
         style,
         b.x + (b.w - tw0) / 2,
-        b.y + (18.0 * sy) as i32,
+        b.y + (24.0 * sy) as i32,
         label,
+        16,
+        true,
     );
     let dx = b.x + (12.0 * sx) as i32;
     let dy = b.y + (30.0 * sy) as i32;
@@ -3415,12 +3431,15 @@ fn draw_digital_readout(
         };
     }
     totalw -= gap;
-    let scale = ((dw as f64 / totalw.max(1) as f64).min(dh as f64 / digh as f64)).min(1.0);
+    // Audit G4: digits fill the display (C: digh = 42% of display
+    // height). The old .min(1.0) cap froze them at 45x85 in a 696x438 panel.
+    let scale = (dw as f64 / totalw.max(1) as f64).min(dh as f64 / digh as f64);
+    let scale = scale.min(dh as f64 * 0.42 / digh as f64);
     let digw = ((digw as f64 * scale) as i32).max(2);
     let digh = ((digh as f64 * scale) as i32).max(2);
     let gap = ((gap as f64 * scale) as i32).max(1);
     let totalw = ((totalw as f64 * scale) as i32).max(1);
-    let t = ((8.0 * scale) as i32).max(1);
+    let t = (digh / 10).max(6);
     let mut tx = dx + (dw - totalw) / 2;
     let ty = dy + (dh - digh) / 2;
     for c in s.chars() {
@@ -3487,7 +3506,7 @@ fn draw_led(
     target.set_foreground(dark);
     target.fill_rect(cx - r - 8, cy - r - 8, 2 * r + 16, 2 * r + 16);
     let lead_top = cy + r + 8;
-    let lead_h = (b.y + b.h - (16.0 * sy) as i32 - lead_top).max(1);
+    let lead_h = (b.y + b.h - (44.0 * sy) as i32 - lead_top).max(1);
     target.set_foreground(lead);
     target.fill_rect(cx - 10, lead_top, 4, lead_h);
     target.fill_rect(cx + 6, lead_top, 4, lead_h);
@@ -3509,8 +3528,8 @@ fn draw_led(
         target.set_foreground(col);
         target.draw_arc(cx - r - 4, cy - r - 4, 2 * (r + 4), 2 * (r + 4), 0, 360 * 64);
     }
-    let tw = text_width(style, label);
-    draw_text_at(target, style, cx - tw / 2, b.y + b.h - (6.0 * sy) as i32, label);
+    let tw = text_width_cap(target, label, 28, true);
+    draw_text_at_cap(target, style, cx - tw / 2, b.y + b.h - (8.0 * sy) as i32, label, 28, true);
     target.set_foreground(style.line_color);
     target.draw_rect(b.x, b.y, b.w, b.h);
 }
@@ -3535,7 +3554,7 @@ fn draw_panel_lamp(
     target.fill_rect(b.x, b.y, b.w, b.h);
     let cx = (b.x + b.x + b.w) / 2;
     let cy = (b.y + b.y + b.h) / 2 - (8.0 * sy) as i32;
-    let r = (b.w.min(b.h) / 2 - 10).max(6);
+    let r = (b.w.min(b.h) / 2 - 30).max(6);
     let lr = (r - 8).max(4);
     target.set_foreground(bezel);
     target.fill_arc(cx - r, cy - r, 2 * r, 2 * r, 0, 360 * 64);
@@ -3559,8 +3578,8 @@ fn draw_panel_lamp(
         target.set_foreground(col);
         target.draw_arc(cx - lr - 4, cy - lr - 4, 2 * (lr + 4), 2 * (lr + 4), 0, 360 * 64);
     }
-    let tw = text_width(style, label);
-    draw_text_at(target, style, cx - tw / 2, b.y + b.h - (8.0 * sy) as i32, label);
+    let tw = text_width_cap(target, label, 17, true);
+    draw_text_at_cap(target, style, cx - tw / 2, b.y + b.h - (10.0 * sy) as i32, label, 17, true);
     target.set_foreground(style.line_color);
     target.draw_rect(b.x, b.y, b.w, b.h);
 }
@@ -3588,15 +3607,15 @@ fn draw_beacon(target: &mut dyn DrawTarget, style: &Style, b: Rect, label: &str,
     target.set_foreground(white);
     target.fill_rect(b.x, b.y, b.w, b.h);
     let cx = (b.x + b.x + b.w) / 2;
-    let base_y = b.y + b.h - (44.0 * sy) as i32;
+    let base_y = b.y + b.h - (72.0 * sy) as i32;
     let r = (b.w.min(b.h) / 3).max(10);
-    let cy = base_y - r + (10.0 * sy) as i32;
+    let cy = base_y - r - (6.0 * sy) as i32;
     target.set_foreground(dark);
     target.fill_rect(
         cx - (70.0 * sx) as i32,
         base_y,
         (140.0 * sx) as i32,
-        (22.0 * sy) as i32,
+        (28.0 * sy) as i32,
     );
     target.set_foreground(amber);
     target.fill_arc(cx - r, cy - r, 2 * r, 2 * r, 0, 360 * 64);
@@ -3623,12 +3642,12 @@ fn draw_beacon(target: &mut dyn DrawTarget, style: &Style, b: Rect, label: &str,
         cy - r - (36.0 * sy) as i32,
     );
     let rate = "FLASH 2 Hz";
-    let twr = text_width(style, rate);
+    let twr = text_width_cap(target, rate, 16, true);
     let mut rst = style.clone();
     rst.text_color = white;
-    draw_text_at(target, &rst, cx - twr / 2, base_y + (17.0 * sy) as i32, rate);
-    let tw = text_width(style, label);
-    draw_text_at(target, style, cx - tw / 2, b.y + b.h - (4.0 * sy) as i32, label);
+    draw_text_at_cap(target, &rst, cx - twr / 2, base_y + (21.0 * sy) as i32, rate, 16, true);
+    let tw = text_width_cap(target, label, 16, true);
+    draw_text_at_cap(target, style, cx - tw / 2, b.y + b.h - (8.0 * sy) as i32, label, 16, true);
     target.set_foreground(style.line_color);
     target.draw_rect(b.x, b.y, b.w, b.h);
 }
@@ -3682,27 +3701,33 @@ fn draw_stack_light(target: &mut dyn DrawTarget, style: &Style, b: Rect, label: 
         target.fill_rect(cx - tw2 / 2, y, tw2, th);
         target.set_foreground(outline);
         target.draw_rect(cx - tw2 / 2, y, tw2, th);
-        let tw = text_width(style, lab);
-        draw_text_at(
+        // Audit G6: tier letter white when lit, light grey when unlit.
+        let mut lst = style.clone();
+        lst.text_color = if *on { white } else { 0xC8C8C8 };
+        let tw = text_width_cap(target, lab, 24, false);
+        draw_text_at_cap(
             target,
-            style,
+            &lst,
             cx - tw2 / 2 + (tw2 - tw) / 2,
-            y + th / 2 + (5.0 * sy) as i32,
+            y + th / 2 + 8,
             lab,
+            24,
+            false,
         );
     }
     let pole_top = b.y + 8 + 2 * (th + 4) + th + 4;
-    let pole_bot = (pole_top + 1).max(b.y + b.h - (30.0 * sy) as i32);
+    // Audit G7: base raised so the 16 px STACK title clears it.
+    let pole_bot = (pole_top + 1).max(b.y + b.h - (48.0 * sy) as i32);
     target.set_foreground(dark);
     target.fill_rect(cx - 4, pole_top, 8, (pole_bot - pole_top).max(1));
     target.fill_rect(
         cx - (50.0 * sx) as i32,
-        b.y + b.h - (30.0 * sy) as i32,
+        b.y + b.h - (48.0 * sy) as i32,
         (100.0 * sx) as i32,
         (12.0 * sy) as i32,
     );
-    let tw = text_width(style, label);
-    draw_text_at(target, style, cx - tw / 2, b.y + b.h - (6.0 * sy) as i32, label);
+    let tw = text_width_cap(target, label, 16, true);
+    draw_text_at_cap(target, style, cx - tw / 2, b.y + b.h - (8.0 * sy) as i32, label, 16, true);
     target.set_foreground(style.line_color);
     target.draw_rect(b.x, b.y, b.w, b.h);
 }
@@ -3746,11 +3771,11 @@ fn draw_rgb_led(target: &mut dyn DrawTarget, style: &Style, b: Rect, label: &str
     let labs = ["R", "G", "B"];
     let on = [red_on, green_on, blue_on];
     let cols: [u32; 3] = [red_ch, green_ch, blue_ch];
-    let sq = (20.0 * sx) as i32;
-    let syy = b.y + b.h - (40.0 * sy) as i32;
+    let sq = (24.0 * sx) as i32;
+    let syy = b.y + b.h - (52.0 * sy) as i32;
     let cf = 0.08 + 0.92 * (bright.clamp(0, 100) as f64 / 100.0);
     for i in 0..3 {
-        let sxx = cx - (33.0 * sx) as i32 + (i as i32) * (24.0 * sx) as i32;
+        let sxx = cx - (39.0 * sx) as i32 + (i as i32) * (28.0 * sx) as i32;
         let ch = if on[i] {
             let c = cols[i];
             ((((c >> 16 & 0xff) as f64 * cf) as u32) << 16)
@@ -3763,17 +3788,12 @@ fn draw_rgb_led(target: &mut dyn DrawTarget, style: &Style, b: Rect, label: &str
         target.fill_rect(sxx, syy, sq, sq);
         target.set_foreground(outline);
         target.draw_rect(sxx, syy, sq, sq);
-        let twl = text_width(style, labs[i]);
-        draw_text_at(
-            target,
-            style,
-            sxx + (sq - twl) / 2,
-            syy + (15.0 * sy) as i32,
-            labs[i],
-        );
+        let mut lst = style.clone();
+        lst.text_color = white;
+        draw_text_centered_cap(target, &lst, sxx, syy, sxx + sq, syy + sq, labs[i], 14, true);
     }
-    let tw = text_width(style, label);
-    draw_text_at(target, style, cx - tw / 2, b.y + b.h - (6.0 * sy) as i32, label);
+    let tw = text_width_cap(target, label, 16, true);
+    draw_text_at_cap(target, style, cx - tw / 2, b.y + b.h - (8.0 * sy) as i32, label, 16, true);
     target.set_foreground(style.line_color);
     target.draw_rect(b.x, b.y, b.w, b.h);
 }
@@ -3795,7 +3815,7 @@ fn tank_mark_h(
 ) {
     target.set_foreground(col);
     target.draw_line(x1, gy, x2, gy);
-    draw_text_at(target, style, lab_x, gy + 4, lab);
+    draw_text_at_cap(target, style, lab_x, gy + 9, lab, 14, true);
 }
 
 /// Vertical tank, C++ `InstVerticalTankLevel::draw`: pale tank with a
@@ -3839,12 +3859,14 @@ fn draw_vertical_tank(
         let gy = ty + th - (th * v / 100);
         target.set_foreground(grid);
         target.draw_line(tx + tw + 4, gy, tx + tw + (14.0 * sx) as i32, gy);
-        draw_text_at(
+        draw_text_at_cap(
             target,
             style,
             tx + tw + (18.0 * sx) as i32,
-            gy + 4,
+            gy + 9,
             &v.to_string(),
+            16,
+            false,
         );
     }
     for (pct, col, lab) in [
@@ -3866,13 +3888,15 @@ fn draw_vertical_tank(
         );
     }
     let pct = format!("{}%", inst_fmt(level, 0));
-    let pw2 = text_width(style, &pct);
-    draw_text_at(
+    let pw2 = text_width_cap(target, &pct, 18, false);
+    draw_text_at_cap(
         target,
         style,
         tx + (tw - pw2) / 2,
-        ty + th + (18.0 * sy) as i32,
+        ty + th + (26.0 * sy) as i32,
         &pct,
+        18,
+        false,
     );
     draw_text_at(target, style, b.x + 8, b.y + (16.0 * sy) as i32, label);
     target.set_foreground(if hovered { hover } else { style.line_color });
@@ -3898,16 +3922,20 @@ fn draw_horizontal_tank(
     red: u32,
     hover: u32,
 ) {
-    let sx = b.w as f64 / 720.0;
+    let _sx = b.w as f64 / 720.0;
     let sy = b.h as f64 / 480.0;
     target.set_foreground(white);
     target.fill_rect(b.x, b.y, b.w, b.h);
-    let tx = b.x + (40.0 * sx) as i32;
-    let ty = b.y + (90.0 * sy) as i32;
-    let tw = (b.w as f64 - 180.0 * sx) as i32;
     let th = (150.0 * sy) as i32;
+    let tx = b.x + th / 2 + 12;
+    let ty = b.y + (90.0 * sy) as i32;
+    let tw = (b.w - th - 24).max(10);
+    // Pale capsule: body rect + two half-disc fills (audit G7: the
+    // left cap no longer sticks out past the widget edge).
     target.set_foreground(pale);
     target.fill_rect(tx, ty, tw, th);
+    target.fill_arc(tx - th / 2, ty, th, th, 90 * 64, 180 * 64);
+    target.fill_arc(tx + tw - th / 2, ty, th, th, 270 * 64, 180 * 64);
     let fw = (tw as f64 * level / 100.0) as i32;
     if fw > 0 {
         target.set_foreground(fill);
@@ -3923,8 +3951,8 @@ fn draw_horizontal_tank(
         target.set_foreground(grid);
         target.draw_line(gx, ty + th + (4.0 * sy) as i32, gx, ty + th + (14.0 * sy) as i32);
         let lab = v.to_string();
-        let lw = text_width(style, &lab);
-        draw_text_at(target, style, gx - lw / 2, ty + th + (28.0 * sy) as i32, &lab);
+        let lw = text_width_cap(target, &lab, 16, false);
+        draw_text_at_cap(target, style, gx - lw / 2, ty + th + (32.0 * sy) as i32, &lab, 16, false);
     }
     for (pct, col, lab) in [
         (95.0, red, "HI-HI"),
@@ -3935,15 +3963,18 @@ fn draw_horizontal_tank(
         let gx = tx + (tw as f64 * pct / 100.0) as i32;
         target.set_foreground(col);
         target.draw_line(gx, ty, gx, ty + th);
-        draw_text_at(target, style, gx + 4, ty - (8.0 * sy) as i32, lab);
+        draw_text_at_cap(target, style, gx + 4, ty - (10.0 * sy) as i32, lab, 14, true);
     }
     let pct = format!("{}%", inst_fmt(level, 0));
-    draw_text_at(
+    let pw = text_width_cap(target, &pct, 18, false);
+    draw_text_at_cap(
         target,
         style,
-        tx + tw + (12.0 * sx) as i32,
-        ty + th / 2 + 4,
+        tx + (tw - pw) / 2,
+        ty + th + (58.0 * sy) as i32,
         &pct,
+        18,
+        false,
     );
     draw_text_at(target, style, b.x + 8, b.y + (16.0 * sy) as i32, label);
     target.set_foreground(if hovered { hover } else { style.line_color });
@@ -4002,12 +4033,14 @@ fn draw_spherical_tank(
         let gy = cy + r - (2.0 * r as f64 * v as f64 / 100.0) as i32;
         target.set_foreground(grid);
         target.draw_line(cx + r + (4.0 * sx) as i32, gy, cx + r + (14.0 * sx) as i32, gy);
-        draw_text_at(
+        draw_text_at_cap(
             target,
             style,
             cx + r + (18.0 * sx) as i32,
-            gy + 4,
+            gy + 9,
             &v.to_string(),
+            16,
+            false,
         );
     }
     for (pct, col, lab) in [
@@ -4017,16 +4050,20 @@ fn draw_spherical_tank(
         (5.0, red, "LO-LO"),
     ] {
         let gy = cy + r - (2.0 * r as f64 * pct / 100.0) as i32;
-        tank_mark_h(target, style, cx - r, cx + r, gy, col, lab, cx - r - (52.0 * sx) as i32);
+        target.set_foreground(col);
+        target.draw_line(cx - r, gy, cx + r, gy);
+        draw_text_right_cap(target, style, cx - r - (8.0 * sx) as i32, gy + 9, lab, 14, true);
     }
     let pct = format!("{}%", inst_fmt(level, 0));
-    let pw2 = text_width(style, &pct);
-    draw_text_at(
+    let pw2 = text_width_cap(target, &pct, 18, false);
+    draw_text_at_cap(
         target,
         style,
         cx - pw2 / 2,
-        cy - r - (16.0 * sy) as i32,
+        cy - r - (18.0 * sy) as i32,
         &pct,
+        18,
+        false,
     );
     draw_text_at(target, style, b.x + 8, b.y + (16.0 * sy) as i32, label);
     target.set_foreground(if hovered { hover } else { style.line_color });
@@ -4080,12 +4117,14 @@ fn draw_level_column(
             gy,
         );
         if v % 25 == 0 {
-            draw_text_at(
+            draw_text_at_cap(
                 target,
                 style,
                 tx + tw + (24.0 * sx) as i32,
-                gy + 4,
+                gy + 9,
                 &v.to_string(),
+                16,
+                false,
             );
         }
     }
@@ -4098,7 +4137,7 @@ fn draw_level_column(
         let gy = ty + th - (th as f64 * pct / 100.0) as i32;
         target.set_foreground(col);
         target.draw_line(tx - (6.0 * sx) as i32, gy, tx, gy);
-        draw_text_at(target, style, tx - (52.0 * sx) as i32, gy + 4, lab);
+        draw_text_right_cap(target, style, tx - (10.0 * sx) as i32, gy + 9, lab, 14, true);
     }
     let fy = ty + th - (th as f64 * level / 100.0) as i32;
     target.set_foreground(red);
@@ -4110,13 +4149,15 @@ fn draw_level_column(
         (10.0 * sy) as i32,
     );
     let pct = format!("{}%", inst_fmt(level, 0));
-    let pw2 = text_width(style, &pct);
-    draw_text_at(
+    let pw2 = text_width_cap(target, &pct, 18, false);
+    draw_text_at_cap(
         target,
         style,
         tx + (tw - pw2) / 2,
-        ty + th + (18.0 * sy) as i32,
+        ty + th + (26.0 * sy) as i32,
         &pct,
+        18,
+        false,
     );
     draw_text_at(target, style, b.x + 8, b.y + (16.0 * sy) as i32, label);
     target.set_foreground(if hovered { hover } else { style.line_color });
@@ -4149,7 +4190,7 @@ fn draw_sight_glass(
     target.fill_rect(b.x, b.y, b.w, b.h);
     let tx = b.x + (120.0 * sx) as i32;
     let ty = b.y + (40.0 * sy) as i32;
-    let tw = (40.0 * sx) as i32;
+    let tw = (64.0 * sx) as i32;
     let th = (360.0 * sy) as i32;
     target.set_foreground(steel);
     target.fill_rect(
@@ -4187,8 +4228,7 @@ fn draw_sight_glass(
         );
         if v % 25 == 0 {
             let lab = v.to_string();
-            let lw = text_width(style, &lab);
-            draw_text_at(target, style, tx - (52.0 * sx) as i32 - lw + 24, gy + 4, &lab);
+            draw_text_right_cap(target, style, tx - (8.0 * sx) as i32, gy + 9, &lab, 16, false);
         }
     }
     for (pct, col, lab) in [
@@ -4200,15 +4240,17 @@ fn draw_sight_glass(
         let gy = ty + th - (th as f64 * pct / 100.0) as i32;
         target.set_foreground(col);
         target.draw_line(tx, gy, tx + tw, gy);
-        draw_text_at(target, style, tx + tw + (10.0 * sx) as i32, gy + 4, lab);
+        draw_text_at_cap(target, style, tx + tw + (10.0 * sx) as i32, gy + 9, lab, 14, true);
     }
     let pct = format!("{}%", inst_fmt(level, 0));
-    draw_text_at(
+    draw_text_at_cap(
         target,
         style,
         tx + tw + (10.0 * sx) as i32,
-        ty + th + (34.0 * sy) as i32,
+        ty + th + (40.0 * sy) as i32,
         &pct,
+        18,
+        false,
     );
     draw_text_at(target, style, b.x + 8, b.y + (16.0 * sy) as i32, label);
     target.set_foreground(if hovered { hover } else { style.line_color });
@@ -4255,12 +4297,14 @@ fn draw_level_transmitter(
         let gy = ty + th - (th * v / 100);
         target.set_foreground(grid);
         target.draw_line(tx + tw + 4, gy, tx + tw + (14.0 * sx) as i32, gy);
-        draw_text_at(
+        draw_text_at_cap(
             target,
             style,
             tx + tw + (18.0 * sx) as i32,
-            gy + 4,
+            gy + 9,
             &v.to_string(),
+            16,
+            false,
         );
     }
     for (pct, col, lab) in [
@@ -4283,23 +4327,23 @@ fn draw_level_transmitter(
     }
     let rx = tx + tw + (120.0 * sx) as i32;
     let pct = format!("{}%", inst_fmt(level, 0));
-    draw_text_at(target, style, rx, ty + (40.0 * sy) as i32, &pct);
+    draw_text_at_cap(target, style, rx, ty + (44.0 * sy) as i32, &pct, 16, true);
     // The 4-20 mA loop current tracks the level linearly.
     let ma = format!("{} mA", inst_fmt(4.0 + level / 100.0 * 16.0, 1));
-    draw_text_at(target, style, rx, ty + (60.0 * sy) as i32, &ma);
-    draw_text_at(target, style, rx, ty + (80.0 * sy) as i32, "4-20 mA loop");
+    draw_text_at_cap(target, style, rx, ty + (68.0 * sy) as i32, &ma, 16, true);
+    draw_text_at_cap(target, style, rx, ty + (92.0 * sy) as i32, "4-20 mA loop", 16, true);
     target.set_foreground(ink);
-    target.draw_arc(rx, ty + (100.0 * sy) as i32, (16.0 * sx) as i32, (16.0 * sy) as i32, 0, 360 * 64);
+    target.draw_arc(rx, ty + (104.0 * sy) as i32, (24.0 * sx) as i32, (24.0 * sy) as i32, 0, 360 * 64);
     target.draw_arc(
-        rx + (26.0 * sx) as i32,
-        ty + (100.0 * sy) as i32,
-        (16.0 * sx) as i32,
-        (16.0 * sy) as i32,
+        rx + (32.0 * sx) as i32,
+        ty + (104.0 * sy) as i32,
+        (24.0 * sx) as i32,
+        (24.0 * sy) as i32,
         0,
         360 * 64,
     );
-    draw_text_at(target, style, rx + 5, ty + (112.0 * sy) as i32, "+");
-    draw_text_at(target, style, rx + (31.0 * sx) as i32, ty + (112.0 * sy) as i32, "-");
+    draw_text_centered_cap(target, style, rx, ty + (104.0 * sy) as i32, rx + (24.0 * sx) as i32, ty + (128.0 * sy) as i32, "+", 16, true);
+    draw_text_centered_cap(target, style, rx + (32.0 * sx) as i32, ty + (104.0 * sy) as i32, rx + (56.0 * sx) as i32, ty + (128.0 * sy) as i32, "-", 16, true);
     draw_text_at(target, style, b.x + 8, b.y + (16.0 * sy) as i32, label);
     target.set_foreground(if hovered { hover } else { style.line_color });
     target.draw_rect(b.x, b.y, b.w, b.h);
@@ -4366,24 +4410,20 @@ fn draw_open_channel(
         target.set_foreground(grid);
         target.draw_line(tx - (14.0 * sx) as i32, gy, tx - (4.0 * sx) as i32, gy);
         let lab = v.to_string();
-        let lw = text_width(style, &lab);
-        draw_text_at(target, style, tx - (18.0 * sx) as i32 - lw, gy + 4, &lab);
+        draw_text_right_cap(target, style, tx - (18.0 * sx) as i32, gy + 9, &lab, 16, false);
         target.draw_line(tx + tw + 4, gy, tx + tw + (14.0 * sx) as i32, gy);
-        draw_text_at(
-            target,
-            style,
-            tx + tw + (18.0 * sx) as i32,
-            gy + 4,
-            &lab,
-        );
+        draw_text_at_cap(target, style, tx + tw + (18.0 * sx) as i32, gy + 9, &lab, 16, false);
     }
-    let pct = format!("{}%", inst_fmt(level, 0));
-    draw_text_at(
+    let pct = format!("{}% depth", inst_fmt(level, 0));
+    let pw = text_width_cap(target, &pct, 18, false);
+    draw_text_at_cap(
         target,
         style,
-        tx + tw + (18.0 * sx) as i32,
-        ty + 4,
+        tx + (tw - pw) / 2,
+        ty + th + (30.0 * sy) as i32,
         &pct,
+        18,
+        false,
     );
     draw_text_at(target, style, b.x + 8, b.y + (16.0 * sy) as i32, label);
     target.set_foreground(if hovered { hover } else { style.line_color });
@@ -4430,12 +4470,14 @@ fn draw_tank_alarms(
         let gy = ty + th - (th * v / 100);
         target.set_foreground(grid);
         target.draw_line(tx + tw + 4, gy, tx + tw + (14.0 * sx) as i32, gy);
-        draw_text_at(
+        draw_text_at_cap(
             target,
             style,
             tx + tw + (18.0 * sx) as i32,
-            gy + 4,
+            gy + 9,
             &v.to_string(),
+            16,
+            false,
         );
     }
     for (pct, col, lab, active) in [
@@ -4448,22 +4490,24 @@ fn draw_tank_alarms(
         target.set_foreground(col);
         target.draw_line(tx, gy, tx + tw, gy);
         let lx = tx + tw + (64.0 * sx) as i32;
-        let ls = (14.0 * sx) as i32;
+        let ls = (16.0 * sx) as i32;
         if active {
             target.fill_arc(lx, gy - (7.0 * sy) as i32, ls, ls, 0, 360 * 64);
         } else {
             target.draw_arc(lx, gy - (7.0 * sy) as i32, ls, ls, 0, 360 * 64);
         }
-        draw_text_at(target, style, lx + (20.0 * sx) as i32, gy + 4, lab);
+        draw_text_at_cap(target, style, lx + (20.0 * sx) as i32, gy + 9, lab, 14, true);
     }
     let pct = format!("{}%", inst_fmt(level, 0));
-    let pw2 = text_width(style, &pct);
-    draw_text_at(
+    let pw2 = text_width_cap(target, &pct, 18, false);
+    draw_text_at_cap(
         target,
         style,
         tx + (tw - pw2) / 2,
-        ty + th + (18.0 * sy) as i32,
+        ty + th + (26.0 * sy) as i32,
         &pct,
+        18,
+        false,
     );
     draw_text_at(target, style, b.x + 8, b.y + (16.0 * sy) as i32, label);
     target.set_foreground(if hovered { hover } else { style.line_color });
@@ -4546,13 +4590,19 @@ fn draw_needle_vu(
         } else {
             format!("{}", KDB[i] as i32)
         };
-        let tw = text_width(style, &lab);
-        draw_text_at(
+        let mut nst = style.clone();
+        if KDB[i] >= 0.0 {
+            nst.text_color = red;
+        }
+        let tw = text_width_cap(target, &lab, 17, false);
+        draw_text_at_cap(
             target,
-            style,
-            px + ((r as f64 - 26.0 * s) * sa) as i32 - tw / 2,
-            py + ((r as f64 - 26.0 * s) * -ca) as i32 + 4,
+            &nst,
+            px + ((r as f64 - 38.0 * s) * sa) as i32 - tw / 2,
+            py + ((r as f64 - 38.0 * s) * -ca) as i32 + 9,
             &lab,
+            17,
+            false,
         );
     }
     let frac = vu_fraction(value);
@@ -4569,16 +4619,11 @@ fn draw_needle_vu(
     target.set_foreground(bezel);
     let hd = ((14.0 * s).round() as i32).max(3);
     target.fill_arc(px - hd / 2, py - hd / 2, hd, hd, 0, 360 * 64);
-    let tw = text_width(style, "VU");
-    draw_text_at(target, style, px - tw / 2, py - r + (34.0 * s) as i32, "VU");
-    let tw2 = text_width(style, label);
-    draw_text_at(
-        target,
-        style,
-        px - tw2 / 2,
-        py - r + (50.0 * s) as i32,
-        label,
-    );
+    let tw = text_width_cap(target, "VU", 20, true);
+    draw_text_at_cap(target, style, px - tw / 2, py - r + (96.0 * s) as i32, "VU", 20, true);
+    // Audit G2: the class-name caption is removed from the scale area
+    // (the `label` draw is deleted outright, as in C++).
+    let _ = label;
 }
 
 /// Generic pivot needle gauge for Edgewise (-50..+50 deg),
@@ -4610,9 +4655,21 @@ fn draw_needle_generic(
     target.fill_rect(b.x + 6, b.y + 6, b.w - 12, b.h - 12);
     target.set_foreground(bezel);
     target.draw_rect(b.x + 6, b.y + 6, b.w - 13, b.h - 13);
-    let px = b.x + b.w / 2;
-    let py = b.y + b.h - 14;
-    let r = ((b.w.min(b.h) as f64 * 0.72) as i32).max(10);
+    // Audit: KnifeEdge (240 deg) and Tapered (270 deg) cannot use the
+    // bottom pivot — their +/-120 deg / +/-135 deg numerals fall below
+    // the widget. Like C++ they use a centre pivot, r = min(w,h)/2 - 14.
+    // Edgewise (100 deg) keeps the bottom pivot.
+    let (px, py, r) = if sweep > 180.0 {
+        let cx = b.x + b.w / 2;
+        let cy = b.y + b.h / 2 + 6;
+        (cx, cy, ((b.w.min(b.h) / 2) - 14).max(10))
+    } else {
+        (
+            b.x + b.w / 2,
+            b.y + b.h - 14,
+            ((b.w.min(b.h) as f64 * 0.72) as i32).max(10),
+        )
+    };
     let s = r as f64 / 273.0;
     let frac = if max > min {
         ((value - min) / (max - min)).clamp(0.0, 1.0)
@@ -4644,13 +4701,17 @@ fn draw_needle_generic(
         target.set_foreground(if f >= 0.99 { red } else { tick });
         target.draw_line(tx0, ty0, tx1, ty1);
         let lab = inst_fmt(min + f * (max - min), 0);
-        let tw = text_width(style, &lab);
-        draw_text_at(
+        let num_cap = (r / 7).max(14);
+        let num_asc = num_cap * 9 / 8;
+        let tw = text_width_cap(target, &lab, num_cap, false);
+        draw_text_at_cap(
             target,
             style,
-            px + ((r as f64 - 26.0 * s) * sa) as i32 - tw / 2,
-            py + ((r as f64 - 26.0 * s) * -ca) as i32 + 4,
+            px + ((r as f64 - num_cap as f64 - 12.0 * s) * sa) as i32 - tw / 2,
+            py + ((r as f64 - num_cap as f64 - 12.0 * s) * -ca) as i32 + num_asc / 2,
             &lab,
+            num_cap,
+            false,
         );
     }
     let a = (-half + sweep * frac).to_radians();
@@ -4666,14 +4727,10 @@ fn draw_needle_generic(
     target.set_foreground(bezel);
     let hd = ((14.0 * s).round() as i32).max(3);
     target.fill_arc(px - hd / 2, py - hd / 2, hd, hd, 0, 360 * 64);
-    let tw2 = text_width(style, label);
-    draw_text_at(
-        target,
-        style,
-        px - tw2 / 2,
-        py - r + (34.0 * s) as i32,
-        label,
-    );
+    if !label.is_empty() {
+        let tw2 = text_width_cap(target, label, 16, true);
+        draw_text_at_cap(target, style, px - tw2 / 2, py - r + (34.0 * s) as i32, label, 16, true);
+    }
 }
 
 /// Instrumentation widget (gauge, meter, lamp, valve, ...).
@@ -4941,13 +4998,13 @@ impl InstrumentWidget {
             seg_bezel_color: Srgb::new(58, 58, 62),
             seg_label_color: Srgb::new(170, 170, 170),
             seg7_lit_color: Srgb::new(255, 60, 35),
-            seg7_dim_color: Srgb::new(52, 14, 11),
+            seg7_dim_color: Srgb::new(24, 15, 13),
             seg14_lit_color: Srgb::new(255, 176, 0),
-            seg14_dim_color: Srgb::new(60, 42, 8),
+            seg14_dim_color: Srgb::new(26, 20, 10),
             seg16_lit_color: Srgb::new(255, 176, 0),
-            seg16_dim_color: Srgb::new(60, 42, 8),
+            seg16_dim_color: Srgb::new(26, 20, 10),
             segment_on_color: Srgb::new(255, 176, 0),
-            segment_off_color: Srgb::new(50, 45, 20),
+            segment_off_color: Srgb::new(56, 48, 20),
             led_color,
             lamp_color,
             stack_red_color: Srgb::new(220, 30, 30),
